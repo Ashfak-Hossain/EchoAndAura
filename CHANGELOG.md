@@ -19,11 +19,11 @@ detailed history.
 
 ### The code
 
-- The ticketing platform's code is now open source, under the GNU Affero
-  General Public License 3.0. Anyone may run, change and share it; whoever
-  runs a changed version for others must offer them its source. The Echo &
-  Aura name, logo, event content and photos stay the organizer's and are not
-  covered ([TRADEMARKS.md](TRADEMARKS.md)).
+- The code stays all rights reserved, as in 1.0.0: the repository is public
+  to be read, not reused ([LICENSE](LICENSE)). From 26 October 2026 until
+  this change, the unreleased code on `main` was offered under the GNU Affero
+  General Public License 3.0. That offer ended for anything published later;
+  copies taken in that window keep it.
 
 ### Reliability
 

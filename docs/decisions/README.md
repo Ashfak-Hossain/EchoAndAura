@@ -47,7 +47,7 @@ grouped by the story they tell. Time runs left to right: each arrow points
 from an older ADR to the later one.
 
 - **Solid arrow:** the later ADR replaced part of the older one. Only
-  ADR-002 was replaced in full.
+  ADR-002 and ADR-087 were replaced in full.
 - **Dotted arrow:** the later ADR builds on the older one, which still
   stands.
 
@@ -170,10 +170,14 @@ flowchart LR
         direction LR
         a087["`**ADR-087**
         Open source, AGPL-3.0`"]
+        a091["`**ADR-091**
+        All rights reserved again`"]
         a041 --> a087
         a064 --> a087
         a067 -.-> a087
         a082 -.-> a087
+        a087 --> a091
+        a041 -.-> a091
     end
 
     subgraph mergemethod ["The merge method"]
@@ -404,8 +408,9 @@ flowchart LR
 | 078 | [Local object storage from Pigsty's MinIO fork, pinned by digest](078-local-storage-minio-fork.md)               | Accepted                                                                                 | 2026-10-15 |
 | 080 | [A dev container: the services share its network, its image and features pinned](080-dev-container.md)           | Partly superseded by [ADR-081](081-node-images-updated-together.md)                      | 2026-10-17 |
 | 081 | [Node images pinned by digest and updated together](081-node-images-updated-together.md)                         | Accepted                                                                                 | 2026-10-25 |
-| 087 | [Open source under AGPL-3.0; the name, the logo and event content left out](087-open-source-agpl.md)             | Accepted                                                                                 | 2026-10-26 |
+| 087 | [Open source under AGPL-3.0; the name, the logo and event content left out](087-open-source-agpl.md)             | Superseded by [ADR-091](091-rights-reserved.md)                                          | 2026-10-26 |
 | 090 | [Squash merges only: one pull request, one commit on main](090-squash-merges.md)                                 | Accepted                                                                                 | 2026-11-08 |
+| 091 | [All rights reserved again: the repository stays public to be read, not reused](091-rights-reserved.md)          | Accepted                                                                                 | 2026-12-09 |
 
 ## Adding an ADR
 

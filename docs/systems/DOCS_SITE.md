@@ -26,9 +26,9 @@ concepts before naming their implementation. Define terms such as reservation,
 transaction, idempotence, and after-commit work at their first meaningful use.
 Link deeper explanations so experienced readers can continue without a detour.
 
-The repository is open source under the AGPL-3.0, and the site's content
-with it. The Echo & Aura name and logo are not licensed
-([TRADEMARKS.md](../../TRADEMARKS.md), ADR-087).
+The repository is public but all rights reserved, and the site's content
+with it: readers may learn from it, not reuse it ([LICENSE](../../LICENSE),
+ADR-091).
 
 ## Reading paths
 

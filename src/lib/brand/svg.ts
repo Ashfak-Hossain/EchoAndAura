@@ -9,10 +9,10 @@ import {
 } from './marks';
 
 /**
- * Every brand file `pnpm brand:assets` writes as text says it is not under
- * the AGPL, so a copy taken without TRADEMARKS.md still says so (ADR-087).
+ * Every brand file `pnpm brand:assets` writes as text says whose it is, so a
+ * copy taken without LICENSE still says so (ADR-091).
  */
-export const BRAND_NOTICE = 'Ryyvex brand artwork, not under the AGPL: see TRADEMARKS.md.';
+export const BRAND_NOTICE = 'Ryyvex brand artwork. All rights reserved: see LICENSE.';
 
 /** The notice as the SVG root's first child; sharp and browsers ignore it. */
 function withNotice(svg: string): string {
