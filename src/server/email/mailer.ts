@@ -42,7 +42,7 @@ export class MailerPermanentError extends Error {
 }
 
 export interface MailerEnv {
-  /** "echoandaura <tickets@echoandaura.com>" */
+  /** "ryyvex <tickets@ryyvex.org>" */
   from: string;
   /** Where buyer replies land (Cloudflare Email Routing → the organizer). */
   replyTo: string | null;

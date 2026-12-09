@@ -213,7 +213,7 @@ function propsOf(node: ReactNode, type: unknown): Record<string, unknown>[] {
 describe('pages', () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.stubEnv('SITE_URL', 'https://echoandaura.test');
+    vi.stubEnv('SITE_URL', 'https://ryyvex.test');
   });
   afterEach(() => {
     vi.useRealTimers();

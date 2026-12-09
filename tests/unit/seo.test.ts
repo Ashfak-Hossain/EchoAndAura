@@ -9,8 +9,8 @@ import {
 } from '@/lib/seo';
 
 const event = {
-  slug: 'echo-aura-live-dhaka',
-  title: 'Echo & Aura Live — Dhaka',
+  slug: 'ryyvex-live-dhaka',
+  title: 'Ryyvex Live — Dhaka',
   description: 'Four acts, one night, no support slots.',
   venue: 'ICCB Hall 4, Dhaka',
   venueHidden: false,
@@ -18,7 +18,7 @@ const event = {
   startsAt: new Date('2026-10-01T13:00:00Z'),
 };
 const cover = 'https://cdn.example.com/events/1/cover-abc.jpg';
-const site = 'https://echoandaura.com';
+const site = 'https://ryyvex.org';
 
 const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
 
@@ -120,10 +120,8 @@ describe('buildHomeMetadata', () => {
       siteUrl: site,
     });
     expect(m.title).toEqual({ absolute: HOME_TITLE });
-    expect(HOME_TITLE).toBe('echoandaura · Live events and tickets in Dhaka');
-    expect(m.description).toContain(
-      'Next: Echo & Aura Live — Dhaka — Thu 1 Oct 2026, 7:00 PM (Dhaka)',
-    );
+    expect(HOME_TITLE).toBe('ryyvex · Live events and tickets in Dhaka');
+    expect(m.description).toContain('Next: Ryyvex Live — Dhaka — Thu 1 Oct 2026, 7:00 PM (Dhaka)');
     expect(m.description!.length).toBeLessThanOrEqual(DESCRIPTION_MAX);
     expect(m.alternates?.canonical).toBe(site);
     const og = m.openGraph as { url?: string; images?: unknown[] };

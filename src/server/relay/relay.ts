@@ -10,9 +10,9 @@ import { RELAY_SECRET_MIN_LENGTH, type RelayClaims, signRelayPass } from '@/serv
  */
 
 export interface RelayConfig {
-  /** `https://relay.echoandaura.com` — where the worker announces. */
+  /** `https://relay.ryyvex.org` — where the worker announces. */
   httpOrigin: string;
-  /** `wss://relay.echoandaura.com` — where door phones connect. */
+  /** `wss://relay.ryyvex.org` — where door phones connect. */
   wsOrigin: string;
   secret: string;
 }
@@ -33,7 +33,7 @@ export function readRelayConfig(env: NodeJS.ProcessEnv = process.env): RelayConf
   try {
     parsed = new URL(url);
   } catch {
-    throw new Error('RELAY_URL is not a URL (e.g. https://relay.echoandaura.com)');
+    throw new Error('RELAY_URL is not a URL (e.g. https://relay.ryyvex.org)');
   }
   if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
     throw new Error('RELAY_URL must be http(s)');

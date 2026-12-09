@@ -66,7 +66,7 @@ describe('policy content (Canvas 5)', () => {
       createElement(PolicyPage, {
         doc: terms,
         lastUpdated: new Date('2026-09-24T00:00:00+06:00'),
-        host: 'echoandaura.com',
+        host: 'ryyvex.org',
         settings: contact(),
       }),
     );
@@ -75,7 +75,7 @@ describe('policy content (Canvas 5)', () => {
       expect(page.split(`href="#${s.id}"`).length - 1).toBeGreaterThanOrEqual(2); // TOCs + anchor
       expect(page).toContain(`Copy link to section ${i + 1}`);
     }
-    expect(page).toContain('echoandaura · echoandaura.com/terms'); // the print-only line
+    expect(page).toContain('ryyvex · ryyvex.org/terms'); // the print-only line
     expect(page.match(/role="note"/g)).toHaveLength(4); // names, door, hold, refunds
   });
 
@@ -84,7 +84,7 @@ describe('policy content (Canvas 5)', () => {
       createElement(PolicyPage, {
         doc: privacy,
         lastUpdated: new Date(),
-        host: 'echoandaura.com',
+        host: 'ryyvex.org',
         settings: contact(),
       }),
     );

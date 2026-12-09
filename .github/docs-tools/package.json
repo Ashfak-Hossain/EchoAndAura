@@ -1,5 +1,5 @@
 {
-  "name": "echoandaura-docs-tools",
+  "name": "ryyvex-docs-tools",
   "private": true,
   "description": "The docs uploader, installed by docs-deploy.yml with npm ci from this lockfile (ADR-065, ADR-084).",
   "dependencies": {

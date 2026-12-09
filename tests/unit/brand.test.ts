@@ -212,7 +212,7 @@ describe('generated brand files', () => {
 describe('email header', () => {
   it('shows the hosted logo at its display size, named for blocked images', async () => {
     const sender: EmailSender = {
-      siteUrl: 'https://echoandaura.com',
+      siteUrl: 'https://ryyvex.org',
       contactEmail: null,
       contactPhone: null,
       organizerName: 'Raj',
@@ -220,7 +220,7 @@ describe('email header', () => {
     };
     const html = await render(h(EmailLayout, { preview: 'p', sender, children: 'body' }));
     const img = /<img[^>]*>/.exec(html)?.[0] ?? '';
-    expect(img).toContain(`src="https://echoandaura.com${EMAIL_LOGO.path}"`);
+    expect(img).toContain(`src="https://ryyvex.org${EMAIL_LOGO.path}"`);
     expect(img).toContain(`width="${EMAIL_LOGO.width}"`);
     expect(img).toContain(`height="${EMAIL_LOGO.height}"`);
     expect(img).toContain('alt="ryyvex"');

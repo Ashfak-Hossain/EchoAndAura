@@ -3,11 +3,11 @@ import { test, expect } from '@playwright/test';
 test('publication metadata stays on the public docs hostname', async ({ request }) => {
   const robots = await request.get('/robots.txt');
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toContain('Sitemap: https://docs.echoandaura.com/sitemap.xml');
+  expect(await robots.text()).toContain('Sitemap: https://docs.ryyvex.org/sitemap.xml');
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  expect(xml).toContain('https://docs.echoandaura.com/docs/tours/buy-a-ticket/');
+  expect(xml).toContain('https://docs.ryyvex.org/docs/tours/buy-a-ticket/');
   expect(xml).not.toMatch(/notes|\/infra\/|localhost|pages\.dev/);
   const missing = await request.get('/unknown-publication-page/');
   expect(missing.status()).toBe(404);

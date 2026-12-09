@@ -6,7 +6,7 @@ vi.mock('@/server/lib/logger', () => ({ logger: log }));
 import { TURNSTILE_TOKEN_MAX } from '@/lib/turnstile-config';
 import { createTurnstileVerifier, SITEVERIFY_URL } from '@/server/lib/turnstile';
 
-const HOST = 'echoandaura.com';
+const HOST = 'ryyvex.org';
 const TOKEN = 'a-real-looking-token';
 const ctx = { action: 'register' as const, ip: '203.0.113.7' };
 

@@ -2,8 +2,10 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-10-08
 
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R3 sets up the ryyvex.org zone and R5 moves the rest (records, rules, R2, Pages, the relay Worker, Access) in `ops/terraform/cloudflare`.
+
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
-mail for `hello@` (**Email Routing**), holds event cover images
+mail for `support@` (**Email Routing**), holds event cover images
 (**R2**), and checks for bots on the public forms
 (**Turnstile**, ADR-048). Pages serves the static developer docs (ADR-065);
 Cloudflare does not run the ticketing app. Every DNS record that
@@ -21,7 +23,7 @@ log shows who changed what. Both logins have 2FA.
 
 | Item        | Value                                                         |
 | ----------- | ------------------------------------------------------------- |
-| Zone        | `echoandaura.com`                                             |
+| Zone        | `ryyvex.org`                                                  |
 | Registrar   | Cloudflare Registrar (auto-renew on; WHOIS redaction default) |
 | Nameservers | `elisa.ns.cloudflare.com`, `vicky.ns.cloudflare.com`          |
 | Plan        | Free                                                          |
@@ -51,18 +53,18 @@ Encrypt certificate: the HTTP challenge arrives through Cloudflare.
 | CNAME | `tsrr3pkudaqmrgu7hdfft4camf656gro._domainkey` | `tsrr3pkudaqmrgu7hdfft4camf656gro.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (3 of 3)                                                                                                                |
 | TXT   | `@`                                           | `v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all`     | —        | **TF**. SPF for the root domain: Cloudflare Routing **and** SES. **One SPF record only** — merge, never add a second                          |
 | TXT   | `@`                                           | `google-site-verification=S3DYisjK96_Pj68G62eYa0CZZ3q8k8pM1_e4FaRmDWU` | —        | **TF**. Google Search Console owns the domain property (ADR-042). Bing imported the site from it. **Deleting it drops Search Console access** |
-| TXT   | `_dmarc`                                      | `v=DMARC1; p=none; rua=mailto:hello@echoandaura.com`                   | —        | **TF**. DMARC policy; reports to `hello@`. Tighten to `p=quarantine` after a clean week (see runbook)                                         |
+| TXT   | `_dmarc`                                      | `v=DMARC1; p=none; rua=mailto:support@ryyvex.org`                      | —        | **TF**. DMARC policy; reports to `support@`. Tighten to `p=quarantine` after a clean week (see runbook)                                       |
 | MX    | `@`                                           | `route1.mx.cloudflare.net` (51), `route2…` (65), `route3…` (78)        | —        | Cloudflare Email Routing — inbound mail                                                                                                       |
 | MX    | `mail`                                        | `feedback-smtp.ap-south-1.amazonses.com` (10)                          | —        | **TF**. SES custom MAIL FROM — bounces return to SES                                                                                          |
 | TXT   | `mail`                                        | `v=spf1 include:amazonses.com ~all`                                    | —        | **TF**. SPF for the MAIL FROM subdomain (aligns SPF with the From domain)                                                                     |
 | MX    | `cf-bounce`                                   | `route1.mx.cloudflare.net` (51), `route2…` (65), `route3…` (78)        | —        | Cloudflare Email Service bounces (ADR-057); added by Onboard Domain                                                                           |
 | TXT   | `cf-bounce`                                   | `v=spf1 include:_spf.mx.cloudflare.net ~all`                           | —        | SPF for Cloudflare's envelope sender (aligns with the From domain)                                                                            |
-| TXT   | `cf-bounce._domainkey`                        | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…` (2048-bit key)            | —        | Cloudflare Email Service DKIM — signs outgoing mail as `echoandaura.com`                                                                      |
-| TXT   | `cf2024-1._domainkey`                         | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…`                           | —        | Cloudflare's own DKIM key for mail it sends or forwards as `echoandaura.com`; read-only, Cloudflare owns it                                   |
+| TXT   | `cf-bounce._domainkey`                        | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…` (2048-bit key)            | —        | Cloudflare Email Service DKIM — signs outgoing mail as `ryyvex.org`                                                                           |
+| TXT   | `cf2024-1._domainkey`                         | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…`                           | —        | Cloudflare's own DKIM key for mail it sends or forwards as `ryyvex.org`; read-only, Cloudflare owns it                                        |
 | A     | `@`                                           | `160.25.226.166`                                                       | Proxied  | **TF**. The site. Proxied: the origin answers Cloudflare only (ADR-045)                                                                       |
-| CNAME | `www`                                         | `echoandaura.com`                                                      | Proxied  | **TF**. `www` reaches the same site                                                                                                           |
+| CNAME | `www`                                         | `ryyvex.org`                                                           | Proxied  | **TF**. `www` reaches the same site                                                                                                           |
 | A     | `deploy`                                      | `160.25.226.166`                                                       | Proxied  | **TF**. the Dokploy dashboard and its API (GitHub's Deploy workflow calls it). Added 2026-09-27; proxied 2026-09-29 (ADR-045)                 |
-| R2    | `media`                                       | the `echoandaura-media` bucket                                         | Proxied  | public covers and sponsor logos (`R2_PUBLIC_URL`). Created and managed by R2's Custom Domains; edit it there, not in DNS. Added 2026-09-27    |
+| R2    | `media`                                       | the `ryyvex-media` bucket                                              | Proxied  | public covers and sponsor logos (`R2_PUBLIC_URL`). Created and managed by R2's Custom Domains; edit it there, not in DNS. Added 2026-09-27    |
 | AAAA  | `relay`                                       | `100::` (a Worker route)                                               | Proxied  | the gate relay Worker (ADR-058). Created by `wrangler`'s custom domain; read-only here                                                        |
 | CNAME | `docs`                                        | `echoandaura-docs.pages.dev`                                           | Proxied  | **TF**. Static developer docs; Pages association and CNAME owner-applied, live HTTPS verified on 2026-10-08 (ADR-065)                         |
 
@@ -74,16 +76,16 @@ leave it.
 ```mermaid
 flowchart LR
   subgraph out["Outbound (SES → inbox)"]
-    from["From: tickets@echoandaura.com"]
-    mf["MAIL FROM: …@mail.echoandaura.com"]
-    dkim["DKIM signature\nd=echoandaura.com"]
+    from["From: tickets@ryyvex.org"]
+    mf["MAIL FROM: …@mail.ryyvex.org"]
+    dkim["DKIM signature\nd=ryyvex.org"]
   end
   cn["3 × _domainkey CNAME"] -->|public keys| dkim
   spfmail["TXT mail: spf1 include:amazonses.com"] -->|SPF pass, aligned| mf
   mxmail["MX mail → feedback-smtp…amazonses.com"] -->|bounces| mf
   dmarc["TXT _dmarc: p=none"] -->|DKIM aligned OR SPF aligned = pass| from
-  subgraph in["Inbound (world → hello@)"]
-    mxroot["MX @ → route1/2/3.mx.cloudflare.net"] --> routing["Email Routing\nhello@ → organizer Gmail"]
+  subgraph in["Inbound (world → support@)"]
+    mxroot["MX @ → route1/2/3.mx.cloudflare.net"] --> routing["Email Routing\nsupport@ → organizer Gmail"]
     spfroot["TXT @: spf1 include:_spf.mx.cloudflare.net include:amazonses.com"] -.->|forwarded mail passes SPF| routing
   end
 ```
@@ -94,19 +96,19 @@ flowchart LR
   envelope sender is on `mail.`, which is why that subdomain has its own
   SPF and MX.
 - **DMARC `p=none`** = report only. It still lets Gmail show "signed by
-  echoandaura.com". `quarantine` is the goal once reports are clean.
+  ryyvex.org". `quarantine` is the goal once reports are clean.
 
 ## Email Routing
 
 | Item      | Value                                                                                           |
 | --------- | ----------------------------------------------------------------------------------------------- |
 | Where     | Account home → **Compute → Email Service → Email Routing** (moved out of the zone menu in 2026) |
-| Address   | `hello@echoandaura.com` → forwards to the organizer's Gmail (verified destination)              |
+| Address   | `support@ryyvex.org` → forwards to the organizer's Gmail (verified destination)                 |
 | Catch-all | not configured (add one if `support@`/`info@` mail starts arriving)                             |
 | Used by   | `EMAIL_REPLY_TO`, `ORGANIZER_CONTACT_EMAIL`, DMARC `rua`                                        |
 
 Replies to any app email land in Gmail with the buyer's address intact;
-replying from Gmail goes out as Gmail, not as `hello@` (fine for now — a
+replying from Gmail goes out as Gmail, not as `support@` (fine for now — a
 "send as" alias needs SMTP, which SES can provide later).
 
 ## Email Sending limit
@@ -136,27 +138,27 @@ Two buckets, each with its own key. The web app's key sits on a
 public-facing server; if it leaked, it could touch covers but never the
 backups.
 
-| Item                                                                      | `echoandaura-media`                                                        | `echoandaura-backups`                                           |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Holds                                                                     | event covers, sponsor logos                                                | Postgres backups (Dokploy)                                      |
-| Location                                                                  | automatic, hint Asia-Pacific; Standard class                               | same                                                            |
-| Public access                                                             | custom domain `media.echoandaura.com` (proxied); `r2.dev` URL **disabled** | **none**: no custom domain, no `r2.dev`, no CORS                |
-| CORS                                                                      | the policy below                                                           | none                                                            |
-| Key (Account API token, Object Read & Write, this bucket only, no expiry) | `echoandaura-media-app` → Bitwarden `Cloudflare R2 token`                  | `echoandaura-backups` → Bitwarden `Cloudflare R2 backups token` |
-| Used by                                                                   | web (presigned uploads, logo writes), worker                               | Dokploy's backup job                                            |
+| Item                                                                      | `ryyvex-media`                                                        | `ryyvex-backups`                                           |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Holds                                                                     | event covers, sponsor logos                                           | Postgres backups (Dokploy)                                 |
+| Location                                                                  | automatic, hint Asia-Pacific; Standard class                          | same                                                       |
+| Public access                                                             | custom domain `media.ryyvex.org` (proxied); `r2.dev` URL **disabled** | **none**: no custom domain, no `r2.dev`, no CORS           |
+| CORS                                                                      | the policy below                                                      | none                                                       |
+| Key (Account API token, Object Read & Write, this bucket only, no expiry) | `ryyvex-media-app` → Bitwarden `Cloudflare R2 token`                  | `ryyvex-backups` → Bitwarden `Cloudflare R2 backups token` |
+| Used by                                                                   | web (presigned uploads, logo writes), worker                          | Dokploy's backup job                                       |
 
 The endpoint for both is `https://<account-id>.r2.cloudflarestorage.com`,
 without the bucket name (the app uses path-style addressing). It is kept in
 Bitwarden with each key, not here.
 
-**CORS on `echoandaura-media`.** The browser uploads a cover straight to
+**CORS on `ryyvex-media`.** The browser uploads a cover straight to
 R2 with a presigned `PUT` (ADR-007), so R2 must accept that one request
 from the site and nothing else:
 
 ```json
 [
   {
-    "AllowedOrigins": ["https://echoandaura.com"],
+    "AllowedOrigins": ["https://ryyvex.org"],
     "AllowedMethods": ["PUT"],
     "AllowedHeaders": ["Content-Type"],
     "MaxAgeSeconds": 3600
@@ -183,16 +185,16 @@ Security → WAF → Custom rules. Free plan: up to 5 rules.
 
 **Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `waf_custom`. Terraform owns the whole list: a rule added only in the dashboard is deleted`. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
-| Rule                         | Expression                                                                                | Action                                                                                     | Why                                                                                                                               |
-| ---------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `deploy API - no challenges` | `(http.host eq "deploy.echoandaura.com" and starts_with(http.request.uri.path, "/api/"))` | Skip: remaining custom rules, Browser Integrity Check, Security Level, User Agent Blocking | GitHub's deploy call is a script, not a browser; a challenge would fail every deploy. Dokploy's API key still guards it (ADR-045) |
+| Rule                         | Expression                                                                           | Action                                                                                     | Why                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `deploy API - no challenges` | `(http.host eq "deploy.ryyvex.org" and starts_with(http.request.uri.path, "/api/"))` | Skip: remaining custom rules, Browser Integrity Check, Security Level, User Agent Blocking | GitHub's deploy call is a script, not a browser; a challenge would fail every deploy. Dokploy's API key still guards it (ADR-045) |
 
 Two more rules (ADR-050), in this order below the skip rule:
 
-| Rule                             | Expression                                                                                                                                                                                                                    | Action            | State                                     | Why                                                                                                                                                                          |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `block scanners`                 | `(http.host eq "echoandaura.com" and (starts_with(http.request.uri.path, "/wp-") or ends_with(http.request.uri.path, ".php") or starts_with(http.request.uri.path, "/.env") or starts_with(http.request.uri.path, "/.git")))` | Block             | **on**                                    | Bots probing for WordPress, PHP and leaked files. The app has none of these; refusing them at the edge keeps them off the server and out of the logs                         |
-| `emergency - outside Bangladesh` | `(http.host eq "echoandaura.com" and ip.src.country ne "BD" and not starts_with(http.request.uri.path, "/_next/"))`                                                                                                           | Managed Challenge | **off** (switch on only during an attack) | One click during a flood from abroad: visitors outside Bangladesh get a Cloudflare check first. [RUNBOOK → The site is under attack](../RUNBOOK.md#the-site-is-under-attack) |
+| Rule                             | Expression                                                                                                                                                                                                               | Action            | State                                     | Why                                                                                                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `block scanners`                 | `(http.host eq "ryyvex.org" and (starts_with(http.request.uri.path, "/wp-") or ends_with(http.request.uri.path, ".php") or starts_with(http.request.uri.path, "/.env") or starts_with(http.request.uri.path, "/.git")))` | Block             | **on**                                    | Bots probing for WordPress, PHP and leaked files. The app has none of these; refusing them at the edge keeps them off the server and out of the logs                         |
+| `emergency - outside Bangladesh` | `(http.host eq "ryyvex.org" and ip.src.country ne "BD" and not starts_with(http.request.uri.path, "/_next/"))`                                                                                                           | Managed Challenge | **off** (switch on only during an attack) | One click during a flood from abroad: visitors outside Bangladesh get a Cloudflare check first. [RUNBOOK → The site is under attack](../RUNBOOK.md#the-site-is-under-attack) |
 
 Bot Fight Mode (Security → Bots) stays **off**: on the free plan it can't
 be skipped for a path, and it would challenge the deploy call.
@@ -204,12 +206,12 @@ URL path, is counted per IP over 10 seconds, and blocks for 10 seconds.
 
 **Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `rate_limit``. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
-| Rule                   | Expression                                                                                    | Rate                        | Action         | Why                                                                                           |
-| ---------------------- | --------------------------------------------------------------------------------------------- | --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
-| `requests per address` | `(http.host ne "docs.echoandaura.com" and not starts_with(http.request.uri.path, "/_next/"))` | 150 requests / 10 s, per IP | Block for 10 s | Protects the origin's in-flight budget without counting static docs served by Pages (ADR-065) |
+| Rule                   | Expression                                                                               | Rate                        | Action         | Why                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------- | --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
+| `requests per address` | `(http.host ne "docs.ryyvex.org" and not starts_with(http.request.uri.path, "/_next/"))` | 150 requests / 10 s, per IP | Block for 10 s | Protects the origin's in-flight budget without counting static docs served by Pages (ADR-065) |
 
 - **What counts:** pages, link prefetches, form posts, `/api/*`, `/door`
-  calls on matched hosts. The exact `docs.echoandaura.com` host is excluded;
+  calls on matched hosts. The exact `docs.ryyvex.org` host is excluded;
   other hosts keep the existing budget and action. Everything under `/_next/` is left out:
   scripts and styles Cloudflare serves from cache, and resized covers
   Next serves from its own disk cache.
@@ -225,7 +227,7 @@ URL path, is counted per IP over 10 seconds, and blocks for 10 seconds.
 
 ## Developer docs (ADR-065)
 
-`docs.echoandaura.com` serves the public learning collection from the static
+`docs.ryyvex.org` serves the public learning collection from the static
 Direct Upload project `echoandaura-docs`, not the VPS. Terraform owns the
 project, its Pages domain association and the proxied DNS CNAME. GitHub's
 separate **Publish docs** workflow uploads a checked CI export; Cloudflare
@@ -257,10 +259,10 @@ through. Behind it, the admin still signs in with password + 2FA
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | Team domain      | `<team>.cloudflareaccess.com` (Zero Trust → Settings → Custom pages / General) → `CF_ACCESS_TEAM_DOMAIN`                  |
 | Login method     | One-time PIN (email). Cloudflare sends it, not our SES                                                                    |
-| App **Admin**    | Self-hosted, `echoandaura.com/admin` (covers everything under it). Session **1 week**                                     |
+| App **Admin**    | Self-hosted, `ryyvex.org/admin` (covers everything under it). Session **1 week**                                          |
 | Admin policy     | Allow — Emails: the developer and Raj (the addresses are in Bitwarden `Cloudflare Access`, not here: this repo is public) |
 | Admin AUD tag    | App → Overview → Application Audience (AUD) Tag → `CF_ACCESS_AUD` in Dokploy                                              |
-| App **Dokploy**  | Self-hosted, `deploy.echoandaura.com`. Session **1 week**                                                                 |
+| App **Dokploy**  | Self-hosted, `deploy.ryyvex.org`. Session **1 week**                                                                      |
 | Dokploy policies | Allow — Emails: the developer only. **Service Auth** — service token `github-deploy`                                      |
 | Service token    | `github-deploy` → GitHub repo secrets `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (+ Bitwarden)                     |
 
@@ -279,7 +281,7 @@ the token itself; its own login + 2FA stay.
 In this order, so nothing locks out:
 
 1. **Zero Trust** (dashboard sidebar) → choose a team name, e.g.
-   `echoandaura` → **Free** plan (it may ask for the card already on file
+   `ryyvex` → **Free** plan (it may ask for the card already on file
    for R2; nothing is charged up to 50 users).
 2. Settings → Authentication → Login methods → **One-time PIN** is there
    by default; keep it.
@@ -289,14 +291,14 @@ In this order, so nothing locks out:
    → Settings → Secrets → Actions: `CF_ACCESS_CLIENT_ID`,
    `CF_ACCESS_CLIENT_SECRET`.
 4. Access → Applications → **Add** → Self-hosted → name `Dokploy`, domain
-   `deploy.echoandaura.com`, session 1 week. Policies: `developer` (Allow,
+   `deploy.ryyvex.org`, session 1 week. Policies: `developer` (Allow,
    Emails = the developer's) and `github deploy` (**Service Auth**, service
    token `github-deploy`). Save. Then run Actions → Deploy → **Run
    workflow** once: it must still deploy.
 5. Access → Applications → **Add** → Self-hosted → name `Admin`, domain
-   `echoandaura.com`, path `admin`, session 1 week. Policy `admins`
+   `ryyvex.org`, path `admin`, session 1 week. Policy `admins`
    (Allow, Emails = the developer's and Raj's). Save. Open
-   `https://echoandaura.com/admin` in a private window: Cloudflare's
+   `https://ryyvex.org/admin` in a private window: Cloudflare's
    email page must come first.
 6. Copy the Admin app's **AUD tag** and the team domain into Dokploy →
    Environment: `CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN` → **Deploy**.
@@ -351,14 +353,14 @@ Dokploy and deploy, or the web refuses every admin.
 
 DNS → Settings → DNSSEC → **Enable**. The registrar is Cloudflare too, so
 the DS record is published for us; the status turns **Active** within
-about an hour (`dig +short DS echoandaura.com` then answers). It signs
+about an hour (`dig +short DS ryyvex.org` then answers). It signs
 our DNS answers, so nobody can forge them on the way to a visitor (point
 the site or the mail records elsewhere).
 
 ## Redirect rules
 
 Rules → Redirect Rules → `Redirect from WWW to root`: a request to
-`www.echoandaura.com/<path>` gets a **301** to `https://echoandaura.com/<path>`,
+`www.ryyvex.org/<path>` gets a **301** to `https://ryyvex.org/<path>`,
 query string kept. One address for the site: `SITE_URL` and canonical URLs
 use the bare domain. It only works while the `www` record stays **proxied**.
 Made 2026-09-27 from Cloudflare's template; it was missing from this page
@@ -366,8 +368,8 @@ until Terraform found it (2026-10-05).
 
 **Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `redirect``. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
-**Check it:** `curl -sI https://www.echoandaura.com/faq?x=1 | grep -iE '^(HTTP|location)'`
-→ `301` and `location: https://echoandaura.com/faq?x=1`.
+**Check it:** `curl -sI https://www.ryyvex.org/faq?x=1 | grep -iE '^(HTTP|location)'`
+→ `301` and `location: https://ryyvex.org/faq?x=1`.
 
 ## Cache rules (ADR-056)
 
@@ -378,7 +380,7 @@ visitors who are not signed in. Caching → Cache Rules →
 **Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `cache``. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
 ```
-(http.host eq "echoandaura.com"
+(http.host eq "ryyvex.org"
  and not http.cookie contains "better-auth"
  and (http.request.uri.path in {"/" "/events" "/archive" "/about" "/faq" "/terms" "/privacy" "/refund" "/contact"}
       or (starts_with(http.request.uri.path, "/events/")
@@ -396,7 +398,7 @@ visitor and sets no cookie (ADR-056; `tests/e2e/public-edge-cache.spec.ts`
 checks the cookie half). Never add `/register`, `/orders`, `/tickets`,
 `/account`, `/admin`, `/door` or `/api`.
 
-**Check it:** `curl -sI https://echoandaura.com/faq | grep -i cf-cache-status`
+**Check it:** `curl -sI https://ryyvex.org/faq | grep -i cf-cache-status`
 twice: `MISS` (or `EXPIRED`) then `HIT`. With
 `-H 'Cookie: better-auth.x=1'`: `DYNAMIC`.
 
@@ -405,7 +407,7 @@ pages go back to ~170 ms first byte.
 
 ## Gate relay (ADR-058)
 
-The Worker `echoandaura-relay` at `relay.echoandaura.com`: one Durable
+The Worker `echoandaura-relay` at `relay.ryyvex.org`: one Durable
 Object room per event that passes check-ins between door phones live, and
 keeps doing so when our server is down. Code and config in `relay/`
 (`wrangler.toml`). Needs Workers Paid (bought 2026-10-04). Deployed by
@@ -416,18 +418,18 @@ hand, never by CI.
 1. `pnpm exec wrangler login`: the browser opens; sign in as yourself and
    allow. (Only your laptop holds this login.)
 2. `pnpm relay:deploy`: uploads the Worker, creates the room class, and
-   attaches the custom domain `relay.echoandaura.com` (Cloudflare adds its
+   attaches the custom domain `relay.ryyvex.org` (Cloudflare adds its
    DNS record and certificate itself).
 3. Make the shared secret and keep it in Bitwarden as **`Gate relay
 secret`**: `openssl rand -base64 48 | tr -d '\n/+=' | cut -c1-48`.
 4. Give it to the Worker: `pnpm exec wrangler secret put RELAY_SECRET -c
 relay/wrangler.toml`, then paste it. It applies at once.
 5. Give the same secret to the app: Dokploy → the compose app →
-   Environment: `RELAY_URL=https://relay.echoandaura.com` and
+   Environment: `RELAY_URL=https://relay.ryyvex.org` and
    `RELAY_SECRET=<the same>` → Deploy. (The compose file passes both to the
    web, which signs passes, and the worker, which delivers announcements.)
 
-**Check it:** `curl https://relay.echoandaura.com/health` says `ok`; a
+**Check it:** `curl https://relay.ryyvex.org/health` says `ok`; a
 door phone shows **Live** next to the count within a few seconds.
 
 **Change the code:** merge, then `pnpm relay:deploy` again — never during
@@ -502,20 +504,20 @@ sign-in, admin login, admin forgot password (ADR-048), on the free
 plan. The browser solves a challenge from Cloudflare's script; the
 web sends the token to siteverify with the secret before doing anything.
 
-| Item          | Value                                                                                   |
-| ------------- | --------------------------------------------------------------------------------------- |
-| Widget        | `echoandaura forms`                                                                     |
-| Hostnames     | `echoandaura.com` (the server also checks the solved-on host against `SITE_URL`'s host) |
-| Mode          | Managed (the widget renders `interaction-only`: most visitors never see it)             |
-| Pre-clearance | No                                                                                      |
-| Keys          | Bitwarden `Cloudflare Turnstile` → Dokploy, the compose app's Environment               |
-| Used by       | web only: `TURNSTILE_SITE_KEY` (public, sent to every browser), `TURNSTILE_SECRET_KEY`  |
+| Item          | Value                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------- |
+| Widget        | `ryyvex forms`                                                                         |
+| Hostnames     | `ryyvex.org` (the server also checks the solved-on host against `SITE_URL`'s host)     |
+| Mode          | Managed (the widget renders `interaction-only`: most visitors never see it)            |
+| Pre-clearance | No                                                                                     |
+| Keys          | Bitwarden `Cloudflare Turnstile` → Dokploy, the compose app's Environment              |
+| Used by       | web only: `TURNSTILE_SITE_KEY` (public, sent to every browser), `TURNSTILE_SECRET_KEY` |
 
 **Create the widget (once).** Cloudflare dashboard → **Turnstile** (in
 the account menu; search "Turnstile" if it has moved) → **Add widget**:
 
-1. Widget name `echoandaura forms`.
-2. Hostname management → add `echoandaura.com`. Not `localhost`: dev and
+1. Widget name `ryyvex forms`.
+2. Hostname management → add `ryyvex.org`. Not `localhost`: dev and
    the e2e suite use Cloudflare's test keys, which need no widget.
 3. Widget mode **Managed**.
 4. Pre-clearance **No**: the forms check their own token; a clearance
@@ -536,15 +538,15 @@ and action; the action names are in `TURNSTILE_ACTIONS`
 ### Add or change a DNS record
 
 Zone → DNS → Records. Type the **relative** name (`mail`, not
-`mail.echoandaura.com` — either is accepted, but be consistent). Mail
+`mail.ryyvex.org` — either is accepted, but be consistent). Mail
 records: proxy off. Then update the table above in the same commit and
 run `pnpm infra:check` — `dig` sees Cloudflare changes within a minute.
 
 ### Tighten DMARC (after ~1 week of sending)
 
 Zone → **Email → DMARC Management** shows per-source pass/fail from the
-reports arriving at `hello@`. When every source is SES/Cloudflare and
-passing: edit the `_dmarc` TXT to `v=DMARC1; p=quarantine; rua=mailto:hello@echoandaura.com`.
+reports arriving at `support@`. When every source is SES/Cloudflare and
+passing: edit the `_dmarc` TXT to `v=DMARC1; p=quarantine; rua=mailto:support@ryyvex.org`.
 Later `p=reject`. Never set `reject` on the same day as a DNS change.
 
 ### SES re-verification (new DKIM tokens)
@@ -569,7 +571,7 @@ scope (Object Read & Write, that one bucket) → update Bitwarden →
 
 ### Rotate the Turnstile secret
 
-Turnstile → `echoandaura forms` → Settings → **Rotate secret key**
+Turnstile → `ryyvex forms` → Settings → **Rotate secret key**
 (Cloudflare keeps the old one valid for a short while; it says how
 long) → update Bitwarden `Cloudflare Turnstile` → Dokploy → the compose
 app → Environment → `TURNSTILE_SECRET_KEY` → **Deploy** → send Find my
@@ -585,19 +587,19 @@ Cloudflare's account recovery with the 2FA backup codes in Bitwarden.
 ## Verify
 
 ```bash
-dig +short NS echoandaura.com                                  # elisa/vicky.ns.cloudflare.com
-dig +short CNAME tiqho3f6k6gqjjucwewakfvqyjmiu46q._domainkey.echoandaura.com   # …dkim.amazonses.com
-dig +short TXT echoandaura.com | grep spf1                      # exactly one line
-dig +short TXT _dmarc.echoandaura.com
-dig +short MX echoandaura.com                                   # three route*.mx.cloudflare.net
-dig +short MX mail.echoandaura.com                              # feedback-smtp.ap-south-1.amazonses.com
-dig +short TXT mail.echoandaura.com
-dig +short A deploy.echoandaura.com                             # Cloudflare addresses (proxied), never 160.25.226.166
-curl -s -o /dev/null -w '%{http_code}\n' https://media.echoandaura.com/            # 404: the bucket can't be listed
-curl -s -o /dev/null -w '%{http_code}\n' -X PUT -d x https://media.echoandaura.com/x # 401: no unsigned uploads
+dig +short NS ryyvex.org                                  # <the pair R3 records>.ns.cloudflare.com
+dig +short CNAME <token1>._domainkey.ryyvex.org   # …dkim.amazonses.com
+dig +short TXT ryyvex.org | grep spf1                      # exactly one line
+dig +short TXT _dmarc.ryyvex.org
+dig +short MX ryyvex.org                                   # three route*.mx.cloudflare.net
+dig +short MX mail.ryyvex.org                              # feedback-smtp.ap-south-1.amazonses.com
+dig +short TXT mail.ryyvex.org
+dig +short A deploy.ryyvex.org                             # Cloudflare addresses (proxied), never 160.25.226.166
+curl -s -o /dev/null -w '%{http_code}\n' https://media.ryyvex.org/            # 404: the bucket can't be listed
+curl -s -o /dev/null -w '%{http_code}\n' -X PUT -d x https://media.ryyvex.org/x # 401: no unsigned uploads
 ```
 
-and a mail to `hello@echoandaura.com` from any outside account arrives in
+and a mail to `support@ryyvex.org` from any outside account arrives in
 the organizer's Gmail within a minute.
 
 ## Search engines
@@ -609,11 +611,11 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
   Control, depending on the dashboard version) was serving a
   comments-only `robots.txt` before the app had one. With it on,
   Cloudflare adds its content-signals comments to ours. Check that
-  `https://echoandaura.com/robots.txt` shows the app's `Disallow` lines
+  `https://ryyvex.org/robots.txt` shows the app's `Disallow` lines
   and the `Sitemap:` line.
 - **Google Search Console** (done 2026-09-29): a Domain property for
-  `echoandaura.com`, verified by the `google-site-verification` TXT on
-  `@` (record table above). The sitemap `https://echoandaura.com/sitemap.xml`
+  `ryyvex.org`, verified by the `google-site-verification` TXT on
+  `@` (record table above). The sitemap `https://ryyvex.org/sitemap.xml`
   was submitted, with status Success.
 - **Bing Webmaster Tools** (done 2026-09-29): imported from Search
   Console, verification and sitemap included. Bing's index also feeds

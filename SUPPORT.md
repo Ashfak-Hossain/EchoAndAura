@@ -1,13 +1,13 @@
 # Support
 
-This repository holds the code for [echoandaura.com](https://echoandaura.com).
+This repository holds the code for [ryyvex.org](https://ryyvex.org).
 Where to go depends on what you need.
 
 - **A problem with a ticket, an order or a payment?** Contact the organizer at
-  [echoandaura.com/contact](https://echoandaura.com/contact). This repository
+  [ryyvex.org/contact](https://ryyvex.org/contact). This repository
   can't see orders, and an issue here won't reach the people who can help.
 - **A bug or an idea for the code?** Open an issue from one of the
-  [templates](https://github.com/Ashfak-Hossain/EchoAndAura/issues/new/choose).
+  [templates](https://github.com/Ashfak-Hossain/ryyvex/issues/new/choose).
   Say what you saw, what you expected, and how to repeat it.
 - **A question about how the code works?** Open an issue too. The
   [docs](docs/README.md) may answer it first.

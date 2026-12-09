@@ -42,8 +42,8 @@ for (const [file, { links }] of pages) {
   const relative = file.slice(root.length).replaceAll(sep, '/');
   const pathname = relative.endsWith('/index.html') ? relative.slice(0, -10) : relative;
   for (const link of links) {
-    const url = new URL(link, `https://docs.echoandaura.com${pathname}`);
-    if (url.origin !== 'https://docs.echoandaura.com') continue;
+    const url = new URL(link, `https://docs.ryyvex.org${pathname}`);
+    if (url.origin !== 'https://docs.ryyvex.org') continue;
     const target = resolve(root, '.' + decodeURIComponent(url.pathname));
     if (!target.startsWith(root + sep) && target !== root)
       throw new Error(`Outside export: ${link}`);

@@ -4,9 +4,9 @@
 # recovers. Installed on the server as /usr/local/sbin/disk-alert.
 # docs/infra/SERVER.md section 18.
 set -eu
-. /etc/echoandaura/alerts.env # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (mode 600)
+. /etc/ryyvex/alerts.env # TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (mode 600)
 THRESHOLD=${DISK_ALERT_THRESHOLD:-80}
-STAMP=/var/lib/echoandaura/disk-alert.stamp
+STAMP=/var/lib/ryyvex/disk-alert.stamp
 used=$(df --output=pcent / | tail -1 | tr -dc 0-9)
 
 send() {
@@ -18,10 +18,10 @@ if [ "$used" -ge "$THRESHOLD" ]; then
   # The stamp remembers the last alert, so a full disk sends one message a
   # day rather than one an hour.
   if [ ! -f "$STAMP" ] || [ -n "$(find "$STAMP" -mmin +1440)" ]; then
-    send "echoandaura: disk / is at ${used}% (alert at ${THRESHOLD}%). SERVER.md section 17."
+    send "ryyvex: disk / is at ${used}% (alert at ${THRESHOLD}%). SERVER.md section 17."
     touch "$STAMP"
   fi
 elif [ -f "$STAMP" ]; then
-  send "echoandaura: disk / is back to ${used}%."
+  send "ryyvex: disk / is back to ${used}%."
   rm -f "$STAMP"
 fi

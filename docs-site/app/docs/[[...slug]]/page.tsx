@@ -24,7 +24,7 @@ export async function generateMetadata({
     description: page.data.description,
     alternates: { canonical: page.url },
     openGraph: {
-      siteName: 'Echo & Aura developer docs',
+      siteName: 'Ryyvex developer docs',
       type: 'article',
       url: page.url,
       images: image,

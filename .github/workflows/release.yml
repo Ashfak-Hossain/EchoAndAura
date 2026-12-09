@@ -71,7 +71,7 @@ jobs:
           sha="sha-$(git rev-parse --short=7 HEAD)"
           mkdir -p "$ASSETS"
           declare -A digests
-          for image in echoandaura-web echoandaura-worker; do
+          for image in ryyvex-web ryyvex-worker; do
             digest="$(docker buildx imagetools inspect "$REGISTRY/$image:$sha" --format '{{json .Manifest}}' | jq -r .digest)"
             [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] \
               || { echo "::error::$image:$sha did not resolve to a digest (got '$digest')"; exit 1; }
@@ -123,7 +123,7 @@ jobs:
             echo 'repository is still this one, not a later holder of its name.'
             echo
           } >> "$NOTES"
-          for image in echoandaura-web echoandaura-worker; do
+          for image in ryyvex-web ryyvex-worker; do
             digest="${digests[$image]}"
             docker buildx imagetools create \
               -t "$REGISTRY/$image:$GITHUB_REF_NAME" "$REGISTRY/$image@$digest"
@@ -139,5 +139,5 @@ jobs:
         run: >-
           gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME"
           --notes-file "$RUNNER_TEMP/release-notes.md" --generate-notes
-          "$RUNNER_TEMP/assets/echoandaura-web-$GITHUB_REF_NAME.intoto.jsonl"
-          "$RUNNER_TEMP/assets/echoandaura-worker-$GITHUB_REF_NAME.intoto.jsonl"
+          "$RUNNER_TEMP/assets/ryyvex-web-$GITHUB_REF_NAME.intoto.jsonl"
+          "$RUNNER_TEMP/assets/ryyvex-worker-$GITHUB_REF_NAME.intoto.jsonl"

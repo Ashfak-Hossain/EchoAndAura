@@ -14,7 +14,7 @@ pnpm docs:test
 
 Development runs at `http://localhost:3001`. `pnpm docs:build` exports to
 `docs-site/out/` and checks every internal link, anchor, and referenced asset.
-`pnpm --filter @echoandaura/docs preview` serves the export at port 4181.
+`pnpm --filter @ryyvex/docs preview` serves the export at port 4181.
 Browser tests require `pnpm exec playwright install chromium` once locally.
 The complete repository gate is `pnpm verify`; CI also runs the docs browser test.
 

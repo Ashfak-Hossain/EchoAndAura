@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { BRAND_COLORS, LOCKUP, MARK, tileTransform, WORDMARK } from './marks';
+import { BRAND_COLORS, MARK, tileTransform } from './marks';
 
 /**
  * ADR-042: the site's generated images: the default share card and the
@@ -13,13 +13,17 @@ export const BRAND_LIGHT = '#fbfaf8';
 const FONT_DIR = join(process.cwd(), 'src/server/pdf/fonts');
 
 export async function brandFonts() {
-  const [regular, bold] = await Promise.all([
+  const [regular, bold, display] = await Promise.all([
     readFile(join(FONT_DIR, 'NotoSans-Regular.ttf')),
     readFile(join(FONT_DIR, 'NotoSans-Bold.ttf')),
+    // ADR-092: the share card's headline. WOFF, not WOFF2: next/og reads
+    // TTF, OTF and WOFF only.
+    readFile(join(FONT_DIR, 'Archivo-ExtraBold.woff')),
   ]);
   return [
     { name: 'Noto Sans', data: regular, weight: 400 as const, style: 'normal' as const },
     { name: 'Noto Sans', data: bold, weight: 700 as const, style: 'normal' as const },
+    { name: 'Archivo', data: display, weight: 800 as const, style: 'normal' as const },
   ];
 }
 
@@ -47,7 +51,7 @@ export function AppIcon() {
  * elements: next/og (Satori) accepts only intrinsic elements inside <svg>,
  * not a component.
  */
-function markElements(ink: string) {
+export function markElements(ink: string) {
   return [
     ...MARK.strokes.map((s) => (
       <path
@@ -68,17 +72,4 @@ function markElements(ink: string) {
       fill={BRAND_COLORS.marigold}
     />,
   ];
-}
-
-/** The lockup in paper and marigold, for the charcoal share card. */
-export function LogoOnDark({ height }: { height: number }) {
-  const [, , w, h] = LOCKUP.viewBox.split(' ').map(Number) as [number, number, number, number];
-  return (
-    <svg width={Math.round((height * w) / h)} height={height} viewBox={LOCKUP.viewBox}>
-      <g transform={LOCKUP.markTransform}>{markElements(BRAND_LIGHT)}</g>
-      <g transform={LOCKUP.wordmarkTransform}>
-        <path d={WORDMARK.d} fill={BRAND_LIGHT} />
-      </g>
-    </svg>
-  );
 }

@@ -38,7 +38,7 @@ upload=${4:?upload time in epoch seconds}
   exit 2
 }
 here=$(cd "$(dirname "$0")" && pwd)
-drill="echoandaura-restore-drill-$$"
+drill="ryyvex-restore-drill-$$"
 
 # -v: in case the image declares a VOLUME the tmpfs mounts below miss.
 trap 'docker rm -fv "$drill" >/dev/null 2>&1 || true' EXIT
@@ -72,7 +72,7 @@ named() {
 # gone, and leave a drill that is still running alone.
 docker ps -a --format '{{.ID}} {{.Names}}' |
   while read -r id name; do
-    if [[ $name =~ ^echoandaura-restore-drill-([0-9]+)$ ]] && ! ps -p "${BASH_REMATCH[1]}" >/dev/null; then
+    if [[ $name =~ ^ryyvex-restore-drill-([0-9]+)$ ]] && ! ps -p "${BASH_REMATCH[1]}" >/dev/null; then
       say "removing a throwaway left by an earlier drill"
       docker rm -fv "$id" >/dev/null
     fi
@@ -230,7 +230,7 @@ emit tail_live "$newer"
 # not from the backup (--no-acl). Prove that step works on this schema.
 in_drill -i "$drill" psql -X -q -v ON_ERROR_STOP=1 -U "$owner" -d "$db" \
   <"$here/app-role.sql" >/dev/null
-if n=$(on_copy 'set role echoandaura_app; select count(*) from orders' 2>/dev/null); then
+if n=$(on_copy 'set role ryyvex_app; select count(*) from orders' 2>/dev/null); then
   emit grants "ok $n"
 else
   emit grants failed
@@ -239,6 +239,6 @@ fi
 # copy and on live: how many of the rights app-role.sql revokes it still has.
 both audit_writable "select count(*) from unnest(array['order_events', 'door_scans', 'door_decisions']) t
   cross join unnest(array['UPDATE', 'DELETE', 'TRUNCATE']) p
-  where has_table_privilege('echoandaura_app', t, p)"
+  where has_table_privilege('ryyvex_app', t, p)"
 
 emit done ok

@@ -10,7 +10,7 @@ Event night; read that section first, it is the source of truth.
 1. **The event**, from production (booleans, dates and counts only; no buyer
    data):
    ```bash
-   ssh -o BatchMode=yes echoandaura 'D=$(docker ps -q -f name=echoandaura-db | head -1); docker exec $D psql -U echoandaura -d echoandaura -At -F " | " -c "
+   ssh -o BatchMode=yes ryyvex 'D=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1); docker exec $D psql -U echoandaura -d echoandaura -At -F " | " -c "
    select e.status, e.starts_at at time zone '"'"'Asia/Dhaka'"'"',
      e.registration_opens_at at time zone '"'"'Asia/Dhaka'"'"', e.registration_closes_at at time zone '"'"'Asia/Dhaka'"'"',
      (select count(*) from orders o where o.event_id = e.id and o.status = '"'"'pending_verification'"'"'),

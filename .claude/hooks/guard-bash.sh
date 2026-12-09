@@ -41,10 +41,13 @@ E='([^[:alnum:]_-]|$)' # the end of a word
 OWNER='Give the owner the exact command to type instead, then check the result read-only (CLAUDE.md, ADR-072).'
 
 # --- Production: read-only ------------------------------------------------
-SERVER='(echoandaura|160\.25\.226\.166)' # the ssh alias or its address
-# The server as a host (`echoandaura`, `root@…`, `echoandaura:/root`), not
-# a local path like `~/Development/echoandaura/` or the lab VM
-# `echoandaura-lab`.
+# The ssh alias, plus the old alias and address until R4 rebuilds the
+# server on its new IP (ADR-092): the old alias may still sit in
+# ~/.ssh/config, and a guard that forgets a name is the wrong way to fail.
+SERVER='(ryyvex|echoandaura|160\.25\.226\.166)'
+# The server as a host (`ryyvex`, `root@…`, `ryyvex:/root`), not a local
+# path like `~/Development/ryyvex/`, an image `ryyvex-web`, a repository
+# `Ashfak-Hossain/ryyvex.git` or the lab VM `ryyvex-lab`.
 HOST="(^|[[:space:]'\"@])$SERVER([:[:space:]'\"]|$)"
 # A URL to it: `ssh://`, `scp://`, `sftp://`, with or without a user.
 URL="(ssh|scp|sftp)://([^[:space:]@/]*@)?$SERVER([:/[:space:]'\"]|$)"
@@ -57,7 +60,7 @@ DG='docker(([[:space:]]+(-H|--host|-c|--context|--config|-l|--log-level|--tlscac
 # where a command starts, so a search of the docs for one still runs.
 if runs '([^[:space:];&|]*/)?(scp|rsync|sftp|sshfs|ssh-copy-id)[[:space:]]' &&
   { has_i "$HOST" || has_i "$URL"; }; then
-  refuse 'copying files to or from the server.' "Read a file with \`ssh echoandaura 'tail …'\`. $OWNER"
+  refuse 'copying files to or from the server.' "Read a file with \`ssh ryyvex 'tail …'\`. $OWNER"
 fi
 
 # Any command that reaches the server: over ssh, docker through `-H
@@ -71,7 +74,7 @@ if { has '(^|[^[:alnum:]_-])ssh[[:space:]]' && has_i "$HOST"; } || has_i "$URL" 
   # A context would let a later `docker --context x …` reach the server
   # without naming it.
   has_i 'docker[[:space:]]+context[[:space:]]+(create|update)[[:space:]]' &&
-    refuse 'a docker context that points at the server.' "Use \`ssh echoandaura 'docker …'\` for reads. $OWNER"
+    refuse 'a docker context that points at the server.' "Use \`ssh ryyvex 'docker …'\` for reads. $OWNER"
   # Ad-hoc modules write as easily as they read; facts and ping are enough
   # to look, and `pnpm ansible check` shows what a change would do.
   runs 'ansible[[:space:]]' && ! has '[[:space:]](-m|--module-name)[[:space:]=]*(ansible\.builtin\.)?(ping|setup)([[:space:]]|$)' &&

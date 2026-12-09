@@ -13,7 +13,7 @@
 set -uo pipefail
 
 REGISTRY_PATH=ashfak-hossain
-IMAGES=(echoandaura-web echoandaura-worker)
+IMAGES=(ryyvex-web ryyvex-worker)
 ACCEPT='application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json'
 
 commit=${1:-}

@@ -16,8 +16,8 @@
 # IMAGE_TAG: `main` (the default, the latest green build) or `sha-<commit>`
 # to pin a version — that is how a rollback works (docs/DEPLOY.md).
 
-x-image-web: &image-web ghcr.io/ashfak-hossain/echoandaura-web:${IMAGE_TAG:-main}
-x-image-worker: &image-worker ghcr.io/ashfak-hossain/echoandaura-worker:${IMAGE_TAG:-main}
+x-image-web: &image-web ghcr.io/ashfak-hossain/ryyvex-web:${IMAGE_TAG:-main}
+x-image-worker: &image-worker ghcr.io/ashfak-hossain/ryyvex-worker:${IMAGE_TAG:-main}
 
 # 25 GB of disk: container logs are capped (3 × 10 MB per service).
 x-logging: &logging

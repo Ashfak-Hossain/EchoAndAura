@@ -22,7 +22,7 @@ files git ignores (all of `notes/`; check others with `git check-ignore`).
 
 ## BLOCKER
 
-- **Any link to `docs.echoandaura.com`** in README, repo docs or code
+- **Any link to `docs.ryyvex.org`** in README, repo docs or code
   comments. The docs site is on hold while the owner decides what may be
   public.
 - **A real person's contact details**: a Bangladeshi mobile number

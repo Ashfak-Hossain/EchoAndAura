@@ -1,8 +1,8 @@
 {
-  "name": "echoandaura",
+  "name": "ryyvex",
   "version": "1.0.0",
   "private": true,
-  "description": "Ticketing for Echo & Aura, Dhaka: bKash payment with manual verification, emailed tickets and an offline-capable door scanner.",
+  "description": "Ticketing for Ryyvex, Dhaka: bKash payment with manual verification, emailed tickets and an offline-capable door scanner.",
   "keywords": [
     "ticketing",
     "events",
@@ -14,13 +14,13 @@
     "bullmq",
     "typescript"
   ],
-  "homepage": "https://echoandaura.com",
+  "homepage": "https://ryyvex.org",
   "bugs": {
-    "url": "https://github.com/Ashfak-Hossain/EchoAndAura/issues"
+    "url": "https://github.com/Ashfak-Hossain/ryyvex/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Ashfak-Hossain/EchoAndAura.git"
+    "url": "git+https://github.com/Ashfak-Hossain/ryyvex.git"
   },
   "license": "UNLICENSED",
   "author": {
@@ -77,11 +77,11 @@
     "admin:create": "dotenv -e .env -- tsx scripts/create-admin.ts",
     "admin:promote": "dotenv -e .env -- tsx scripts/promote-admin.ts",
     "admin:reset-2fa": "dotenv -e .env -- tsx scripts/admin-reset-2fa.ts",
-    "docs:dev": "pnpm --filter @echoandaura/docs dev",
-    "docs:build": "pnpm --filter @echoandaura/docs build",
-    "docs:verify": "pnpm --filter @echoandaura/docs verify",
-    "docs:test": "pnpm --filter @echoandaura/docs test:browser",
-    "docs:diagrams": "pnpm --filter @echoandaura/docs diagrams",
+    "docs:dev": "pnpm --filter @ryyvex/docs dev",
+    "docs:build": "pnpm --filter @ryyvex/docs build",
+    "docs:verify": "pnpm --filter @ryyvex/docs verify",
+    "docs:test": "pnpm --filter @ryyvex/docs test:browser",
+    "docs:diagrams": "pnpm --filter @ryyvex/docs diagrams",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm docs:verify",
     "brand:assets": "tsx scripts/brand/assets.ts"
   },

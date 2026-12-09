@@ -7,14 +7,14 @@
 
 ### Ticketing for live events in Dhaka, paid by bKash and checked in by phone.
 
-[![CI](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/ci.yml)
-[![Deploy](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/deploy.yml/badge.svg)](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/deploy.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Ashfak-Hossain/EchoAndAura/badge)](https://scorecard.dev/viewer/?uri=github.com/Ashfak-Hossain/EchoAndAura)
+[![CI](https://github.com/Ashfak-Hossain/ryyvex/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ashfak-Hossain/ryyvex/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Ashfak-Hossain/ryyvex/actions/workflows/deploy.yml/badge.svg)](https://github.com/Ashfak-Hossain/ryyvex/actions/workflows/deploy.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Ashfak-Hossain/ryyvex/badge)](https://scorecard.dev/viewer/?uri=github.com/Ashfak-Hossain/ryyvex)
 [![Uptime](https://uptime.betterstack.com/status-badges/v1/monitor/2yysn.svg)](https://uptime.betterstack.com/?utm_source=status_badge)
-[![Release](https://img.shields.io/github/v/release/Ashfak-Hossain/EchoAndAura?label=release)](https://github.com/Ashfak-Hossain/EchoAndAura/releases)
+[![Release](https://img.shields.io/github/v/release/Ashfak-Hossain/ryyvex?label=release)](https://github.com/Ashfak-Hossain/ryyvex/releases)
 [![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey.svg)](LICENSE)
 
-**[echoandaura.com](https://echoandaura.com)** · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
+**[ryyvex.org](https://ryyvex.org)** · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 
 </div>
 
@@ -22,7 +22,7 @@
 
 ## About
 
-**Echo & Aura** is a live-events organizer in Dhaka. This repository is
+**Ryyvex** is a live-events organizer in Dhaka. This repository is
 its ticketing platform: the public site where people find an event and buy
 tickets, the admin where the organizer runs the sale, and the scanner the
 door staff use on event night.
@@ -288,10 +288,10 @@ Please report vulnerabilities privately, never in a public issue.
 
 ## License
 
-Copyright © 2026 Raj Sr, trading as Echo & Aura.
+Copyright © 2026 Raj Sr, trading as Ryyvex (formerly Echo & Aura).
 
 All rights reserved. The repository is public so the code can be read and
 learned from, but reading it grants no licence: it may not be copied, changed,
 deployed or used to run a service without written permission. That covers the
-Ryyvex and Echo & Aura names, the logo and the event content too. [LICENSE](LICENSE) has
+Ryyvex name (and the former Echo & Aura), the logo and the event content too. [LICENSE](LICENSE) has
 the terms.

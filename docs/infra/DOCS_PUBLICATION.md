@@ -2,7 +2,9 @@
 
 Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-10-08
 
-D3A production hosting is active at `docs.echoandaura.com`. The owner applied
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R5 moves the Pages project and the custom domain.
+
+D3A production hosting is active at `docs.ryyvex.org`. The owner applied
 both reviewed Terraform stages and confirmed `No changes` afterwards. The
 protected production upload and live HTTPS/browser checks passed, including the
 first owner-approved same-repository PR preview and the post-merge main upload.
@@ -102,7 +104,7 @@ Rollback uses Pages deployments, not deleting DNS or Terraform state.
 ### 4. Keep the VPS rate limit focused: `rules.tf`
 
 The existing rate limit is zone-wide. Add only
-`http.host ne "docs.echoandaura.com"` to its expression. Static docs live on
+`http.host ne "docs.ryyvex.org"` to its expression. Static docs live on
 Pages, not the VPS whose capacity this rule protects. All other hosts retain
 the same rule, stable `ref`, 150-request/10-second budget and block duration.
 
@@ -250,7 +252,7 @@ verify the non-secret result before the next round.
    Wait for domain/certificate activation; do not point DNS at a different host
    or turn off validation to hurry it. If an existing record conflicts, stop
    and resolve ownership instead of deleting it.
-6. Verify HTTPS at `docs.echoandaura.com`, its Pages association, DNS target,
+6. Verify HTTPS at `docs.ryyvex.org`, its Pages association, DNS target,
    search, direct routes, sitemap, headers and a real 404. Run another Terraform
    plan and require `No changes`. Check a same-repository PR preview separately;
    it must not replace the custom production hostname or receive app credentials.

@@ -100,7 +100,7 @@ test.describe('static pages (A7)', () => {
     await page.emulateMedia({ media: 'print' });
     await expect(switcher).toBeHidden();
     await expect(toc).toBeHidden();
-    await expect(page.getByText(/^echoandaura · .+\/terms$/)).toBeVisible();
+    await expect(page.getByText(/^ryyvex · .+\/terms$/)).toBeVisible();
     await page.emulateMedia({ media: 'screen' });
 
     await switcher.getByRole('link', { name: 'Privacy' }).click();

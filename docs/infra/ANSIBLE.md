@@ -2,6 +2,8 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-10-06
 
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R4 runs it against the new server.
+
 Ansible keeps the **production server's own settings** as code in
 `ops/ansible/`. [SERVER.md](SERVER.md) records 21 steps that were typed
 by hand over SSH; the playbook is those steps, written so a computer can
@@ -72,7 +74,7 @@ only through a pull request.
 | **Playbook**    | The list of what the server should look like (`site.yml`).                                                           |
 | **Role**        | One topic of the playbook, e.g. `ssh` or `swap`. One role per SERVER.md section; each role's tasks name its section. |
 | **Task**        | One step in a role: "this file has this content", "this package is installed".                                       |
-| **Inventory**   | Which machines to run on: `production` (the VPS, through your `ssh echoandaura` alias) or `lab` (a VM on your Mac).  |
+| **Inventory**   | Which machines to run on: `production` (the VPS, through your `ssh ryyvex` alias) or `lab` (a VM on your Mac).       |
 | **Check mode**  | A preview. Ansible logs in, compares, and reports what it _would_ change. Changes nothing. Like `terraform plan`.    |
 | **`changed=0`** | The best answer from check mode: the server already matches the code exactly.                                        |
 | **Idempotent**  | Running it twice is safe: the second run changes nothing. Every role here must be.                                   |
@@ -185,8 +187,8 @@ Details worth knowing:
 ## Before you start (once per laptop)
 
 1. `uv` (already on this Mac: `uv --version`).
-2. Your SSH alias `echoandaura` works: `ssh echoandaura hostname`.
-3. Your public key at `~/.ssh/echoandaura_vps.pub`, or set
+2. Your SSH alias `ryyvex` works: `ssh ryyvex hostname`.
+3. Your public key at `~/.ssh/ryyvex_vps.pub`, or set
    `ANSIBLE_SSH_PUBLIC_KEY=/path/to/key.pub` in `.env`.
 4. For the lab: Multipass, `brew install --cask multipass`.
 
@@ -260,7 +262,7 @@ Step by step:
    exactly what would change on the server, line by line.
 5. Open the PR with that output's summary; CI runs `ansible` (lint).
 6. After merge: `pnpm ansible apply production`. It asks you to type
-   `echoandaura` first. Keep a second SSH window open when the change
+   `ryyvex` first. Keep a second SSH window open when the change
    touches SSH or the firewall.
 7. `pnpm ansible check production` again: **`changed=0`**.
 8. A row in SERVER.md's History and this page's.
@@ -278,7 +280,7 @@ Rehearsed on the lab VM on 2026-10-06.
 
 ## When something goes wrong
 
-- **`UNREACHABLE`**: `ssh echoandaura` doesn't work either → fix SSH first
+- **`UNREACHABLE`**: `ssh ryyvex` doesn't work either → fix SSH first
   (SERVER.md § Getting in). Lab: `pnpm ansible:lab reset` rewrites its
   address.
 - **Check mode says `changed=1` or more on production, and nobody changed

@@ -7,9 +7,9 @@ give the owner the exact command (ADR-072; `guard-bash.sh` refuses writes).
 Never print a settings value, a phone, an email or a secret: booleans and
 counts only. Run the steps in parallel where they are independent.
 
-1. **Health**: `curl -sS -m 10 https://echoandaura.com/api/health`. All four
+1. **Health**: `curl -sS -m 10 https://ryyvex.org/api/health`. All four
    fields true. Anything false → the matching RUNBOOK section.
-2. **Revision**: `curl -sS -m 10 https://echoandaura.com/api/deployment` →
+2. **Revision**: `curl -sS -m 10 https://ryyvex.org/api/deployment` →
    `revision`, `ready`. Then `git fetch -q origin` and compare with
    `origin/main`. Equal is ✅. Behind is ✅ only when every file changed since
    is non-runtime, so Deploy skipped it (ADR-067):
@@ -24,8 +24,8 @@ counts only. Run the steps in parallel where they are independent.
    (`gh run list --workflow deploy.yml --limit 3`).
 3. **Server** (one ssh, reads only):
    ```bash
-   ssh -o BatchMode=yes echoandaura '
-     docker ps --format "{{.Names}}: {{.Status}}" | grep -E "echoandaura|dokploy"
+   ssh -o BatchMode=yes ryyvex '
+     docker ps --format "{{.Names}}: {{.Status}}" | grep -E "echoandaura|ryyvex|dokploy"
      df -h / | tail -1; free -m | sed -n 2,3p; swapon --show --noheadings
      test -f /var/run/reboot-required && echo "restart-required: yes" || echo "restart-required: no"'
    ```
@@ -33,7 +33,7 @@ counts only. Run the steps in parallel where they are independent.
    80 %); swap in use is a warning on a 4 GB machine.
 4. **Queues** (through the worker, reads only):
    ```bash
-   ssh -o BatchMode=yes echoandaura 'W=$(docker ps -q -f name=echoandaura-app-5nuhfn-worker | head -1); docker exec -w /app $W node --input-type=module -e "
+   ssh -o BatchMode=yes ryyvex 'W=$(docker ps -q -f name=echoandaura-app-5nuhfn-worker | head -1); docker exec -w /app $W node --input-type=module -e "
    import { Queue } from \"bullmq\";
    const connection = { url: process.env.REDIS_URL };
    for (const name of [\"orders\", \"holds\", \"relay\"]) {
@@ -49,12 +49,12 @@ counts only. Run the steps in parallel where they are independent.
    retry or remove them.
 5. **Settings** (booleans only):
    ```bash
-   ssh -o BatchMode=yes echoandaura 'D=$(docker ps -q -f name=echoandaura-db | head -1); docker exec $D psql -U echoandaura -d echoandaura -At -F " " -c "select count(*) = 1, bool_and(bkash_receive_number ~ '"'"'^01[3-9][0-9 ]{8,10}$'"'"'), bool_and(bkash_account_name is not null), bool_and(support_email like '"'"'%@%'"'"' and support_email not like '"'"'%example%'"'"'), bool_and(support_phone is not null) from settings"'
+   ssh -o BatchMode=yes ryyvex 'D=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1); docker exec $D psql -U echoandaura -d echoandaura -At -F " " -c "select count(*) = 1, bool_and(bkash_receive_number ~ '"'"'^01[3-9][0-9 ]{8,10}$'"'"'), bool_and(bkash_account_name is not null), bool_and(support_email like '"'"'%@%'"'"' and support_email not like '"'"'%example%'"'"'), bool_and(support_phone is not null) from settings"'
    ```
    In order: the row is saved, the bKash number looks like a real mobile
    number, its account name, the support email and the support phone are set.
    Any `f` → Admin → Settings.
-6. **TLS**: `echo | openssl s_client -connect echoandaura.com:443 -servername echoandaura.com 2>/dev/null | openssl x509 -noout -enddate`.
+6. **TLS**: `echo | openssl s_client -connect ryyvex.org:443 -servername ryyvex.org 2>/dev/null | openssl x509 -noout -enddate`.
    More than 14 days left.
 7. **Restore drill** (reads the repo, not production): the newest row of the
    drill log in `docs/RUNBOOK.md` → Restore drill, read with

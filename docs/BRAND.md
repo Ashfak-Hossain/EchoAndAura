@@ -36,11 +36,11 @@ wordmark's height, centred on it, with a gap of 0.54× that height.
 
 ## Colours
 
-| Name     | Hex       | Role                                                        |
-| -------- | --------- | ----------------------------------------------------------- |
-| Charcoal | `#1C1A17` | Ink on paper; the background for dark uses                  |
-| Paper    | `#FBFAF8` | Background; ink on charcoal                                 |
-| Marigold | `#EDA43C` | The dot only, or the whole mark on the app icon and favicon |
+| Name     | Hex       | Role                                                                                |
+| -------- | --------- | ----------------------------------------------------------------------------------- |
+| Charcoal | `#1C1A17` | Ink on paper; the background for dark uses                                          |
+| Paper    | `#FBFAF8` | Background; ink on charcoal                                                         |
+| Marigold | `#EDA43C` | The dot only, or the whole mark on the app icon and favicon; the share card (below) |
 
 One-colour versions (charcoal, paper or marigold throughout) are allowed for
 single-ink uses such as prints; `mono` on the components draws them.
@@ -58,8 +58,12 @@ single-ink uses such as prints; `mono` on the components draws them.
   `maskable`. At 66% the echo's bottom cap would cross it.
 - **Favicon** (`src/app/favicon.ico`, 16/32/48 px): the small cut, all
   marigold, centred on a rounded charcoal tile at 74% (`FAVICON_FILL`).
-- **Share image** (`opengraph-image`): the lockup in paper and marigold on
-  charcoal.
+- **Share image** (`opengraph-image`, ADR-092): a ticket stub. A charcoal
+  ticket, 44 px inside a **marigold ground**, with a perforation 845 px in:
+  the headline on the main part (Archivo ExtraBold, the only place that
+  face is used), and the full mark all marigold with `ryyvex.org` on the
+  stub. This is the one place marigold may be a ground or a line of text
+  (the small line above the headline), and only in this layout.
 - **Email header** (`public/brand/email-logo-ryyvex.png`, `EMAIL_LOGO`): the lockup
   on white, shown 28 px high and drawn at 3x. A hosted PNG because mail apps
   drop SVG; white, not transparent, so dark-mode apps never put charcoal on
@@ -79,8 +83,8 @@ rewrites the favicon, the email PNG and the docs site's icon and data copy.
 ## Don't
 
 - Stretch, rotate, outline or add effects (shadows, gradients, glows).
-- Recolour beyond the three colours, or use marigold for anything but the dot
-  or the all-marigold icons. The wordmark stays one colour.
+- Recolour beyond the three colours, or use marigold for anything but the dot,
+  the all-marigold icons and the share card. The wordmark stays one colour.
 - Use the full mark under 32 px; use the small cut.
 - Set the wordmark in live text in place of the outlines.
 

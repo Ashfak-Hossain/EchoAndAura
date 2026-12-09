@@ -230,7 +230,7 @@ describe('proxy — where reports may go', () => {
     vi.resetModules();
     const { proxy } = await import('@/proxy');
     const res = await proxy(
-      new NextRequest(new URL(path, 'https://echoandaura.com'), { headers: new Headers(headers) }),
+      new NextRequest(new URL(path, 'https://ryyvex.org'), { headers: new Headers(headers) }),
     );
     const csp = res.headers.get('content-security-policy') ?? '';
     return /connect-src ([^;]*)/.exec(csp)?.[1]?.split(' ') ?? [];

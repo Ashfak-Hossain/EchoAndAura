@@ -2,10 +2,12 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-10-03
 
+> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R2 makes the new off-site backup bucket (until then nobody owns the new name, so never restore from it), and R4 rebuilds the server and records the new Dokploy names.
+
 What to do when something breaks, and the checklist for event night.
 Each section starts from what you see, gives the order to check things,
 and links the page that explains the details. Server commands run after
-`ssh echoandaura`. The app's containers are:
+`ssh ryyvex`. The app's containers are:
 
 - `echoandaura-app-5nuhfn-web-1`
 - `echoandaura-app-5nuhfn-worker-1`
@@ -17,21 +19,21 @@ Postgres and Redis are the Dokploy services `echoandaura-db-ljctqy` and
 
 ## Where alerts come from
 
-| Alert                                                               | Source                                                                                       | Arrives in                                  |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| **Site down or unhealthy**                                          | Better Stack, checking `https://echoandaura.com/api/health` every 3 min (1 min confirmation) | email                                       |
-| Dokploy dashboard down                                              | Better Stack, `https://deploy.echoandaura.com/`                                              | email                                       |
-| Deploy done, **build failed**, **backup failed**, Dokploy restarted | Dokploy → Settings → Notifications (`telegram-alerts`, `email-alerts`)                       | Telegram group `echoandaura alerts` + email |
-| **Disk above 80 %**                                                 | `disk-alert.timer` on the server, hourly; at most one message a day, plus one on recovery    | Telegram                                    |
-| SES bounce or complaint                                             | SNS topic `ses-feedback` ([infra/AWS.md](infra/AWS.md#bounce-and-complaint-notifications))   | email                                       |
-| AWS spend                                                           | AWS Budgets ([infra/AWS.md](infra/AWS.md#budgets-and-cost))                                  | email                                       |
+| Alert                                                               | Source                                                                                     | Arrives in                             |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------- |
+| **Site down or unhealthy**                                          | Better Stack, checking `https://ryyvex.org/api/health` every 3 min (1 min confirmation)    | email                                  |
+| Dokploy dashboard down                                              | Better Stack, `https://deploy.ryyvex.org/`                                                 | email                                  |
+| Deploy done, **build failed**, **backup failed**, Dokploy restarted | Dokploy → Settings → Notifications (`telegram-alerts`, `email-alerts`)                     | Telegram group `ryyvex alerts` + email |
+| **Disk above 80 %**                                                 | `disk-alert.timer` on the server, hourly; at most one message a day, plus one on recovery  | Telegram                               |
+| SES bounce or complaint                                             | SNS topic `ses-feedback` ([infra/AWS.md](infra/AWS.md#bounce-and-complaint-notifications)) | email                                  |
+| AWS spend                                                           | AWS Budgets ([infra/AWS.md](infra/AWS.md#budgets-and-cost))                                | email                                  |
 
 Setup and the reasons for each choice: [infra/SERVER.md § 18](infra/SERVER.md),
 ADR-040.
 
 ## The site is down, or `/api/health` is not ok
 
-Open `https://echoandaura.com/api/health`. It answers with booleans only:
+Open `https://ryyvex.org/api/health`. It answers with booleans only:
 
 ```json
 { "ok": false, "database": true, "queue": true, "worker": false }
@@ -46,13 +48,13 @@ Open `https://echoandaura.com/api/health`. It answers with booleans only:
 
 ### Nothing answers
 
-1. Is the server up? Run `ssh echoandaura`. If that fails, open the
+1. Is the server up? Run `ssh ryyvex`. If that fails, open the
    Securednoc panel: power state, then the VNC console. The provider's
    status comes next.
 2. `docker ps --format '{{.Names}} {{.Status}}'`. The web container should
    be `Up … (healthy)`. If it's missing or unhealthy, read
    `docker logs --since 15m echoandaura-app-5nuhfn-web-1`.
-3. Restart: Dokploy → project `echoandaura` → the compose app →
+3. Restart: Dokploy → project `ryyvex` → the compose app →
    **Deploy**. It redeploys the same image.
 4. Still down, and it started with a deploy? [Roll back](#roll-back-a-deploy).
 5. Disk full? Run `df -h /`, then see [Disk above 80 %](#disk-above-80).
@@ -96,11 +98,11 @@ Migrations do not roll back: a migration that damaged data means
 
 Backups ([infra/SERVER.md § 16](infra/SERVER.md), ADR-051):
 
-| Copy                | When                                                 | Kept    | Where                                                                |
-| ------------------- | ---------------------------------------------------- | ------- | -------------------------------------------------------------------- |
-| R2 nightly          | 03:00 Dhaka                                          | 14      | R2 `echoandaura-backups` → `echoandaura-db-ljctqy/postgres/`         |
-| S3 off-site         | 03:30 Dhaka                                          | 35 days | S3 `echoandaura-offsite-backups` → `echoandaura-db-ljctqy/postgres/` |
-| R2 hourly (on sale) | :15 every hour, only while switched on (Event night) | 48      | R2 `echoandaura-backups` → `echoandaura-db-ljctqy/postgres-hourly/`  |
+| Copy                | When                                                 | Kept    | Where                                                           |
+| ------------------- | ---------------------------------------------------- | ------- | --------------------------------------------------------------- |
+| R2 nightly          | 03:00 Dhaka                                          | 14      | R2 `ryyvex-backups` → `echoandaura-db-ljctqy/postgres/`         |
+| S3 off-site         | 03:30 Dhaka                                          | 35 days | S3 `ryyvex-offsite-backups` → `echoandaura-db-ljctqy/postgres/` |
+| R2 hourly (on sale) | :15 every hour, only while switched on (Event night) | 48      | R2 `ryyvex-backups` → `echoandaura-db-ljctqy/postgres-hourly/`  |
 
 Take the newest file of any of them; they are the same format.
 
@@ -108,8 +110,8 @@ Take the newest file of any of them; they are the same format.
 one. Sign in as `ash-admin` (`aws login --profile echoandaura`), then
 
 ```sh
-aws --profile echoandaura s3 ls s3://echoandaura-offsite-backups/echoandaura-db-ljctqy/postgres/
-aws --profile echoandaura s3 cp s3://echoandaura-offsite-backups/echoandaura-db-ljctqy/postgres/<newest>.sql.gz ~/
+aws --profile echoandaura s3 ls s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/
+aws --profile echoandaura s3 cp s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/<newest>.sql.gz ~/
 ```
 
 or download it from the S3 console. From there it is the same file as
@@ -137,22 +139,22 @@ so first decide whether fixing forward is cheaper.
    ```sh
    C=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1)
    umask 077
-   docker exec $C pg_dump -U echoandaura -d echoandaura -Fc > ~/pre-restore-$(date +%F-%H%M).dump
+   docker exec $C pg_dump -U ryyvex -d ryyvex -Fc > ~/pre-restore-$(date +%F-%H%M).dump
    ls -lh ~/pre-restore-*.dump      # -rw------- root
    ```
 3. **Get the backup onto the server.** Cloudflare → R2 →
-   `echoandaura-backups` → `echoandaura-db-ljctqy/postgres/` → the
+   `ryyvex-backups` → `echoandaura-db-ljctqy/postgres/` → the
    chosen file → Download. The download is named with its folder in
    front, e.g. `echoandaura-db-ljctqy_postgres_2026-09-28T21-00-00-188Z.sql.gz`.
-   From the laptop: `scp ~/Downloads/<that file> echoandaura:`. Then, on
+   From the laptop: `scp ~/Downloads/<that file> ryyvex:`. Then, on
    the server, restore it into a **new** database:
 
    ```sh
    B=~/echoandaura-db-ljctqy_postgres_<timestamp>.sql.gz
    chmod 600 $B
-   docker exec $C psql -U echoandaura -d postgres -c 'CREATE DATABASE echoandaura_restore'
-   gunzip -c $B | docker exec -i $C pg_restore -U echoandaura -d echoandaura_restore --no-owner --no-acl --exit-on-error
-   docker exec $C psql -U echoandaura -d echoandaura_restore \
+   docker exec $C psql -U ryyvex -d postgres -c 'CREATE DATABASE ryyvex_restore'
+   gunzip -c $B | docker exec -i $C pg_restore -U ryyvex -d ryyvex_restore --no-owner --no-acl --exit-on-error
+   docker exec $C psql -U ryyvex -d ryyvex_restore \
      -c 'select (select count(*) from users) as users, (select count(*) from orders) as orders, (select count(*) from drizzle.__drizzle_migrations) as migrations'
    ```
 
@@ -164,33 +166,33 @@ so first decide whether fixing forward is cheaper.
    (ADR-044). Without this step the app can't read a single table:
 
    ```sh
-   curl -fsSL https://raw.githubusercontent.com/Ashfak-Hossain/EchoAndAura/main/ops/db/app-role.sql \
-     | docker exec -i $C psql -v ON_ERROR_STOP=1 -U echoandaura -d echoandaura_restore
-   docker exec -it $C psql -h localhost -U echoandaura_app -d echoandaura_restore -c 'select count(*) from users'
+   curl -fsSL https://raw.githubusercontent.com/Ashfak-Hossain/ryyvex/main/ops/db/app-role.sql \
+     | docker exec -i $C psql -v ON_ERROR_STOP=1 -U ryyvex -d ryyvex_restore
+   docker exec -it $C psql -h localhost -U ryyvex_app -d ryyvex_restore -c 'select count(*) from users'
    ```
 
    The last command asks for the app role's password (Bitwarden
    `Postgres app role (prod)`) and must print a count.
 
-4. **Swap the names.** As the owner, `echoandaura` (a superuser); the
-   app's own role (`echoandaura_app`, ADR-044) can't rename databases.
+4. **Swap the names.** As the owner, `ryyvex` (a superuser); the
+   app's own role (`ryyvex_app`, ADR-044) can't rename databases.
    The app role's rights belong to the database, not its name, so they
    move with it:
    ```sh
-   docker exec $C psql -U echoandaura -d postgres \
-     -c "ALTER DATABASE echoandaura RENAME TO echoandaura_broken_$(date +%Y%m%d)" \
-     -c 'ALTER DATABASE echoandaura_restore RENAME TO echoandaura'
-   docker exec $C psql -U echoandaura -d postgres -c '\l echoandaura*'
+   docker exec $C psql -U ryyvex -d postgres \
+     -c "ALTER DATABASE ryyvex RENAME TO ryyvex_broken_$(date +%Y%m%d)" \
+     -c 'ALTER DATABASE ryyvex_restore RENAME TO ryyvex'
+   docker exec $C psql -U ryyvex -d postgres -c '\l ryyvex*'
    ```
 5. Dokploy → the compose app → **Deploy**. Check `/api/health`, the
    admin, one order.
 6. **Reconcile** the orders placed between the backup and the incident.
-   They are in `echoandaura_broken_…` and in the pre-restore dump. Check
+   They are in `ryyvex_broken_…` and in the pre-restore dump. Check
    them against the bKash statement. Buyers have their order emails.
 7. **Clean up** after a week, once nobody needs them. They hold buyer
    data. Also delete the download from the laptop.
    ```sh
-   docker exec $C psql -U echoandaura -d postgres -c 'DROP DATABASE echoandaura_broken_<date>'
+   docker exec $C psql -U ryyvex -d postgres -c 'DROP DATABASE ryyvex_broken_<date>'
    rm ~/pre-restore-*.dump ~/echoandaura-db-ljctqy_postgres_*.sql.gz
    ```
 
@@ -213,7 +215,7 @@ session, a run with no one at the terminal, and uncommitted changes to
 `ops/db/`, the script or `package.json`.
 
 It takes under a minute. It downloads the newest file from
-`s3://echoandaura-offsite-backups/echoandaura-db-ljctqy/postgres/` and
+`s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/` and
 streams it over ssh into a throwaway Postgres on the server (no network,
 memory only, removed at the end, even when it fails). Then it compares the
 copy with the live database, read-only. The dump is never written to a
@@ -342,7 +344,7 @@ order, sign-in, admin login or forgot password (Turnstile, ADR-048).
    | Log line                                                                                         | Meaning                                                                                                                                                                                 | Do                                                                                                                                   |
    | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
    | `turnstile secret rejected by Cloudflare`                                                        | our `TURNSTILE_SECRET_KEY` is wrong or was rotated away. **Every submit fails**                                                                                                         | Compare Dokploy's value with Bitwarden `Cloudflare Turnstile`; if lost, [rotate it](infra/CLOUDFLARE.md#rotate-the-turnstile-secret) |
-   | `turnstile check refused`, `hostname-mismatch`                                                   | the token was solved on a host other than `SITE_URL`'s                                                                                                                                  | Turnstile → `echoandaura forms` → Hostname management must list `echoandaura.com`; `SITE_URL` must be `https://echoandaura.com`      |
+   | `turnstile check refused`, `hostname-mismatch`                                                   | the token was solved on a host other than `SITE_URL`'s                                                                                                                                  | Turnstile → `ryyvex forms` → Hostname management must list `ryyvex.org`; `SITE_URL` must be `https://ryyvex.org`                     |
    | `turnstile check refused`, `missing`                                                             | no token reached the server: the widget did not load or run                                                                                                                             | [Cloudflare status](https://www.cloudflarestatus.com) (Turnstile, challenges); the site key in Dokploy matches the widget's          |
    | `turnstile check refused`, `rejected`                                                            | Cloudflare refused the token (expired, used twice, or a bot)                                                                                                                            | Normal in small numbers. Many from real buyers: check the widget's analytics in Cloudflare                                           |
    | `turnstile siteverify unavailable — allowing`                                                    | Cloudflare could not be asked; submits are **let through** (by design)                                                                                                                  | Nothing to fix here; the rate limits still hold. Watch Cloudflare status                                                             |
@@ -380,7 +382,7 @@ app (ADR-049). Without the phone:
    email: the email account may be what was taken):
 
    ```sh
-   # on the server (ssh echoandaura), or Dokploy → worker → Terminal
+   # on the server (ssh ryyvex), or Dokploy → worker → Terminal
    # without the `docker exec …-worker-1` prefix:
    docker exec echoandaura-app-5nuhfn-worker-1 \
      node dist/ops/admin-reset-2fa.mjs raj@example.com
@@ -409,7 +411,7 @@ Codes are made from the time, and only one 30-second step either side
 is accepted, so one of the two clocks is off, or the code comes from
 the wrong entry.
 
-1. **The wrong entry:** the app may hold two `echoandaura` entries.
+1. **The wrong entry:** the app may hold two `ryyvex` entries.
    Running setup's first step again (a reload, a second tab) makes a new
    secret, and an entry scanned before that never works. At sign-in, use
    the entry added last and delete the other; during setup, delete the
@@ -430,8 +432,8 @@ the wrong entry.
 Three schedules write backups (Restore from backup, above). The
 message names the destination: `r2-backups` or `aws-offsite`.
 
-1. Look for today's file: R2 dashboard → `echoandaura-backups`, or S3 →
-   `echoandaura-offsite-backups`. If it's there, the alert was about
+1. Look for today's file: R2 dashboard → `ryyvex-backups`, or S3 →
+   `ryyvex-offsite-backups`. If it's there, the alert was about
    something else. Read the message.
 2. Dokploy → the Postgres service → Backups → the backup's logs.
 3. Look for key problems (a rotated key that Dokploy doesn't have).
@@ -475,7 +477,7 @@ tickets, and messages to the organizer.
 - [ ] Dokploy → the Postgres service → Backups → the `postgres-hourly/`
       row → **Enabled** on. A restore during the sale then loses at most
       an hour, not a day (ADR-051).
-- [ ] After the first hour, R2 → `echoandaura-backups` →
+- [ ] After the first hour, R2 → `ryyvex-backups` →
       `echoandaura-db-ljctqy/postgres-hourly/` has a file.
 
 **The day before**
@@ -542,5 +544,5 @@ production even though the site keeps running while the panel restarts.
 | What                                | When                                    | Where                                |
 | ----------------------------------- | --------------------------------------- | ------------------------------------ |
 | BengalCloud VPS renewal (1,599 BDT) | monthly, the 26th                       | BengalCloud client area              |
-| Domain `echoandaura.com`            | renews 2027-09-18 (auto-renew on)       | Cloudflare → Domain Registration     |
+| Domain `ryyvex.org`                 | renews 2027-12-08 (auto-renew on)       | Cloudflare → Domain Registration     |
 | Dokploy API key for GitHub deploys  | expires 2027-09-28; reminder 2027-08-28 | [infra/SECRETS.md](infra/SECRETS.md) |

@@ -14,7 +14,7 @@ import { loadHome } from '@/lib/home';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'Who puts on echoandaura shows, and how the tickets work.',
+  description: 'Who puts on ryyvex shows, and how the tickets work.',
   alternates: { canonical: `${siteUrl()}/about` },
 };
 
@@ -53,7 +53,7 @@ export default async function AboutPage() {
             Small rooms, real sound.
           </h1>
           <p className="max-w-170 text-xl leading-[1.45] text-pretty lg:text-2xl">
-            echoandaura puts on a handful of live shows a year in Dhaka and Chattogram.
+            ryyvex puts on a handful of live shows a year in Dhaka.
           </p>
         </div>
       </section>

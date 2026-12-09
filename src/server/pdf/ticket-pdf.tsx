@@ -183,7 +183,7 @@ function TicketLogo({ height }: { height: number }) {
 
 export function TicketPdf({ input }: { input: TicketPdfInput }) {
   return (
-    <Document title={`${input.eventTitle} — tickets`} author="echoandaura">
+    <Document title={`${input.eventTitle} — tickets`} author="ryyvex">
       {input.tickets.map((t) => {
         const cancelled = t.status === 'cancelled';
         return (
@@ -267,7 +267,7 @@ export function TicketPdf({ input }: { input: TicketPdfInput }) {
             </Text>
 
             <Text style={s.footer}>
-              echoandaura · {input.siteHost} · Issued {formatDhakaLong(input.issuedAt)} (Dhaka)
+              ryyvex · {input.siteHost} · Issued {formatDhakaLong(input.issuedAt)} (Dhaka)
             </Text>
           </Page>
         );

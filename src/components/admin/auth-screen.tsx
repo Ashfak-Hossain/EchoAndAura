@@ -29,7 +29,7 @@ export function AuthScreen({
             Organizer console
           </p>
           <p className="text-[15px] leading-relaxed text-border-strong">
-            Payments, tickets and the door list for Echo &amp; Aura events.
+            Payments, tickets and the door list for Ryyvex events.
           </p>
         </div>
         <p className="hidden font-mono text-xs leading-relaxed text-muted-foreground lg:block">

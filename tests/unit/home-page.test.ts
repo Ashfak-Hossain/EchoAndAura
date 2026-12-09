@@ -25,7 +25,8 @@ vi.mock('@/server/container', () => ({
 }));
 
 const { Hero } = await import('@/app/(measured)/home/hero');
-const { Countdown, countdownLabel, countdownParts } = await import('@/app/(measured)/home/countdown');
+const { Countdown, countdownLabel, countdownParts } =
+  await import('@/app/(measured)/home/countdown');
 const { DormantHero } = await import('@/app/(measured)/home/dormant-hero');
 const { BAND_COVER_SIZES } = await import('@/app/(measured)/home/cover-placeholder');
 const { UpcomingGrid } = await import('@/app/(measured)/home/upcoming-grid');
@@ -276,13 +277,13 @@ describe('DormantHero', () => {
     html(createElement(DormantHero, { lastShow, facebookUrl }));
 
   it('between shows: the statement, Facebook, past events and the last show', () => {
-    const out = dormant(past(), 'https://facebook.com/echoandaura');
+    const out = dormant(past(), 'https://facebook.com/ryyvex');
     expect(out).toContain('data-testid="home-dormant"');
     expect(text(out)).toContain('Between shows');
     expect(out).toMatch(/<h1 id="dormant-title"[^>]*>No shows on sale right now\.<\/h1>/);
     expect(text(out)).toContain('New shows are posted on Facebook.');
     expect(links(out)).toEqual([
-      ['https://facebook.com/echoandaura', 'Follow on Facebook (opens in a new tab)'],
+      ['https://facebook.com/ryyvex', 'Follow on Facebook (opens in a new tab)'],
       ['/archive', 'See past events →'],
       ['/events/monsoon-session', 'Last show · Aug 2026 · ChattogramMonsoon Session'],
     ]);
@@ -297,8 +298,8 @@ describe('DormantHero', () => {
   });
 
   it('with no past show: no "See past events", and the brand band holds the cover place', () => {
-    const out = dormant(null, 'https://facebook.com/echoandaura');
-    expect(links(out).map(([href]) => href)).toEqual(['https://facebook.com/echoandaura']);
+    const out = dormant(null, 'https://facebook.com/ryyvex');
+    expect(links(out).map(([href]) => href)).toEqual(['https://facebook.com/ryyvex']);
     expect(out).toContain('data-testid="cover-placeholder"');
     expect(text(out)).not.toContain('Last show');
 
@@ -405,13 +406,11 @@ describe('PastStrip (N9)', () => {
 
 describe('FollowBlock (N9)', () => {
   it('links to the Facebook page in a new tab', () => {
-    const out = html(
-      createElement(FollowBlock, { facebookUrl: 'https://facebook.com/echoandaura' }),
-    );
+    const out = html(createElement(FollowBlock, { facebookUrl: 'https://facebook.com/ryyvex' }));
     expect(out).toMatch(/<h2 id="follow-heading"[^>]*>Follow for new shows<\/h2>/);
     expect(text(out)).toContain('There is no mailing list to join.');
     expect(links(out)).toEqual([
-      ['https://facebook.com/echoandaura', 'Follow on Facebook (opens in a new tab)'],
+      ['https://facebook.com/ryyvex', 'Follow on Facebook (opens in a new tab)'],
     ]);
     expect(out).toContain('target="_blank"');
   });
@@ -424,7 +423,7 @@ describe('HomePage (H1)', () => {
     bkashAccountType: 'personal',
     supportEmail: null,
     supportPhone: null,
-    facebookPageUrl: 'https://facebook.com/echoandaura',
+    facebookPageUrl: 'https://facebook.com/ryyvex',
     verificationPromise: 'usually within 4 hours, always within a day',
     organizerName: 'Raj',
     organizerAddress: null,
@@ -438,7 +437,7 @@ describe('HomePage (H1)', () => {
 
   beforeEach(() => {
     // The page's structured data needs the public origin (ADR-042).
-    vi.stubEnv('SITE_URL', 'https://echoandaura.com');
+    vi.stubEnv('SITE_URL', 'https://ryyvex.org');
     getSettings.mockResolvedValue(settings());
     listPublic.mockResolvedValue([]);
   });
@@ -476,8 +475,8 @@ describe('HomePage (H1)', () => {
     const ld = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(out)?.[1] ?? '';
     expect(JSON.parse(ld)['@graph'][0]).toMatchObject({
       '@type': 'Organization',
-      url: 'https://echoandaura.com',
-      sameAs: ['https://facebook.com/echoandaura'],
+      url: 'https://ryyvex.org',
+      sameAs: ['https://facebook.com/ryyvex'],
     });
   });
 

@@ -241,10 +241,10 @@ export function buildSeedPlan(now: Date): SeedPlan {
 
   const live: SeedEvent = {
     key: 'live',
-    slug: 'echo-aura-live-dhaka',
-    title: 'Echo & Aura Live — Dhaka',
+    slug: 'ryyvex-live-dhaka',
+    title: 'Ryyvex Live — Dhaka',
     description:
-      '<p>Four acts, one room, no support slots. The biggest night we have put on: a full live set from Echo &amp; Aura with the string section, plus three of our favourite Dhaka bands opening the evening.</p><h2>The night</h2><ul><li>Doors 7:00 pm, first act 7:45 pm</li><li>Standing floor; VIP gets the balcony and a drink</li><li>Food stalls in the lobby</li></ul><p>Tickets are named. Show your ticket QR at the door — your name and code work too.</p>',
+      '<p>Four acts, one room, no support slots. The biggest night we have put on: a full live set with a string section, plus three of our favourite Dhaka bands opening the evening.</p><h2>The night</h2><ul><li>Doors 7:00 pm, first act 7:45 pm</li><li>Standing floor; VIP gets the balcony and a drink</li><li>Food stalls in the lobby</li></ul><p>Tickets are named. Show your ticket QR at the door — your name and code work too.</p>',
     venue: 'ICCB Hall 4, Bashundhara, Dhaka',
     venueHidden: false,
     ...schedule(12),
@@ -439,7 +439,7 @@ export function buildSeedPlan(now: Date): SeedPlan {
   // --- Orders -------------------------------------------------------------
   const settled = addHours(now, -20); // an issued order was placed at least this long ago
 
-  // Echo & Aura Live: Early Bird sold out inside its window.
+  // Ryyvex Live: Early Bird sold out inside its window.
   for (const q of splitExactly(40)) {
     order(
       'live',

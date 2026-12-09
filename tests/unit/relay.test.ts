@@ -22,10 +22,10 @@ describe('readRelayConfig', () => {
   it('is off with neither value, and reads both', () => {
     expect(readRelayConfig(vars({}))).toBeNull();
     expect(
-      readRelayConfig(vars({ RELAY_URL: 'https://relay.echoandaura.com/', RELAY_SECRET: SECRET })),
+      readRelayConfig(vars({ RELAY_URL: 'https://relay.ryyvex.org/', RELAY_SECRET: SECRET })),
     ).toEqual({
-      httpOrigin: 'https://relay.echoandaura.com',
-      wsOrigin: 'wss://relay.echoandaura.com',
+      httpOrigin: 'https://relay.ryyvex.org',
+      wsOrigin: 'wss://relay.ryyvex.org',
       secret: SECRET,
     });
     expect(

@@ -14,8 +14,7 @@ import { toDhakaIso } from '@/lib/time';
  * private venue is never in the markup: only its public area is.
  */
 
-export const BRAND_NAME = 'echoandaura';
-export const BRAND_ALTERNATE_NAME = 'Echo & Aura';
+export const BRAND_NAME = 'ryyvex';
 
 /** schema.org caps nothing, but a description is a summary, not the page. */
 const EVENT_DESCRIPTION_MAX = 500;
@@ -175,7 +174,6 @@ export function buildHomeJsonLd({
     '@graph': [
       {
         ...organizationRef(siteUrl),
-        alternateName: BRAND_ALTERNATE_NAME,
         logo: logoUrl,
         ...(facebookPageUrl ? { sameAs: [facebookPageUrl] } : {}),
         ...contact,
@@ -184,7 +182,6 @@ export function buildHomeJsonLd({
         '@type': 'WebSite',
         '@id': `${siteUrl}/#website`,
         name: BRAND_NAME,
-        alternateName: BRAND_ALTERNATE_NAME,
         url: siteUrl,
         inLanguage: 'en',
         publisher: { '@id': `${siteUrl}/#organization` },

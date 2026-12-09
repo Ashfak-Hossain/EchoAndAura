@@ -16,9 +16,9 @@ type TrackingState = {
 // Next compiles instrumentation and server actions into separate module graphs.
 // Their adapter copies must share initialization, dedupe and the outage budget.
 const carrier = globalThis as typeof globalThis & {
-  __echoAuraErrorTracking?: TrackingState;
+  __ryyvexErrorTracking?: TrackingState;
 };
-const state = (carrier.__echoAuraErrorTracking ??= {
+const state = (carrier.__ryyvexErrorTracking ??= {
   enabled: false,
   seen: new WeakSet<object>(),
   budget: new Map<string, number>(),

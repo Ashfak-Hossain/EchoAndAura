@@ -24,8 +24,8 @@ describe('the image-scan gate', () => {
     expect(at('Scan images')).toBeLessThan(at('Smoke test'));
     expect(at('Scan images')).toBeLessThan(at('Push'));
     expect(scan?.env).toMatchObject({
-      WEB: expect.stringContaining('echoandaura-web:'),
-      WORKER: expect.stringContaining('echoandaura-worker:'),
+      WEB: expect.stringContaining('ryyvex-web:'),
+      WORKER: expect.stringContaining('ryyvex-worker:'),
     });
   });
 

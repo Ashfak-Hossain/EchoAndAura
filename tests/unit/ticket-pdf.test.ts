@@ -10,7 +10,7 @@ import {
 async function input(over: Partial<TicketPdfInput> = {}): Promise<TicketPdfInput> {
   const qr = qrSvgToPath(await ticketQrSvg('TKT-4H8ZP2XQ'));
   return {
-    eventTitle: 'Echo & Aura Live — Dhaka',
+    eventTitle: 'Ryyvex Live — Dhaka',
     startsAt: new Date('2026-10-01T13:00:00Z'),
     endsAt: null,
     venue: 'ICCB Hall 4, Dhaka',
@@ -19,7 +19,7 @@ async function input(over: Partial<TicketPdfInput> = {}): Promise<TicketPdfInput
     registrationClosesAt: new Date('2026-09-26T17:59:00Z'),
     issuedAt: new Date('2026-09-17T05:20:00Z'),
     contactEmail: 'hello@example.com',
-    siteHost: 'echoandaura.com',
+    siteHost: 'ryyvex.org',
     tickets: [
       {
         code: 'TKT-4H8ZP2XQ',
@@ -68,7 +68,7 @@ describe('renderTicketPdf', () => {
     const base = await input();
     const buf = await renderTicketPdf({
       ...base,
-      eventTitle: 'ইকো অ্যান্ড অরা লাইভ — ঢাকা',
+      eventTitle: 'রিভেক্স লাইভ — ঢাকা',
       tickets: [{ ...base.tickets[0]!, attendeeName: 'নুসরাত জাহান' }],
     });
     const text = buf.toString('latin1');

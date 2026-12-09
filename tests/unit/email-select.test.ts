@@ -14,7 +14,7 @@ describe('selectMailer', () => {
   });
 
   it('sends through Cloudflare when chosen, and checks its values at boot', () => {
-    const from = { EMAIL_FROM: 'echoandaura <tickets@echoandaura.com>' };
+    const from = { EMAIL_FROM: 'ryyvex <tickets@ryyvex.org>' };
     expect(() =>
       selectMailer(env({ NODE_ENV: 'production', MAILER: 'cloudflare', ...from })),
     ).toThrow(/CLOUDFLARE_ACCOUNT_ID/);

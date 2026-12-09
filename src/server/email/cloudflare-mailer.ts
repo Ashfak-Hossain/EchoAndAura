@@ -15,7 +15,7 @@ import {
  *
  * The API returns per-recipient delivery status, not a message id, and
  * Cloudflare sets the `Message-ID` header itself. So each send gets our own
- * id, carried in an `X-Echoandaura-Id` header: the id in the order's audit
+ * id, carried in an `X-Ryyvex-Id` header: the id in the order's audit
  * note and the worker log is the one in Gmail's "Show original".
  */
 export interface CloudflareEmailEnv {
@@ -51,7 +51,7 @@ export function readCloudflareEmailEnv(env: NodeJS.ProcessEnv = process.env): Cl
   return { accountId, apiToken };
 }
 
-/** `echoandaura <tickets@echoandaura.com>` → the API's named-address object. */
+/** `ryyvex <tickets@ryyvex.org>` → the API's named-address object. */
 export function parseAddress(raw: string): string | { address: string; name: string } {
   const named = raw.match(/^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/);
   if (!named) return raw.trim();
@@ -95,7 +95,7 @@ export function createCloudflareMailer(
         subject: message.subject,
         html: message.html,
         text: message.text,
-        headers: { 'X-Echoandaura-Id': id },
+        headers: { 'X-Ryyvex-Id': id },
         ...(message.attachments?.length
           ? {
               attachments: message.attachments.map((a) => ({

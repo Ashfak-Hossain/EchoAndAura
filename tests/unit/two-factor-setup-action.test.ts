@@ -47,7 +47,7 @@ const { startSetupAction, confirmSetupAction } =
 const { regenerateBackupCodesAction } = await import('@/app/admin/(protected)/account/actions');
 
 const SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
-const TOTP_URI = `otpauth://totp/echoandaura:raj%40example.com?secret=${SECRET}&issuer=echoandaura&digits=6&period=30`;
+const TOTP_URI = `otpauth://totp/ryyvex:raj%40example.com?secret=${SECRET}&issuer=ryyvex&digits=6&period=30`;
 const CODES = Array.from({ length: 10 }, (_, i) => `Ab3dE-9fGh${i}`);
 const ADMIN: Session = {
   email: 'raj@example.com',
@@ -215,7 +215,7 @@ describe('two-factor setup — step 2, the first code', () => {
     const state = await confirmSetupAction({}, form({ code: '000000' }));
     expect(state).toEqual({
       error:
-        'That code is not right. Use the code for the QR on this page (delete any older echoandaura entry in the app), and check the time on your phone.',
+        'That code is not right. Use the code for the QR on this page (delete any older entry for this site in the app), and check the time on your phone.',
     });
   });
 

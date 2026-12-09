@@ -17,6 +17,7 @@ const exec = promisify(execFile);
 // The account id stays out of this public repo: `.env` → AWS_ACCOUNT_ID.
 const ACCOUNT = process.env.AWS_ACCOUNT_ID?.trim() ?? '';
 const REGION = 'ap-south-1';
+// Live names: each changes in the slice that changes its service (ADR-092).
 const DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;

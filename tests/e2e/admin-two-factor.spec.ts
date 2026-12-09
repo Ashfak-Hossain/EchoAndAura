@@ -156,7 +156,7 @@ test.describe('admin two-factor (ADR-049)', () => {
     const key = (await page.getByTestId('totp-secret').textContent())!.trim();
     expect(key).toMatch(/^[A-Z2-7]+$/);
     // Step 1 again makes a new secret: an older entry in the app must go.
-    await expect(page.getByText(/delete that entry in the app first/i)).toBeVisible();
+    await expect(page.getByText(/delete its entry .* in the app first/i)).toBeVisible();
 
     await page.getByLabel('Code from the app').fill(wrongCode((at) => totpForBase32(key, at)));
     await page.getByRole('button', { name: 'Turn on two-factor' }).click();

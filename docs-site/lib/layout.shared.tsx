@@ -1,7 +1,7 @@
 import type { BaseLayoutProps } from 'fumadocs-ui/layouts/shared';
 import { BrandLogo } from '@/components/brand-logo';
 
-export const SOURCE_URL = 'https://github.com/Ashfak-Hossain/EchoAndAura';
+export const SOURCE_URL = 'https://github.com/Ashfak-Hossain/ryyvex';
 
 /** The nav shared by the home page and the docs pages. */
 export function baseOptions(): BaseLayoutProps {

@@ -5,7 +5,7 @@
  * is live but has no file, or a file that is not live.
  *
  * The owner applies a file with
- *   gh api -X POST repos/Ashfak-Hossain/EchoAndAura/rulesets --input <file>
+ *   gh api -X POST repos/Ashfak-Hossain/ryyvex/rulesets --input <file>
  * (or -X PUT …/rulesets/<id> to change one); Claude only reads.
  */
 import { execFile } from 'node:child_process';
@@ -16,7 +16,7 @@ import { promisify } from 'node:util';
 
 const exec = promisify(execFile);
 
-const REPO = 'Ashfak-Hossain/EchoAndAura';
+const REPO = 'Ashfak-Hossain/ryyvex';
 export const RULESETS_DIR = 'ops/github/rulesets';
 
 /** The fields a ruleset is created from; the rest (id, dates, links) is GitHub's. */

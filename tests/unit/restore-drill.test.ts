@@ -430,7 +430,7 @@ describe('ops/db/restore-drill.sh', () => {
   });
 
   it('checks the revoked audit rights by privilege, not by error text', () => {
-    expect(sh).toContain("has_table_privilege('echoandaura_app', t, p)");
+    expect(sh).toContain("has_table_privilege('ryyvex_app', t, p)");
     for (const table of ['order_events', 'door_scans', 'door_decisions']) {
       expect(sh).toContain(`'${table}'`);
     }
@@ -504,7 +504,7 @@ answer() {
 case "$1" in
   ps)
     if [[ " $* " == *" -a "* && -n ${'$'}{STALE:-} ]]; then printf '%b\n' "$STALE"; fi
-    echo 'abc123 echoandaura-postgres' ;;
+    echo 'abc123 ryyvex-postgres' ;;
   inspect) [[ "$*" == *OOMKilled* ]] && echo false || echo sha256:img ;;
   image) echo '/var/lib/postgresql/data ' ;;
   run) echo cid ;;
@@ -526,7 +526,7 @@ esac
   chmodSync(join(dir, 'docker'), 0o755);
 
   const dump = gzipSync(Buffer.alloc(64 * 1024, 'x'));
-  const args = [script, 'echoandaura-postgres', 'echoandaura', 'echoandaura', '1793050000'];
+  const args = [script, 'ryyvex-postgres', 'ryyvex', 'ryyvex', '1793050000'];
   let runs = 0;
   const setup = (fake: Record<string, string>) => {
     const log = join(dir, `log-${++runs}`);
@@ -539,7 +539,7 @@ esac
     const result = spawnSync('bash', args, { input, env, encoding: 'utf8' });
     return { ...result, calls: calls() };
   };
-  const removed = (calls: string) => /^rm -fv echoandaura-restore-drill-\d+$/m.test(calls);
+  const removed = (calls: string) => /^rm -fv ryyvex-restore-drill-\d+$/m.test(calls);
 
   it('passes on a good restore, and removes the throwaway', () => {
     const r = drill();
@@ -620,7 +620,7 @@ esac
 
   it('sweeps a throwaway whose drill is gone, and leaves a running one alone', () => {
     const r = drill({
-      STALE: `dead1 echoandaura-restore-drill-2147483646\\nlive1 echoandaura-restore-drill-${process.pid}`,
+      STALE: `dead1 ryyvex-restore-drill-2147483646\\nlive1 ryyvex-restore-drill-${process.pid}`,
     });
     expect(r.calls).toMatch(/^rm -fv dead1$/m);
     expect(r.calls).not.toMatch(/^rm -fv live1$/m);

@@ -34,7 +34,7 @@ const geistMono = Geist_Mono({
  */
 export const rootMetadata: Metadata = {
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
-  description: 'Tickets for Echo & Aura events in Dhaka.',
+  description: 'Tickets for Ryyvex events in Dhaka.',
   applicationName: SITE_NAME,
 };
 

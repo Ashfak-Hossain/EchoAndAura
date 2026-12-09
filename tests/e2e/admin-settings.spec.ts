@@ -86,7 +86,7 @@ test.describe('settings (B14)', () => {
     await page.getByRole('radio', { name: 'Merchant' }).check();
     await page.getByLabel('Support email').fill('support@example.com');
     await page.getByLabel('Support phone').fill('+880 1811 222333');
-    await page.getByLabel('Facebook page').fill('https://facebook.com/echoandaura');
+    await page.getByLabel('Facebook page').fill('https://facebook.com/ryyvex');
     await page.getByLabel('Organizer name').fill('Rajibul');
     await page.getByRole('button', { name: /save settings/i }).click();
     await expect(page).toHaveURL(/saved=1/);
@@ -121,7 +121,7 @@ test.describe('settings (B14)', () => {
         .getByRole('contentinfo')
         .getByRole('link', { name: /facebook/i })
         .first(),
-    ).toHaveAttribute('href', 'https://facebook.com/echoandaura');
+    ).toHaveAttribute('href', 'https://facebook.com/ryyvex');
 
     // Back to personal: the payment page says "Send Money" again.
     await page.goto('/admin/settings');

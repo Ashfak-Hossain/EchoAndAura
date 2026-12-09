@@ -65,7 +65,7 @@ export function coverSvg(event: SeedEvent): string {
   </g>
   <rect width="${W}" height="${H}" fill="url(#shade)"/>
   <g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
-    <text x="72" y="92" font-size="26" font-weight="700" letter-spacing="1" fill="#fbfaf8" fill-opacity="0.85">echoandaura</text>
+    <text x="72" y="92" font-size="26" font-weight="700" letter-spacing="1" fill="#fbfaf8" fill-opacity="0.85">ryyvex</text>
     ${title}
     <text x="72" y="${H - 96}" font-size="32" font-weight="600" fill="#eda43c">${escapeXml(date)}</text>
     <text x="72" y="${H - 52}" font-size="28" fill="#e6e1d6">${escapeXml(place)}</text>

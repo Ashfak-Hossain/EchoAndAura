@@ -116,7 +116,7 @@ test.describe('event covers through the image optimizer (ADR-033)', () => {
     // Another host entirely.
     expect((await bad('https://example.com/cover.png')).status()).toBe(400);
     // The storage host, but outside the bucket's path.
-    const storage = new URL(process.env.R2_PUBLIC_URL ?? 'http://localhost:9000/echoandaura');
+    const storage = new URL(process.env.R2_PUBLIC_URL ?? 'http://localhost:9000/ryyvex');
     expect((await bad(`${storage.origin}/not-the-bucket/cover.png`)).status()).toBe(400);
   });
 });
