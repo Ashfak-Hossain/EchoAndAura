@@ -11,7 +11,7 @@ afterAll(async () => {
 });
 describe('deployment evidence on real Redis', () => {
   it('requires two fresh matching revisions and expires both isolated records', async () => {
-    const prefix = `echoandaura:test:revision:${randomBytes(6).toString('hex')}`;
+    const prefix = `ryyvex:test:revision:${randomBytes(6).toString('hex')}`;
     const keys = [`${prefix}:holds`, `${prefix}:orders`];
     const revision = 'a'.repeat(40);
     const now = Date.now();

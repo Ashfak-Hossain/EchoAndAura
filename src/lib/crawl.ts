@@ -63,10 +63,10 @@ export function buildSitemap(
 export function buildSecurityTxt(siteUrl: string, now: Date): string {
   const expires = new Date(now.getTime() + 182 * 24 * 60 * 60 * 1000);
   return [
-    'Contact: https://github.com/Ashfak-Hossain/EchoAndAura/security/advisories/new',
-    'Contact: mailto:hello@echoandaura.com',
+    'Contact: https://github.com/Ashfak-Hossain/ryyvex/security/advisories/new',
+    'Contact: mailto:support@ryyvex.org',
     `Expires: ${expires.toISOString().replace(/\.\d{3}Z$/, 'Z')}`,
-    'Policy: https://github.com/Ashfak-Hossain/EchoAndAura/blob/main/SECURITY.md',
+    'Policy: https://github.com/Ashfak-Hossain/ryyvex/blob/main/SECURITY.md',
     'Preferred-Languages: en, bn',
     `Canonical: ${siteUrl}/.well-known/security.txt`,
     '',

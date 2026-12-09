@@ -5,7 +5,7 @@
 
 - name: Clean the apt cache every 7 days
   ansible.builtin.copy:
-    dest: /etc/apt/apt.conf.d/52echoandaura-clean
+    dest: /etc/apt/apt.conf.d/52ryyvex-clean
     content: "APT::Periodic::CleanInterval \"7\";\n"
     owner: root
     group: root

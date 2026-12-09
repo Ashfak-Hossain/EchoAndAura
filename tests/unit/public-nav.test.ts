@@ -25,8 +25,8 @@ describe('PUBLIC_NAV', () => {
 describe('isPublicNavActive', () => {
   it('Events is current on /events and on every event page', () => {
     expect(active('/events')).toEqual(['Events']);
-    expect(active('/events/echo-aura-live-dhaka')).toEqual(['Events']);
-    expect(active('/events/echo-aura-live-dhaka/register')).toEqual(['Events']);
+    expect(active('/events/ryyvex-live-dhaka')).toEqual(['Events']);
+    expect(active('/events/ryyvex-live-dhaka/register')).toEqual(['Events']);
   });
 
   it('does not match a path that merely starts with the same letters', () => {

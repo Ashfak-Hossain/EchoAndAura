@@ -72,7 +72,7 @@ jobs:
         env:
           DEPLOYMENT_EVENT: ${{ github.event_name }}
           DEPLOYMENT_CANDIDATE: ${{ github.event.workflow_run.head_sha || github.sha }}
-          DEPLOYMENT_URL: https://echoandaura.com/api/deployment
+          DEPLOYMENT_URL: https://ryyvex.org/api/deployment
 
   images:
     # Only the credential-free selection job can admit this job. Manual runs
@@ -154,8 +154,8 @@ jobs:
           secrets: |
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           tags: |
-            ${{ env.REGISTRY }}/echoandaura-web:${{ steps.tags.outputs.sha }}
-            ${{ env.REGISTRY }}/echoandaura-web:main
+            ${{ env.REGISTRY }}/ryyvex-web:${{ steps.tags.outputs.sha }}
+            ${{ env.REGISTRY }}/ryyvex-web:main
           cache-from: type=gha,scope=web
           cache-to: type=gha,scope=web,mode=max
 
@@ -175,8 +175,8 @@ jobs:
           secrets: |
             sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           tags: |
-            ${{ env.REGISTRY }}/echoandaura-worker:${{ steps.tags.outputs.sha }}
-            ${{ env.REGISTRY }}/echoandaura-worker:main
+            ${{ env.REGISTRY }}/ryyvex-worker:${{ steps.tags.outputs.sha }}
+            ${{ env.REGISTRY }}/ryyvex-worker:main
           cache-from: type=gha,scope=worker
           cache-to: type=gha,scope=worker,mode=max
 
@@ -189,8 +189,8 @@ jobs:
       # package list is of exactly what was scanned and is pushed.
       - name: Scan images
         env:
-          WEB: ${{ env.REGISTRY }}/echoandaura-web:${{ steps.tags.outputs.sha }}
-          WORKER: ${{ env.REGISTRY }}/echoandaura-worker:${{ steps.tags.outputs.sha }}
+          WEB: ${{ env.REGISTRY }}/ryyvex-web:${{ steps.tags.outputs.sha }}
+          WORKER: ${{ env.REGISTRY }}/ryyvex-worker:${{ steps.tags.outputs.sha }}
           SBOM_DIR: ${{ runner.temp }}/sbom
         run: |
           set -euo pipefail
@@ -232,8 +232,8 @@ jobs:
       # the home page, the worker staying up.
       - name: Smoke test
         env:
-          WEB: ${{ env.REGISTRY }}/echoandaura-web:${{ steps.tags.outputs.sha }}
-          WORKER: ${{ env.REGISTRY }}/echoandaura-worker:${{ steps.tags.outputs.sha }}
+          WEB: ${{ env.REGISTRY }}/ryyvex-web:${{ steps.tags.outputs.sha }}
+          WORKER: ${{ env.REGISTRY }}/ryyvex-worker:${{ steps.tags.outputs.sha }}
         run: |
           set -euo pipefail
           cat > smoke.env <<'EOF'
@@ -300,7 +300,7 @@ jobs:
         run: |
           set -euo pipefail
           for name in web worker; do
-            image="$REGISTRY/echoandaura-$name"
+            image="$REGISTRY/ryyvex-$name"
             pushed="$(docker push "$image:${{ steps.tags.outputs.sha }}" | tee /dev/stderr \
               | sed -n 's/.*digest: \(sha256:[0-9a-f]\{64\}\).*/\1/p' | tail -n 1)"
             [[ "$pushed" =~ ^sha256:[0-9a-f]{64}$ ]] \
@@ -310,7 +310,7 @@ jobs:
             [ "$digest" = "$pushed" ] \
               || { echo "::error::$image:${{ steps.tags.outputs.sha }} resolves to '$digest', but the push was $pushed"; exit 1; }
             echo "$name=$digest" >> "$GITHUB_OUTPUT"
-            echo "::notice::echoandaura-$name@$digest"
+            echo "::notice::ryyvex-$name@$digest"
           done
 
       - name: Deploy
@@ -347,7 +347,7 @@ jobs:
         if: steps.deploy.outputs.requested == 'true'
         run: node .github/scripts/deploy-confirm.mjs
         env:
-          DEPLOYMENT_URL: https://echoandaura.com/api/deployment
+          DEPLOYMENT_URL: https://ryyvex.org/api/deployment
           DEPLOYMENT_REVISION: ${{ steps.tags.outputs.revision }}
 
   # ADR-075: signed records of how each pushed image was built (SLSA
@@ -367,8 +367,8 @@ jobs:
       id-token: write
       attestations: write
     env:
-      WEB: ghcr.io/ashfak-hossain/echoandaura-web
-      WORKER: ghcr.io/ashfak-hossain/echoandaura-worker
+      WEB: ghcr.io/ashfak-hossain/ryyvex-web
+      WORKER: ghcr.io/ashfak-hossain/ryyvex-worker
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

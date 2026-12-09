@@ -13,5 +13,6 @@ dokploy_version: v0.30.8
 # get.docker.com into sh; the docker_engine role installs Docker first.
 # To move to a newer script: download it, read the diff, make that change
 # again, replace the file, update this hash
-# (tests/unit/ansible-dokploy.test.ts keeps the two equal).
-dokploy_install_sha256: e6be61fcce1424bd93321d4d6f8949594702539eae55ec8ba350de937117071f
+# (tests/unit/ansible-dokploy.test.ts keeps the two equal). ADR-092 renamed
+# the brand in the marker comment, and nothing else, on 2026-12-09.
+dokploy_install_sha256: e152da6bd157c8163deaf50f1e7d6a115b182db34e223cf8b9181e58a3691d49

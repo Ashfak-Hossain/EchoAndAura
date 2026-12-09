@@ -21,9 +21,9 @@ export const terms: PolicyDoc = {
   ],
   intro: (
     <p>
-      These are the terms between you and echoandaura (&ldquo;we&rdquo;, &ldquo;the
-      organizer&rdquo;) when you register for an event on this site. They are short on purpose. If
-      anything here is unclear, ask before you pay.
+      These are the terms between you and ryyvex (&ldquo;we&rdquo;, &ldquo;the organizer&rdquo;)
+      when you register for an event on this site. They are short on purpose. If anything here is
+      unclear, ask before you pay.
     </p>
   ),
   sections: [

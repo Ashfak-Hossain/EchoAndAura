@@ -23,7 +23,9 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
 
-/** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). */
+/** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). Still the
+ * old name: R2 makes the new bucket (ADR-092), and until then anyone could
+ * claim the new name. */
 export const OFFSITE_BUCKET = 'echoandaura-offsite-backups';
 export const OFFSITE_PREFIX = 'echoandaura-db-ljctqy/postgres/';
 /** Dokploy's object names, a UTC timestamp. The name reaches the terminal
@@ -35,6 +37,8 @@ const SERVER = 'echoandaura';
 /** Keepalives: the laptop gives up on a dead connection within a minute.
  * The server's side is the script's `timeout 600`. */
 const SSH = ['-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4'];
+/** Production's live names. R4 rebuilds the server (ADR-092) and changes
+ * SERVER, PROD, OFFSITE_PREFIX and BACKUP_KEY together. */
 const PROD = { container: 'echoandaura-db-ljctqy', owner: 'echoandaura', db: 'echoandaura' };
 /** The repository, wherever the command is run from. */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -516,7 +520,7 @@ async function local(file: string | undefined): Promise<Outcome> {
   const db = process.env.POSTGRES_DB;
   if (!owner || !db) throw new Error('POSTGRES_USER and POSTGRES_DB must be set in .env');
   const hash = hasher();
-  const script = [serverFile('restore-drill.sh'), 'echoandaura-postgres', owner, db];
+  const script = [serverFile('restore-drill.sh'), 'ryyvex-postgres', owner, db];
   // The lab has no upload time; now stands in for it, so an older --file
   // fails Up to date, as an old file uploaded again would.
   const now = String(Math.floor(Date.now() / 1000));
@@ -530,7 +534,7 @@ async function local(file: string | undefined): Promise<Outcome> {
   // Dokploy's own command (SERVER.md § 16), against the compose Postgres.
   const pgDump = source('docker', [
     'exec',
-    'echoandaura-postgres',
+    'ryyvex-postgres',
     'pg_dump',
     '-Fc',
     '--no-acl',

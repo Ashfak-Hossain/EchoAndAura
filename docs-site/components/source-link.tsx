@@ -2,7 +2,7 @@ import { statSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import type { ReactNode } from 'react';
 
-const repository = 'https://github.com/Ashfak-Hossain/EchoAndAura';
+const repository = 'https://github.com/Ashfak-Hossain/ryyvex';
 const root = resolve(process.cwd(), '..');
 
 export function SourceLink({ path, children }: { path: string; children: ReactNode }) {

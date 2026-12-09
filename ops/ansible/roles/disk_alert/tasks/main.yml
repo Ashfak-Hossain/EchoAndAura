@@ -27,7 +27,7 @@
     owner: root
     group: root
     mode: '0755'
-  loop: [/etc/echoandaura, /var/lib/echoandaura]
+  loop: [/etc/ryyvex, /var/lib/ryyvex]
 
 # Production must never get placeholder values written over the real ones.
 - name: Make sure the Telegram settings are in .env
@@ -46,7 +46,7 @@
 # not even in a --diff check.
 - name: Write the Telegram settings (root only)
   ansible.builtin.copy:
-    dest: /etc/echoandaura/alerts.env
+    dest: /etc/ryyvex/alerts.env
     content: |
       TELEGRAM_BOT_TOKEN={{ alerts_telegram_bot_token }}
       TELEGRAM_CHAT_ID={{ alerts_telegram_chat_id }}

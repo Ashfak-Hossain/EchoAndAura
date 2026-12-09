@@ -6,8 +6,7 @@ import {
   takeExposedAccountLink,
 } from '@/server/auth/account-emails';
 
-const URL_ =
-  'https://echoandaura.com/api/auth/reset-password/tok?callbackURL=%2Fadmin%2Freset-password';
+const URL_ = 'https://ryyvex.org/api/auth/reset-password/tok?callbackURL=%2Fadmin%2Freset-password';
 // `next start` forces NODE_ENV=production even for e2e; APP_ENV is the gate.
 const TEST_ENV: NodeJS.ProcessEnv = {
   NODE_ENV: 'production',

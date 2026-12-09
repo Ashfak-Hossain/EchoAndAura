@@ -180,6 +180,14 @@ flowchart LR
         a041 -.-> a091
     end
 
+    subgraph rename ["The name"]
+        direction LR
+        a092["`**ADR-092**
+        The rename to Ryyvex`"]
+        a089 -.-> a092
+        a091 -.-> a092
+    end
+
     subgraph mergemethod ["The merge method"]
         direction LR
         a090["`**ADR-090**
@@ -411,6 +419,7 @@ flowchart LR
 | 087 | [Open source under AGPL-3.0; the name, the logo and event content left out](087-open-source-agpl.md)             | Superseded by [ADR-091](091-rights-reserved.md)                                          | 2026-10-26 |
 | 090 | [Squash merges only: one pull request, one commit on main](090-squash-merges.md)                                 | Accepted                                                                                 | 2026-11-08 |
 | 091 | [All rights reserved again: the repository stays public to be read, not reused](091-rights-reserved.md)          | Accepted                                                                                 | 2026-12-09 |
+| 092 | [The rename to Ryyvex: code and docs first, live resources slice by slice](092-ryyvex-rename.md)                 | Accepted                                                                                 | 2026-12-09 |
 
 ## Adding an ADR
 

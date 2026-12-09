@@ -44,13 +44,13 @@ describe('buildCsp', () => {
   });
 
   it('lets the door, and only the door, reach the gate relay (ADR-058)', () => {
-    const relayOrigin = wsOriginFrom('https://relay.echoandaura.com');
-    expect(relayOrigin).toBe('wss://relay.echoandaura.com');
+    const relayOrigin = wsOriginFrom('https://relay.ryyvex.org');
+    expect(relayOrigin).toBe('wss://relay.ryyvex.org');
     expect(wsOriginFrom('http://localhost:8787')).toBe('ws://localhost:8787');
     expect(wsOriginFrom(undefined)).toBeNull();
     expect(directives(buildCsp({ ...base, door: true, relayOrigin })).get('connect-src')).toEqual([
       "'self'",
-      'wss://relay.echoandaura.com',
+      'wss://relay.ryyvex.org',
     ]);
     expect(directives(buildCsp({ ...base, relayOrigin })).get('connect-src')).toEqual(["'self'"]);
   });
@@ -89,7 +89,7 @@ describe('buildCsp', () => {
 describe('originFrom', () => {
   it('keeps the origin and drops the path', () => {
     expect(originFrom('https://media.example.com/covers')).toBe('https://media.example.com');
-    expect(originFrom(' http://localhost:9000/echoandaura-media ')).toBe('http://localhost:9000');
+    expect(originFrom(' http://localhost:9000/ryyvex-media ')).toBe('http://localhost:9000');
   });
 
   it('returns null when unset or not an http(s) URL', () => {

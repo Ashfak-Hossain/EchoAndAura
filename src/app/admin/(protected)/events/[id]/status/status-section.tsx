@@ -138,7 +138,7 @@ export async function StatusSection({ event }: { event: EventRecord }) {
             )}
             <div className="flex flex-col gap-1 bg-secondary px-4 py-3">
               <span className="text-xs tracking-[0.08em] text-muted-foreground uppercase">
-                echoandaura
+                ryyvex
               </span>
               <span className="font-heading font-semibold">{event.title}</span>
               <span className="text-sm text-muted-foreground">

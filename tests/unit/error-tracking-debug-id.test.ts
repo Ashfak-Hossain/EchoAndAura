@@ -15,7 +15,7 @@ import { normalizeMapReferences } from '../../scripts/error-tracking-build.mjs';
 it.each(['3n3-t71sg89d-.js', '[root-of-the-server]__fixture(public).js'])(
   'matches an injected %s source-map ID through the privacy boundary offline',
   async (filename) => {
-    const directory = await mkdtemp(join(tmpdir(), 'echoandaura-private-map-'));
+    const directory = await mkdtemp(join(tmpdir(), 'ryyvex-private-map-'));
     const output = join(directory, '.next-build/server/chunks', filename);
     const privateMessage = 'synthetic-buyer@example.com 01712345678 AB12CD34E5';
     let client: NodeClient | undefined;

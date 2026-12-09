@@ -11,6 +11,13 @@ detailed history.
 
 ### The brand
 
+- **BREAKING: the site is now Ryyvex, at ryyvex.org** (formerly Echo & Aura,
+  at echoandaura.com). Every page, email, ticket PDF and calendar file uses
+  the new name. Tickets come from `tickets@ryyvex.org`, and questions go to
+  `support@ryyvex.org`. echoandaura.com will redirect to ryyvex.org. The
+  code, the images (`ryyvex-web`, `ryyvex-worker`) and the repository are
+  renamed too. The copy now says the shows are in Dhaka, and the share
+  image is a ticket stub.
 - A new logo for Ryyvex: a lowercase "r" with an echo of itself and the
   marigold dot, beside the "ryyvex" wordmark. It replaces the Echo & Aura
   logo on the site, the browser tab and app icons, the share image, the
@@ -133,5 +140,5 @@ ADR-071).
   disk alerts; private error tracking; images scanned for critical
   vulnerabilities before every deploy.
 
-[Unreleased]: https://github.com/Ashfak-Hossain/EchoAndAura/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/Ashfak-Hossain/EchoAndAura/releases/tag/v1.0.0
+[Unreleased]: https://github.com/Ashfak-Hossain/ryyvex/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Ashfak-Hossain/ryyvex/releases/tag/v1.0.0

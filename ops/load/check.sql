@@ -1,6 +1,6 @@
 -- Phase 7.5 (docs/LOAD-TEST.md): after register.js, the database must agree
 -- with the k6 counts. Run against the load stack:
---   docker compose -f ops/load/docker-compose.yml exec -T postgres psql -U load -d echoandaura_load < ops/load/check.sql
+--   docker compose -f ops/load/docker-compose.yml exec -T postgres psql -U load -d ryyvex_load < ops/load/check.sql
 select tt.quantity_total as seats,
        tt.quantity_sold as sold,
        tt.quantity_reserved as held,

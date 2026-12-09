@@ -20,7 +20,7 @@ export function PolicyPage({
 }: {
   doc: PolicyDoc;
   lastUpdated: Date;
-  /** "echoandaura.com" — the printed page says where it came from. */
+  /** "ryyvex.org" — the printed page says where it came from. */
   host: string;
   settings: ContactSettings;
 }) {
@@ -29,7 +29,7 @@ export function PolicyPage({
   return (
     <HelpMain>
       <p className="mb-6 hidden border-b border-black pb-2 text-xs print:block">
-        echoandaura · {host}
+        ryyvex · {host}
         {page.path}
       </p>
       <PolicySwitcher current={doc.key} />

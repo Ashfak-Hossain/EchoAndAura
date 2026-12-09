@@ -7,8 +7,8 @@
 # Built by GitHub Actions (.github/workflows/deploy.yml), never on the VPS:
 # a Next build needs more RAM and disk than the server should give it.
 #
-#   docker build --target web    --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t echoandaura-web .
-#   docker build --target worker --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t echoandaura-worker .
+#   docker build --target web    --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t ryyvex-web .
+#   docker build --target worker --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t ryyvex-worker .
 #
 # Both targets need SOURCE_REVISION (the full Git commit) and the URL: they share the build stage, which runs
 # `next build`, and the same value lets the second build reuse the first's.
@@ -54,7 +54,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY docs-site/package.json ./docs-site/package.json
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
   pnpm config set store-dir /pnpm/store && \
-  pnpm install --frozen-lockfile --prod --filter echoandaura
+  pnpm install --frozen-lockfile --prod --filter ryyvex
 
 # ---- build ---------------------------------------------------------------
 FROM deps AS build
@@ -124,7 +124,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
 FROM runtime-base AS web
 ARG SOURCE_REVISION
 # Links the GHCR package to the repo, so it inherits the repo's access.
-LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/EchoAndAura
+LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/ryyvex
 LABEL org.opencontainers.image.revision=${SOURCE_REVISION}
 LABEL org.opencontainers.image.licenses=LicenseRef-Proprietary
 WORKDIR /app
@@ -153,7 +153,7 @@ CMD ["node", "server.js"]
 # ---- worker (and ops scripts) --------------------------------------------
 FROM runtime-base AS worker
 ARG SOURCE_REVISION
-LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/EchoAndAura
+LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/ryyvex
 LABEL org.opencontainers.image.revision=${SOURCE_REVISION}
 LABEL org.opencontainers.image.licenses=LicenseRef-Proprietary
 WORKDIR /app

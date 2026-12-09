@@ -2,10 +2,12 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-10-06
 
-The one VPS that runs echoandaura.com: what it is, how to get in, every
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R4 rebuilds the server on its new IP from this page, without a restore, and records the new Dokploy names.
+
+The one VPS that runs ryyvex.org: what it is, how to get in, every
 change made to it since the reinstall, and how to check or rebuild each
 one. No secret is on this page: the values live in Bitwarden
-(organization `echoandaura`, collection `echoandaura-infra`), under the
+(organization `ryyvex`, collection `ryyvex-infra`), under the
 item names listed in [SECRETS.md](SECRETS.md).
 
 How code reaches the server (images, deploys, rollback) is in
@@ -27,10 +29,10 @@ managed setting through the playbook, never over SSH.
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | Provider / plan | BengalCloud, "BDIX Compute VPS 1"                                                                |
 | Size            | 2 vCPU, 4 GB RAM (3.7 GiB usable), 25 GB NVMe, 2 TB traffic at 1 Gbps on BDIX                    |
-| IPv4            | `160.25.226.166`                                                                                 |
+| IPv4            | `160.25.226.166` is the dead server's; R4 records the new one                                    |
 | IPv6            | several on `eth0`, prefix `2001:df3:ad40:` (see `ip -6 addr`)                                    |
 | OS              | Ubuntu 24.04 LTS (reinstalled 2026-09-27), kernel 6.8                                            |
-| Hostname        | `echoandaura`                                                                                    |
+| Hostname        | `ryyvex`                                                                                         |
 | Time zone       | UTC, on purpose: the app converts to Asia/Dhaka itself                                           |
 | Panels          | Securednoc (Virtualizor, port 4083): power, console, reinstall. BengalCloud client area: billing |
 | Billing         | Monthly, 1,599 BDT. **An unpaid renewal suspends the site.** Next due 2026-10-26                 |
@@ -43,16 +45,16 @@ Only SSH keys work; passwords are refused for every user, root included.
 **From a Mac or Linux laptop,** with an entry in `~/.ssh/config`:
 
 ```
-Host echoandaura
-  HostName 160.25.226.166
+Host ryyvex
+  HostName <new IP, R4>
   User root
-  IdentityFile ~/.ssh/echoandaura_vps
+  IdentityFile ~/.ssh/ryyvex_vps
   IdentitiesOnly yes
   AddKeysToAgent yes
   UseKeychain yes        # macOS only: the passphrase comes from the Keychain
 ```
 
-then `ssh echoandaura`. The key is ED25519 with a passphrase
+then `ssh ryyvex`. The key is ED25519 with a passphrase
 (Bitwarden: `VPS SSH key (Evan)`). The server's host key fingerprints,
 to check on a first connection:
 
@@ -61,7 +63,7 @@ to check on a first connection:
   2026-09-27; its comment says `root@console`, the image's old hostname)
 
 **Giving someone else access:** they make their own key
-(`ssh-keygen -t ed25519 -f ~/.ssh/echoandaura_vps -C "<their-name>"`)
+(`ssh-keygen -t ed25519 -f ~/.ssh/ryyvex_vps -C "<their-name>"`)
 and send you the `.pub` line. Append it to `/root/.ssh/authorized_keys`,
 one key per line, with their name as the comment. To remove someone,
 delete their line. Never share a private key between people.
@@ -197,8 +199,8 @@ shows the next run.
 ### 5. Hostname and clock
 
 ```sh
-hostnamectl set-hostname echoandaura
-sed -i 's/\bconsole\b/echoandaura/g' /etc/hosts     # the image's name was "console"
+hostnamectl set-hostname ryyvex
+sed -i 's/\bconsole\b/ryyvex/g' /etc/hosts     # the image's name was "console"
 echo 'preserve_hostname: true' > /etc/cloud/cloud.cfg.d/99-keep-hostname.cfg
 ```
 
@@ -208,7 +210,7 @@ renaming the server at the next boot.
 The clock was already synced by `systemd-timesyncd`. Certificates,
 login sessions, the 20-minute holds and gate scan times all depend on it.
 
-**Check:** `hostname` is `echoandaura`; `timedatectl` shows
+**Check:** `hostname` is `ryyvex`; `timedatectl` shows
 `System clock synchronized: yes` and `NTP service: active`.
 
 ### 6. Firewall (ufw)
@@ -328,7 +330,7 @@ anyway. It was created through an SSH tunnel, so the password never
 crossed the internet unencrypted:
 
 ```sh
-ssh -N -L 3000:localhost:3000 echoandaura    # on the laptop; then open http://localhost:3000
+ssh -N -L 3000:localhost:3000 ryyvex    # on the laptop; then open http://localhost:3000
 ```
 
 Credentials: Bitwarden `Dokploy admin` (password, 2FA backup codes).
@@ -338,7 +340,7 @@ Credentials: Bitwarden `Dokploy admin` (password, 2FA backup codes).
 
 ### 9. The dashboard's address, and port 3000 closed
 
-The dashboard lives at **https://deploy.echoandaura.com**, the only way
+The dashboard lives at **https://deploy.ryyvex.org**, the only way
 in. GitHub's Deploy workflow calls the same address (`DOKPLOY_URL`).
 
 1. Cloudflare DNS: `A deploy → 160.25.226.166`, **DNS only** (grey
@@ -347,7 +349,7 @@ in. GitHub's Deploy workflow calls the same address (`DOKPLOY_URL`).
    keeps Cloudflare's challenges off `/api/*`. See
    [CLOUDFLARE.md](CLOUDFLARE.md).
 2. Dokploy → Settings → Web Server → Server Domain:
-   `deploy.echoandaura.com`, certificate **Let's Encrypt**, HTTPS on.
+   `deploy.ryyvex.org`, certificate **Let's Encrypt**, HTTPS on.
    Traefik fetched the certificate (first one valid until 2026-12-26)
    and renews it on its own about 30 days before expiry. `http://`
    redirects to `https://`.
@@ -369,7 +371,7 @@ fix, close it again.
 ```sh
 # on the server
 docker service update --publish-add "published=3000,target=3000,mode=host" dokploy
-# on the laptop: ssh -N -L 3000:localhost:3000 echoandaura, then http://localhost:3000
+# on the laptop: ssh -N -L 3000:localhost:3000 ryyvex, then http://localhost:3000
 # when fixed, on the server
 docker service update --publish-rm "published=3000,target=3000,mode=host" dokploy
 ```
@@ -378,13 +380,13 @@ No ufw rule is needed for this: the tunnel arrives from inside the
 server, so the origin lockdown (section 20) doesn't stop it either.
 
 **Check** (from a laptop): `nc -z -G 5 160.25.226.166 3000` fails
-(closed); `curl -sI https://deploy.echoandaura.com` answers `302` to
+(closed); `curl -sI https://deploy.ryyvex.org` answers `302` to
 Cloudflare Access's sign-in (the dashboard sits behind Access since
 section 20), over a valid certificate.
 
 ### 10. The app's Postgres and Redis
 
-Created in Dokploy, project **`echoandaura`** (environment `production`),
+Created in Dokploy, project **`ryyvex`** (environment `production`),
 as Dokploy database services. They are separate from Dokploy's own
 Postgres 16, which holds only Dokploy's settings.
 
@@ -393,10 +395,10 @@ Postgres 16, which holds only Dokploy's settings.
 | Postgres | `echoandaura-db-ljctqy`    | `postgres:17` | 1 GiB        | `echoandaura-db-ljctqy-data`    | `Postgres (prod)`: password, `DATABASE_URL` |
 | Redis    | `echoandaura-redis-t1myan` | `redis:7`     | 256 MiB      | `echoandaura-redis-t1myan-data` | `Redis (prod)`: password, `REDIS_URL`       |
 
-- Database `echoandaura`, user `echoandaura`. It is the image's
+- Database `ryyvex`, user `ryyvex`. It is the image's
   `POSTGRES_USER`, so it is a **superuser** and owns every table. Since
   § 19 only migrations and backups use it; the app connects as
-  `echoandaura_app`. No extensions are needed.
+  `ryyvex_app`. No extensions are needed.
 - Dokploy appends a random suffix to each App Name. The host names above
   are the real ones, and they are what `DATABASE_URL` and `REDIS_URL`
   point at.
@@ -423,38 +425,38 @@ Postgres 16, which holds only Dokploy's settings.
 from Dokploy's network:
 
 ```sh
-docker run --rm --network dokploy-network postgres:17 pg_isready -h echoandaura-db-ljctqy -U echoandaura   # accepting connections
+docker run --rm --network dokploy-network postgres:17 pg_isready -h echoandaura-db-ljctqy -U ryyvex   # accepting connections
 docker run --rm --network dokploy-network redis:7 redis-cli -h echoandaura-redis-t1myan ping               # NOAUTH: reachable, and locked
 docker service inspect echoandaura-db-ljctqy --format '{{json .Endpoint.Ports}}'                          # null: nothing published
 ```
 
 ### 11. The app (Dokploy Compose)
 
-Dokploy project `echoandaura` → `production` → Compose app
-**`echoandaura-app`** (folder on the server:
+Dokploy project `ryyvex` → `production` → Compose app
+**`ryyvex-app`** (folder on the server:
 `/etc/dokploy/compose/echoandaura-app-5nuhfn`).
 
 | Setting      | Value                                                                    | Why                                                                                                             |
 | ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
 | Compose Type | Docker Compose (not Stack)                                               | `depends_on: service_completed_successfully` (migrate before web and worker) does not exist in Stack mode       |
-| Provider     | Git: `https://github.com/Ashfak-Hossain/EchoAndAura.git`, branch `main`  | Public repo, so no GitHub connection needed. Dokploy reads only the compose file from it; images come from GHCR |
+| Provider     | Git: `https://github.com/Ashfak-Hossain/ryyvex.git`, branch `main`       | Public repo, so no GitHub connection needed. Dokploy reads only the compose file from it; images come from GHCR |
 | Compose Path | `./docker-compose.prod.yml`                                              |                                                                                                                 |
 | Autodeploy   | **off**                                                                  | A deploy must come only from GitHub's Deploy workflow, after the images are built and smoke-tested              |
 | Compose ID   | in the app's URL (`…/compose/<id>`); Bitwarden `Dokploy deploy (GitHub)` | GitHub's `DOKPLOY_COMPOSE_ID` secret                                                                            |
 
 **Environment tab** (values in Bitwarden; this is the list of names):
 
-| Variable                                                               | From Bitwarden                                                                              |
-| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                         | `Postgres app role (prod)` (§ 19)                                                           |
-| `MIGRATE_DATABASE_URL`                                                 | `Postgres (prod)`: the owner, for the `migrate` service only (§ 19)                         |
-| `REDIS_URL`                                                            | `Redis (prod)`                                                                              |
-| `SITE_URL`, `BETTER_AUTH_URL`                                          | `https://echoandaura.com` (not secret)                                                      |
-| `BETTER_AUTH_SECRET`                                                   | `BETTER_AUTH_SECRET (prod)` (`openssl rand -base64 32`)                                     |
-| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`              | `Cloudflare R2 token`                                                                       |
-| `R2_BUCKET`, `R2_PUBLIC_URL`                                           | `echoandaura-media`, `https://media.echoandaura.com`                                        |
-| `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | `AWS worker key (SES)` (region `ap-south-1`)                                                |
-| `EMAIL_FROM`, `EMAIL_REPLY_TO`                                         | `"echoandaura <tickets@echoandaura.com>"` (quoted: it has a space), `hello@echoandaura.com` |
+| Variable                                                               | From Bitwarden                                                                 |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `DATABASE_URL`                                                         | `Postgres app role (prod)` (§ 19)                                              |
+| `MIGRATE_DATABASE_URL`                                                 | `Postgres (prod)`: the owner, for the `migrate` service only (§ 19)            |
+| `REDIS_URL`                                                            | `Redis (prod)`                                                                 |
+| `SITE_URL`, `BETTER_AUTH_URL`                                          | `https://ryyvex.org` (not secret)                                              |
+| `BETTER_AUTH_SECRET`                                                   | `BETTER_AUTH_SECRET (prod)` (`openssl rand -base64 32`)                        |
+| `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`              | `Cloudflare R2 token`                                                          |
+| `R2_BUCKET`, `R2_PUBLIC_URL`                                           | `ryyvex-media`, `https://media.ryyvex.org`                                     |
+| `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | `AWS worker key (SES)` (region `ap-south-1`)                                   |
+| `EMAIL_FROM`, `EMAIL_REPLY_TO`                                         | `"ryyvex <tickets@ryyvex.org>"` (quoted: it has a space), `support@ryyvex.org` |
 
 Left out on purpose: the bKash number, phone and Facebook fallbacks (the
 live values are set at `/admin/settings`), and `IMAGE_TAG` (defaults to
@@ -488,16 +490,17 @@ Result: `migrate` applied every migration to the empty database in
 and `worker` started with hold expiry scheduled every minute. Idle memory:
 web 126 MB, worker 122 MB. Disk after the first pull: 13 of 25 GB.
 
-The GHCR images are **public** (anonymous pull works), so the server
-needs no registry key.
+The GHCR images must be **public**, so that the server needs no registry
+key. New packages start private: the owner's one-time step is in
+[../DEPLOY.md](../DEPLOY.md).
 
-The site is **not public yet**: no DNS for `echoandaura.com` and no
+The site is **not public yet**: no DNS for `ryyvex.org` and no
 domain on the web service.
 
 **Check** (on the server):
 
 ```sh
-docker ps -a --filter name=echoandaura-app --format '{{.Names}}\t{{.Status}}'   # migrate Exited (0); web Up (healthy); worker Up
+docker ps -a --filter name=echoandaura-app-5nuhfn --format '{{.Names}}\t{{.Status}}'   # migrate Exited (0); web Up (healthy); worker Up
 docker logs echoandaura-app-5nuhfn-migrate-1                                     # Migrations up to date
 docker exec echoandaura-app-5nuhfn-web-1 node -e "fetch('http://127.0.0.1:3000/api/health').then(async r=>console.log(r.status, await r.text()))"
 ```
@@ -549,7 +552,7 @@ that refused to touch an unexpected file, after a dated backup
   (`CLOUDFLARE_RANGES` in `src/lib/client-ip.ts`): change both together.
 
 **Proved on 2026-09-28** with a throwaway `traefik/whoami` container on
-`echoandaura.com/__whoami`, which echoes the headers a request reaches
+`ryyvex.org/__whoami`, which echoes the headers a request reaches
 the app with (removed right after):
 
 | Request                         | `X-Forwarded-For` at the app                  |
@@ -569,13 +572,13 @@ To repeat the test (e.g. after changing Traefik or the ranges):
 ```sh
 docker run -d --rm --name whoami-test --network dokploy-network \
   --label traefik.enable=true \
-  --label 'traefik.http.routers.whoami-test.rule=Host(`echoandaura.com`) && PathPrefix(`/__whoami`)' \
+  --label 'traefik.http.routers.whoami-test.rule=Host(`ryyvex.org`) && PathPrefix(`/__whoami`)' \
   --label traefik.http.routers.whoami-test.entrypoints=websecure \
   --label traefik.http.routers.whoami-test.tls.certresolver=letsencrypt \
   --label traefik.http.routers.whoami-test.priority=1000 \
   --label traefik.http.services.whoami-test.loadbalancer.server.port=80 \
   traefik/whoami:latest
-# from a laptop: curl -s https://echoandaura.com/__whoami -H 'X-Forwarded-For: 1.2.3.4' | grep -i forwarded
+# from a laptop: curl -s https://ryyvex.org/__whoami -H 'X-Forwarded-For: 1.2.3.4' | grep -i forwarded
 docker stop whoami-test    # it echoes headers publicly: never leave it running
 ```
 
@@ -598,9 +601,9 @@ docker exec echoandaura-app-5nuhfn-worker-1 \
 unset ADMIN_PW
 ```
 
-| Admin | Email                                | Bitwarden                              | Created    |
-| ----- | ------------------------------------ | -------------------------------------- | ---------- |
-| Evan  | the developer's Gmail (SES-verified) | `Admin login (echoandaura app) — Evan` | 2026-09-28 |
+| Admin | Email                                | Bitwarden                         | Created    |
+| ----- | ------------------------------------ | --------------------------------- | ---------- |
+| Evan  | the developer's Gmail (SES-verified) | `Admin login (ryyvex app) — Evan` | 2026-09-28 |
 
 Every admin also signs in with an authenticator-app code (ADR-049). An
 admin who lost both their phone and their backup codes is reset from the
@@ -649,7 +652,7 @@ sent`), while still answering "check your inbox" so admin addresses
 cannot be discovered. Otherwise that inbox alone would open the admin
 console, without the password. Test the buyer side with a non-admin
 address (in the SES sandbox, one that is verified, or any
-`@echoandaura.com` address).
+`@ryyvex.org` address).
 
 **Reading an email failure:** the worker logs every attempt of a job
 (`jobId`, `name`, `attempt`, the provider's error). `auth.account` jobs
@@ -687,10 +690,10 @@ condition: section 22.
    and `settings` (the organizer settings). Counts after: events,
    ticket types, orders, audit rows, tickets and promo codes all 0;
    users 1, accounts 1, settings 1. The site still answers 200.
-4. The TEST cover image in R2 `echoandaura-media` became an orphan
+4. The TEST cover image in R2 `ryyvex-media` became an orphan
    (`events/aaf723b2-c22d-4710-bdcf-c222a4f5ee9e/cover-BlOIeCiND95K.jpg`).
    It was deleted in the Cloudflare dashboard the same day, and
-   `media.echoandaura.com` now answers 404 for it.
+   `media.ryyvex.org` now answers 404 for it.
 
 The demo for Raj runs on the seeded local database (`pnpm db:seed
 --reset`, `MAILER=log`), never on production.
@@ -698,30 +701,30 @@ The demo for Raj runs on the seeded local database (`pnpm db:seed
 ### 16. Nightly Postgres backups to R2 (2026-09-28)
 
 Dokploy's built-in database backups (ADR-036), written to the private R2
-bucket `echoandaura-backups` ([CLOUDFLARE.md](CLOUDFLARE.md)). Only the
+bucket `ryyvex-backups` ([CLOUDFLARE.md](CLOUDFLARE.md)). Only the
 app's Postgres is backed up. Redis holds queues and rate-limit counters,
 and an email lost with it can be re-sent from the admin.
 
-| Setting                                  | Value                                                                                                                                                                                                |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Destination (Settings → S3 Destinations) | `r2-backups`: Cloudflare, bucket `echoandaura-backups`, region `auto`, endpoint `https://<account-id>.r2.cloudflarestorage.com` (no bucket in the URL). Key: Bitwarden `Cloudflare R2 backups token` |
-| Backup (the Postgres service → Backups)  | database `echoandaura`, prefix `postgres/`, enabled                                                                                                                                                  |
-| Schedule                                 | `0 21 * * *`: the server's clock is UTC, so this is **03:00 Dhaka**, when nobody is buying                                                                                                           |
-| Retention                                | the latest **14**: two weeks to notice a bad change before its last good copy rotates out                                                                                                            |
-| Format                                   | `pg_dump -Fc --no-acl --no-owner … \| gzip` (Dokploy's command), about 10 kB while the database holds no events                                                                                      |
-| Object name                              | `echoandaura-db-ljctqy/postgres/<UTC timestamp>.sql.gz`: Dokploy puts the service name in front of the prefix                                                                                        |
-| Failure alerts                           | **none yet**; they come in D3, with the uptime alerts. Until then, check that R2 has a file from last night                                                                                          |
+| Setting                                  | Value                                                                                                                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Destination (Settings → S3 Destinations) | `r2-backups`: Cloudflare, bucket `ryyvex-backups`, region `auto`, endpoint `https://<account-id>.r2.cloudflarestorage.com` (no bucket in the URL). Key: Bitwarden `Cloudflare R2 backups token` |
+| Backup (the Postgres service → Backups)  | database `ryyvex`, prefix `postgres/`, enabled                                                                                                                                                  |
+| Schedule                                 | `0 21 * * *`: the server's clock is UTC, so this is **03:00 Dhaka**, when nobody is buying                                                                                                      |
+| Retention                                | the latest **14**: two weeks to notice a bad change before its last good copy rotates out                                                                                                       |
+| Format                                   | `pg_dump -Fc --no-acl --no-owner … \| gzip` (Dokploy's command), about 10 kB while the database holds no events                                                                                 |
+| Object name                              | `echoandaura-db-ljctqy/postgres/<UTC timestamp>.sql.gz`: Dokploy puts the service name in front of the prefix                                                                                   |
+| Failure alerts                           | **none yet**; they come in D3, with the uptime alerts. Until then, check that R2 has a file from last night                                                                                     |
 
 **Two more schedules on the same database (2026-10-03, ADR-051):**
 
-| Setting     | Off-site copy                                                                                                                                                                        | Sales-window hourly                                                                          |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| Destination | `aws-offsite`: AWS S3, bucket `echoandaura-offsite-backups`, region `ap-south-1`, endpoint `https://s3.ap-south-1.amazonaws.com`. Key: Bitwarden `AWS offsite backups key (Dokploy)` | `r2-backups` (above)                                                                         |
-| Prefix      | `postgres/`                                                                                                                                                                          | `postgres-hourly/`, so it never rotates the nightly files                                    |
-| Schedule    | `30 21 * * *` = **03:30 Dhaka**, after the R2 one                                                                                                                                    | `15 * * * *`, every hour at :15                                                              |
-| Keep latest | **empty**: the key can't delete; S3 lifecycle expires files after 35 days ([AWS.md](AWS.md))                                                                                         | 48 (two days)                                                                                |
-| Enabled     | on                                                                                                                                                                                   | **off**, except from registration opening to the day after the event (RUNBOOK → Event night) |
-| First run   | 2026-10-03 manual: 15.6 kB; downloaded and `pg_restore -l` listed 16 tables with data, then deleted                                                                                  | not run (a manual run would leave a stray file)                                              |
+| Setting     | Off-site copy                                                                                                                                                                   | Sales-window hourly                                                                          |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Destination | `aws-offsite`: AWS S3, bucket `ryyvex-offsite-backups`, region `ap-south-1`, endpoint `https://s3.ap-south-1.amazonaws.com`. Key: Bitwarden `AWS offsite backups key (Dokploy)` | `r2-backups` (above)                                                                         |
+| Prefix      | `postgres/`                                                                                                                                                                     | `postgres-hourly/`, so it never rotates the nightly files                                    |
+| Schedule    | `30 21 * * *` = **03:30 Dhaka**, after the R2 one                                                                                                                               | `15 * * * *`, every hour at :15                                                              |
+| Keep latest | **empty**: the key can't delete; S3 lifecycle expires files after 35 days ([AWS.md](AWS.md))                                                                                    | 48 (two days)                                                                                |
+| Enabled     | on                                                                                                                                                                              | **off**, except from registration opening to the day after the event (RUNBOOK → Event night) |
+| First run   | 2026-10-03 manual: 15.6 kB; downloaded and `pg_restore -l` listed 16 tables with data, then deleted                                                                             | not run (a manual run would leave a stray file)                                              |
 
 The backups hold every order and the buyers' names, emails and phone
 numbers. The bucket has no public name, and its key can reach this
@@ -749,14 +752,14 @@ gone when it ends.
 **Restore into an empty database** (rebuilding the server, "Rebuilding
 from scratch" step 5). Before the app starts:
 
-1. In the R2 dashboard, download the newest file from `echoandaura-backups`.
-2. Copy it to the server with `scp <file> echoandaura:`.
+1. In the R2 dashboard, download the newest file from `ryyvex-backups`.
+2. Copy it to the server with `scp <file> ryyvex:`.
 3. On the server:
 
 ```sh
 C=$(docker ps -q -f name=<postgres App Name> | head -1)
-gunzip -c ~/<file>.sql.gz | docker exec -i $C pg_restore -U echoandaura -d echoandaura --no-owner --no-acl --exit-on-error
-docker exec $C psql -U echoandaura -d echoandaura -c 'select count(*) from drizzle.__drizzle_migrations'
+gunzip -c ~/<file>.sql.gz | docker exec -i $C pg_restore -U ryyvex -d ryyvex --no-owner --no-acl --exit-on-error
+docker exec $C psql -U ryyvex -d ryyvex -c 'select count(*) from drizzle.__drizzle_migrations'
 rm ~/<file>.sql.gz
 ```
 
@@ -800,7 +803,7 @@ them.
 | What      | How                                                                                                                                                                                                                                                                                                                                                                                              | When                                                                             |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
 | Docker    | Dokploy → Settings → Web Server → **Daily Docker Cleanup** on (`webServerSettings.enableDockerCleanup`). It runs `container prune`, `image prune --all`, `builder prune --all` and `system prune --all`, and waits for a running deploy to finish first. **It never prunes volumes**: Dokploy leaves `volume prune` out on purpose (checked in the v0.30.7 source), so the database data is safe | `50 23 * * *` server time (UTC), which is 05:50 Dhaka and after the 03:00 backup |
-| apt cache | `/etc/apt/apt.conf.d/52echoandaura-clean`: `APT::Periodic::CleanInterval "7";`, run by the existing `apt-daily` timer (`apt-get clean`)                                                                                                                                                                                                                                                          | every 7 days                                                                     |
+| apt cache | `/etc/apt/apt.conf.d/52ryyvex-clean`: `APT::Periodic::CleanInterval "7";`, run by the existing `apt-daily` timer (`apt-get clean`)                                                                                                                                                                                                                                                               | every 7 days                                                                     |
 | Logs      | already capped: Docker in section 7, journald by its defaults (~50 MB)                                                                                                                                                                                                                                                                                                                           | always                                                                           |
 
 The daily prune also removes the `migrate` container, which exits after
@@ -826,17 +829,17 @@ else reports into one Telegram group and the developer's email. What to
 do when an alert fires is in [../RUNBOOK.md](../RUNBOOK.md). ADR-040
 explains the choices.
 
-| Watches                                                                                                  | How                                                                                                                                                                                   | Alerts           |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| The site can take an order: `https://echoandaura.com/api/health` (Postgres, Redis, **worker heartbeat**) | Better Stack (free plan), every **3 min**, 1 min confirmation, 3 min recovery, 4 regions                                                                                              | email            |
-| The Dokploy dashboard: `https://deploy.echoandaura.com/`                                                 | Better Stack, same settings                                                                                                                                                           | email            |
-| Deploy done, build failed, **database backup** (success and failure), Dokploy restarted                  | Dokploy → Settings → Notifications: `telegram-alerts` and `email-alerts` (Gmail SMTP, `smtp.gmail.com:587`, app password). Docker cleanup, volume backup and server threshold are off | Telegram + email |
-| Disk `/` above **80 %**                                                                                  | `disk-alert.timer` (hourly, up to 5 min random delay) runs `/usr/local/sbin/disk-alert`. It messages at most once a day while the disk stays high, and once when it recovers          | Telegram         |
+| Watches                                                                                             | How                                                                                                                                                                                   | Alerts           |
+| --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
+| The site can take an order: `https://ryyvex.org/api/health` (Postgres, Redis, **worker heartbeat**) | Better Stack (free plan), every **3 min**, 1 min confirmation, 3 min recovery, 4 regions                                                                                              | email            |
+| The Dokploy dashboard: `https://deploy.ryyvex.org/`                                                 | Better Stack, same settings                                                                                                                                                           | email            |
+| Deploy done, build failed, **database backup** (success and failure), Dokploy restarted             | Dokploy → Settings → Notifications: `telegram-alerts` and `email-alerts` (Gmail SMTP, `smtp.gmail.com:587`, app password). Docker cleanup, volume backup and server threshold are off | Telegram + email |
+| Disk `/` above **80 %**                                                                             | `disk-alert.timer` (hourly, up to 5 min random delay) runs `/usr/local/sbin/disk-alert`. It messages at most once a day while the disk stays high, and once when it recovers          | Telegram         |
 
-- **Telegram:** a bot in a private group `echoandaura alerts`, with the
+- **Telegram:** a bot in a private group `ryyvex alerts`, with the
   developer only for now. Add Raj to the group if he wants the alerts.
   The bot token and chat ID are in Bitwarden `Telegram alert bot`. On the
-  server they are in `/etc/echoandaura/alerts.env` (root, mode 600).
+  server they are in `/etc/ryyvex/alerts.env` (root, mode 600).
 - **Why Gmail's SMTP for Dokploy's email, not SES:** the alerts keep
   arriving when SES is the thing that is broken.
 - **Better Stack's free plan** has email only (no push, no Telegram),
@@ -871,14 +874,14 @@ explains the choices.
 
 ### 19. The app's own database role (2026-09-29, ADR-044)
 
-Until this step, the web app and the worker connected as `echoandaura`,
+Until this step, the web app and the worker connected as `ryyvex`,
 a superuser: a SQL injection or a bug would have had every right in the
 cluster. Now:
 
-| Role              | Used by                                             | Can                                                                                                                                                         |
-| ----------------- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `echoandaura`     | `migrate` (`MIGRATE_DATABASE_URL`), Dokploy backups | everything (owner, superuser)                                                                                                                               |
-| `echoandaura_app` | web and worker (`DATABASE_URL`)                     | read, insert, update, delete rows in `public`; **not** update or delete `order_events`, `door_scans` and `door_decisions`; no schema changes, no `TRUNCATE` |
+| Role         | Used by                                             | Can                                                                                                                                                         |
+| ------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ryyvex`     | `migrate` (`MIGRATE_DATABASE_URL`), Dokploy backups | everything (owner, superuser)                                                                                                                               |
+| `ryyvex_app` | web and worker (`DATABASE_URL`)                     | read, insert, update, delete rows in `public`; **not** update or delete `order_events`, `door_scans` and `door_decisions`; no schema changes, no `TRUNCATE` |
 
 The grants are in the repo: [`ops/db/app-role.sql`](../../ops/db/app-role.sql).
 It holds no password and is safe to re-run. CI checks it on every push
@@ -888,7 +891,7 @@ It holds no password and is safe to re-run. CI checks it on every push
 merge AND the deploy, since it reads `main`): migrations run as the owner,
 so a new append-only table can still be rewritten by the app until the
 script's REVOKE covers it. Check with
-`select has_table_privilege('echoandaura_app','<table>','UPDATE')` → `f`.
+`select has_table_privilege('ryyvex_app','<table>','UPDATE')` → `f`.
 
 **Steps, in this order** (so no deploy ever runs without the variable it
 needs):
@@ -901,36 +904,36 @@ needs):
 3. On the server, create the role and its grants, straight from `main`:
    ```sh
    C=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1)
-   curl -fsSL https://raw.githubusercontent.com/Ashfak-Hossain/EchoAndAura/main/ops/db/app-role.sql \
-     | docker exec -i $C psql -v ON_ERROR_STOP=1 -U echoandaura -d echoandaura
+   curl -fsSL https://raw.githubusercontent.com/Ashfak-Hossain/ryyvex/main/ops/db/app-role.sql \
+     | docker exec -i $C psql -v ON_ERROR_STOP=1 -U ryyvex -d ryyvex
    ```
 4. Give it a password. Generate 32 letters and digits (no symbols) in
    Bitwarden, new item `Postgres app role (prod)`, then type it at the
    prompt (twice). `\password` keeps it out of shell history and logs:
    ```sh
-   docker exec -it $C psql -U echoandaura -d echoandaura -c '\password echoandaura_app'
+   docker exec -it $C psql -U ryyvex -d ryyvex -c '\password ryyvex_app'
    ```
 5. Check the login (prompts for the password):
    ```sh
-   docker exec -it $C psql -h localhost -U echoandaura_app -d echoandaura \
+   docker exec -it $C psql -h localhost -U ryyvex_app -d ryyvex \
      -c 'select current_user, (select count(*) from orders) as orders'
    ```
 6. Save the URL in the Bitwarden item:
-   `postgresql://echoandaura_app:<password>@echoandaura-db-ljctqy:5432/echoandaura`.
+   `postgresql://ryyvex_app:<password>@echoandaura-db-ljctqy:5432/ryyvex`.
    Dokploy → Environment: set `DATABASE_URL` to it. Save, then **Deploy**.
 
 **Check:**
 
 - `/api/health` says `ok`, and an admin can sign in.
 - Web and worker connect as the app role (nothing but `migrate`, backups
-  and your own psql should show `echoandaura`):
+  and your own psql should show `ryyvex`):
   ```sh
-  docker exec $C psql -U echoandaura -d echoandaura -c \
-    "select usename, count(*) from pg_stat_activity where datname = 'echoandaura' group by 1"
+  docker exec $C psql -U ryyvex -d ryyvex -c \
+    "select usename, count(*) from pg_stat_activity where datname = 'ryyvex' group by 1"
   ```
 - The audit trail is protected (must say `permission denied`):
   ```sh
-  docker exec -it $C psql -h localhost -U echoandaura_app -d echoandaura \
+  docker exec -it $C psql -h localhost -U ryyvex_app -d ryyvex \
     -c 'delete from order_events where false'
   ```
 
@@ -964,21 +967,21 @@ the server stops answering anyone else):
 1. **Cloudflare → Security → WAF → Custom rules → Create rule.**
    - Name: `deploy API - no challenges`
    - Expression (Edit expression):
-     `(http.host eq "deploy.echoandaura.com" and starts_with(http.request.uri.path, "/api/"))`
+     `(http.host eq "deploy.ryyvex.org" and starts_with(http.request.uri.path, "/api/"))`
    - Action: **Skip** → "All remaining custom rules", and under "More
      components to skip": **Browser Integrity Check**, **Security
      Level**, **User Agent Blocking**.
    - Deploy. Dokploy's API key still guards every call; this only stops
      Cloudflare from challenging GitHub's.
 2. **Cloudflare → DNS:** `deploy` → **Proxied** (orange cloud). Check:
-   the dashboard opens and signs in; `curl -s -o /dev/null -w '%{http_code}\n' https://deploy.echoandaura.com/api/compose.one`
+   the dashboard opens and signs in; `curl -s -o /dev/null -w '%{http_code}\n' https://deploy.ryyvex.org/api/compose.one`
    prints `401` (Dokploy's answer), not `403` (a Cloudflare challenge).
 3. **Install the lockdown.** Today: Ansible role `origin_lockdown`
    (`pnpm ansible apply production --tags origin_lockdown`; the files are in
    `ops/ansible/roles/origin_lockdown/files/`). How it was first done, by
    hand, from the laptop:
    ```sh
-   scp ops/server/origin-lockdown ops/server/origin-lockdown.service echoandaura:/tmp/
+   scp ops/server/origin-lockdown ops/server/origin-lockdown.service ryyvex:/tmp/
    ```
    then on the server:
    ```sh
@@ -1003,7 +1006,7 @@ the server stops answering anyone else):
 
 - `pnpm infra:check` (laptop): `deploy → proxied through Cloudflare` and
   `origin refuses direct 80/443` are ✓.
-- `https://echoandaura.com/api/health` and the dashboard work as before;
+- `https://ryyvex.org/api/health` and the dashboard work as before;
   Better Stack stays green; the next deploy from GitHub succeeds.
 - `systemctl is-enabled origin-lockdown.service` → `enabled`, and after
   a reboot `origin-lockdown status` shows the rules again.
@@ -1029,7 +1032,7 @@ Requests" and tries again (a friendlier page would need a server that
 isn't the overloaded web; not worth it at this size).
 
 **The cap is 100**, per host (Traefik's default groups by the `Host`
-header, so `echoandaura.com` shares one budget; the dashboard has its
+header, so `ryyvex.org` shares one budget; the dashboard has its
 own). Chosen on the load stack (LOAD-TEST.md → Load shedding): with 100
 in flight the web stayed near 250 MB even at 220 views/s, far from the
 heap limit, so it cannot crash; and 200 buyers pressing "Register" at
@@ -1072,7 +1075,7 @@ more.
 
 **Check:**
 
-- The site and the dashboard load; `https://echoandaura.com/api/health`
+- The site and the dashboard load; `https://ryyvex.org/api/health`
   is ok.
 - Traefik reports the middleware on the app's router:
   `docker exec dokploy-traefik wget -qO- http://localhost:8080/api/http/routers | grep -o '"middlewares":\[[^]]*\]' | sort | uniq -c`
@@ -1122,7 +1125,7 @@ codes or sponsors. **Once real orders exist, this must not be repeated.**
    addresses were removed with BullMQ's `clean()` from inside the worker
    container (`orders`: 3 failed, 10 completed; `holds`: 100 completed).
    The `expire-holds` and `worker.ping` schedulers were left alone.
-5. R2 `echoandaura-media`: both covers under `events/` deleted in the
+5. R2 `ryyvex-media`: both covers under `events/` deleted in the
    dashboard; their URLs answer 404. Sentry: the synthetic issues
    PRODUCTION-1 to 3 resolved.
 6. Admin → Settings filled with the organizer's real bKash and contact
@@ -1139,7 +1142,7 @@ rotate out. v1.0.0 was tagged the same night on the deployed commit
 The whole server in one read-only run (from a laptop):
 
 ```sh
-ssh echoandaura '
+ssh ryyvex '
   . /etc/os-release; echo "OS: $PRETTY_NAME, kernel $(uname -r)"
   echo "host: $(hostname)"
   sshd -T | grep -Ei "^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin)"
@@ -1159,7 +1162,7 @@ for p in 22 80 443 2377 3000 5432 6379 7946; do
   nc -z -G 3 160.25.226.166 $p 2>/dev/null && echo "$p open" || echo "$p closed"
 done
 # The dashboard: 302 is right (Cloudflare Access's sign-in, section 20).
-curl -sS -o /dev/null -w 'dashboard: %{http_code}\n' https://deploy.echoandaura.com/
+curl -sS -o /dev/null -w 'dashboard: %{http_code}\n' https://deploy.ryyvex.org/
 ```
 
 `nc -G` is the macOS spelling; on Linux use `nc -z -w 3`.
@@ -1216,7 +1219,7 @@ Dashed: by hand. In order:
 
 1. A new VPS with Ubuntu 24.04 and your SSH public key (from the
    provider's panel). Put the root password in Bitwarden (`VPS root`).
-   Point the `echoandaura` alias in `~/.ssh/config` at the new IP.
+   Point the `ryyvex` alias in `~/.ssh/config` at the new IP.
 2. **The playbook** ([ANSIBLE.md](ANSIBLE.md)), with the Telegram alert
    values in `.env` (the disk alert needs them):
 

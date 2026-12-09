@@ -138,7 +138,7 @@ test.describe('public event page (A2)', () => {
       'href',
       `${SITE}/events/${slug}`,
     );
-    await expect(page).toHaveTitle(`${title} · echoandaura`);
+    await expect(page).toHaveTitle(`${title} · ryyvex`);
   });
 
   test('before registration opens: prices shown, quantities hidden, CTA states the wait', async ({

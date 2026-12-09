@@ -65,6 +65,9 @@ describe('the package manifests', () => {
     const flat = licence.replace(/\s+/g, ' ');
     expect(flat).toContain('All rights reserved.');
     expect(flat).toContain('Reading it grants no licence.');
+    // ADR-092: the holder trades as Ryyvex, and permission is asked there.
+    expect(licence.split('\n')[0]).toMatch(/^Copyright \(c\) 2026 Raj Sr, trading as Ryyvex\b/);
+    expect(flat).toContain('Questions about permission: support@ryyvex.org');
     // A short notice, not a licence text: the AGPL alone is 661 lines.
     expect(licence.split('\n').length).toBeLessThan(60);
     expect(licence).not.toMatch(/GNU (Affero )?General Public License\s+Version/i);

@@ -9,10 +9,10 @@ const sdk = vi.hoisted(() => ({
 vi.mock('@sentry/node', () => sdk);
 vi.mock('@/server/lib/image-revision', () => ({ readImageRevision: () => 'b'.repeat(40) }));
 const dsn = `https://${'a'.repeat(32)}@o123.ingest.us.sentry.io/123`;
-const carrier = globalThis as typeof globalThis & { __echoAuraErrorTracking?: unknown };
+const carrier = globalThis as typeof globalThis & { __ryyvexErrorTracking?: unknown };
 
 beforeEach(() => {
-  delete carrier.__echoAuraErrorTracking;
+  delete carrier.__ryyvexErrorTracking;
   vi.resetModules();
   vi.clearAllMocks();
   sdk.flush.mockResolvedValue(true);
@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.stubEnv('SENTRY_DSN', dsn);
 });
 afterEach(() => {
-  delete carrier.__echoAuraErrorTracking;
+  delete carrier.__ryyvexErrorTracking;
   vi.unstubAllEnvs();
   vi.useRealTimers();
 });

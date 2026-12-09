@@ -9,7 +9,7 @@ import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
  * The origin checks that token too. Origin lockdown (ADR-045) admits only
  * Cloudflare's addresses, but those are shared by every Cloudflare
  * customer: a Worker on someone else's account can reach this server with
- * `Host: echoandaura.com` and never pass our Access policy. Only a token
+ * `Host: ryyvex.org` and never pass our Access policy. Only a token
  * signed for our team and our application proves the request went
  * through it.
  */

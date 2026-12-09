@@ -80,11 +80,11 @@ async function setup() {
     renderPdf,
     now: () => NOW,
     env: {
-      siteUrl: 'https://echoandaura.com',
+      siteUrl: 'https://ryyvex.org',
       settings: async () => ({
         ...FALLBACK_SETTINGS,
         bkashReceiveNumber: '01712 345678',
-        supportEmail: 'hello@echoandaura.com',
+        supportEmail: 'support@ryyvex.org',
       }),
     },
   });
@@ -179,7 +179,7 @@ describe('emailDispatcher.dispatch', () => {
     const { db, dispatcher, sent, renderPdf, order } = await setup();
     const out = await dispatcher.dispatch('payment-instructions', order.id);
     expect(out.messageId).toBe('m-1');
-    expect(sent[0]).toMatchObject({ to: 'nusrat@example.com', replyTo: 'hello@echoandaura.com' });
+    expect(sent[0]).toMatchObject({ to: 'nusrat@example.com', replyTo: 'support@ryyvex.org' });
     expect(sent[0]?.subject).toContain(order.reference);
     expect(sent[0]?.attachments).toBeUndefined();
     expect(renderPdf).not.toHaveBeenCalled();

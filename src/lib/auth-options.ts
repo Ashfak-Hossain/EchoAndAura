@@ -203,7 +203,7 @@ export function magicLinkPlugin() {
 }
 
 /** What authenticator apps list the account under. */
-export const TWO_FACTOR_ISSUER = 'echoandaura';
+export const TWO_FACTOR_ISSUER = 'ryyvex';
 export const BACKUP_CODE_COUNT = 10;
 
 /**

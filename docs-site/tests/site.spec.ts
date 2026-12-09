@@ -10,7 +10,7 @@ test('static pages, search, source links, themes and narrow layouts', async ({ p
   }
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     'content',
-    'https://docs.echoandaura.com/og/site.png',
+    'https://docs.ryyvex.org/og/site.png',
   );
   await page.getByRole('link', { name: 'How the system fits together', exact: true }).click();
   await expect(

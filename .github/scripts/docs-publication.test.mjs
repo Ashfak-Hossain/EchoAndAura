@@ -146,7 +146,7 @@ test('a PR run that built no docs publishes nothing, but only with its own marke
 });
 
 async function fixture(t) {
-  const root = await mkdtemp(join(tmpdir(), 'echoandaura-docs-artifact-'));
+  const root = await mkdtemp(join(tmpdir(), 'ryyvex-docs-artifact-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   const site = join(root, 'out');
   await mkdir(join(site, 'api'), { recursive: true });

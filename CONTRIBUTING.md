@@ -1,6 +1,6 @@
 # Contributing
 
-echoandaura is public so it can be read, but all rights are reserved
+Ryyvex is public so it can be read, but all rights are reserved
 ([LICENSE](LICENSE)): reading the code grants no licence to copy, change or
 run it. This page says what outside help we can take, and how every change
 here is made.
@@ -16,7 +16,7 @@ here is made.
   reviews everything, and the copyright stays with one holder. If you found
   a fix, describe it in an issue instead.
 - **A problem with a ticket or an order?** Contact the organizer at
-  [echoandaura.com/contact](https://echoandaura.com/contact). This
+  [ryyvex.org/contact](https://ryyvex.org/contact). This
   repository is for the code. [SUPPORT.md](SUPPORT.md) says where each kind
   of question goes.
 

@@ -5,15 +5,17 @@ Status: ACTIVE · Last updated: 2026-10-08 · Decisions:
 [ADR-066](decisions/066-confirmed-app-deployments.md),
 [ADR-067](decisions/067-confirmed-baseline-deploy-filtering.md)
 
+> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R4 rebuilds the server and R5 puts the site live.
+
 **D3B rollout:** D3B1's first live run confirmed web and both worker queues at
 merge `89f0ac2`. D3B2's first automatic skip passed on 2026-10-08 after
-[PR #73](https://github.com/Ashfak-Hossain/EchoAndAura/pull/73) merged as
-`7b5bfcc`: [Deploy run 37752597485](https://github.com/Ashfak-Hossain/EchoAndAura/actions/runs/37752597485)
+[PR #73](https://github.com/Ashfak-Hossain/ryyvex/pull/73) merged as
+`7b5bfcc`: [Deploy run 37752597485](https://github.com/Ashfak-Hossain/ryyvex/actions/runs/37752597485)
 completed successfully, with selection successful and `images` skipped.
 Fresh public probes confirmed healthy web and worker at `89f0ac2`, including
 after the separate docs publication. The non-runtime filter is active.
 
-How code gets from a laptop to echoandaura.com, and how to undo it. The
+How code gets from a laptop to ryyvex.org, and how to undo it. The
 server itself (Dokploy, backups, disk, monitoring) is recorded in
 [infra/SERVER.md](infra/SERVER.md). What to do when something breaks is in
 [RUNBOOK.md](RUNBOOK.md).
@@ -54,7 +56,7 @@ branch → PR → CI green → merge to main → compare with running revision
    2. stops successfully when every change is explicitly non-runtime, leaving
       the currently confirmed application images running;
    3. otherwise builds two images from the `Dockerfile` on GitHub's machines —
-      `echoandaura-web` (the site) and `echoandaura-worker` (emails, hold
+      `ryyvex-web` (the site) and `ryyvex-worker` (emails, hold
       expiry, and the migrate/admin scripts);
    4. **scans them** for known vulnerabilities and stops on any critical one
       that has a fix (ADR-069; [below](#when-the-image-scan-fails));
@@ -101,7 +103,7 @@ scanner (`TRIVY_IMAGE` in deploy.yml):
 
 ```bash
 docker run --rm "$TRIVY_IMAGE" image --scanners vuln --ignore-unfixed \
-  --severity CRITICAL,HIGH ghcr.io/ashfak-hossain/echoandaura-worker:sha-<commit>
+  --severity CRITICAL,HIGH ghcr.io/ashfak-hossain/ryyvex-worker:sha-<commit>
 ```
 
 ## Requested versus confirmed (D3B1)
@@ -170,10 +172,12 @@ The app, in Dokploy → the compose app → **Environment**:
    the digests must also match the ones in its GitHub Release. Images built
    before ADR-075, v1.0.0's included, were never signed and fail this
    check; rolling back to one of them trusts the tag alone.
-3. Set `IMAGE_TAG=sha-abc1234` and click **Deploy**. Dokploy pulls that
+3. Check that the tag is from after the rename to Ryyvex (ADR-092): older
+   tags, `v1.0.0` included, exist only under the old image names.
+4. Set `IMAGE_TAG=sha-abc1234` and click **Deploy**. Dokploy pulls that
    exact version. A released version works too: `IMAGE_TAG=v1.1.0`
    (DEVELOPMENT.md → Releases).
-4. Fix forward on a branch as usual. Once the fix is on `main`, set
+5. Fix forward on a branch as usual. Once the fix is on `main`, set
    `IMAGE_TAG` back to `main` (or delete it) and deploy.
 
 **Migrations are not rolled back.** An old version runs against the newer
@@ -223,8 +227,8 @@ In GitHub → the repo → Settings → Secrets and variables → Actions:
 
 | Kind     | Name                 | Value                                                                          |
 | -------- | -------------------- | ------------------------------------------------------------------------------ |
-| Variable | `R2_PUBLIC_URL`      | `https://media.echoandaura.com`: baked into the build (ADR-033)                |
-| Secret   | `DOKPLOY_URL`        | `https://deploy.echoandaura.com`                                               |
+| Variable | `R2_PUBLIC_URL`      | `https://media.ryyvex.org`: baked into the build (ADR-033)                     |
+| Secret   | `DOKPLOY_URL`        | `https://deploy.ryyvex.org`                                                    |
 | Secret   | `DOKPLOY_API_KEY`    | Dokploy → Settings → Profile → API / CLI (Bitwarden `Dokploy deploy (GitHub)`) |
 | Secret   | `DOKPLOY_COMPOSE_ID` | The compose app's id (in its URL in Dokploy)                                   |
 
@@ -245,16 +249,34 @@ included, move or delete one. A wrong tag is fixed with the next patch
 version, not by moving it. All three rulesets are files in
 `ops/github/rulesets/`; `pnpm rulesets:check` (read-only, needs `gh`) fails
 if GitHub differs from them. To change one, edit its file, then
-`gh api -X PUT repos/Ashfak-Hossain/EchoAndAura/rulesets/<id> --input <file>`
+`gh api -X PUT repos/Ashfak-Hossain/ryyvex/rulesets/<id> --input <file>`
 and run the check.
 
-The two packages on GHCR are **public** (checked 2026-09-27: anonymous
-pull works), so the server pulls them with no key. That is safe: the
-repo is public too, and no secret is in the images (the build fails if a
-placeholder leaks into the output). If they ever become private, the
-server needs a read-only key: GitHub → Settings → Developer settings →
-Personal access tokens → Tokens (classic), **only** `read:packages`, one
-year; add it in Dokploy → Settings → Registry (`ghcr.io`, your GitHub
+The two packages on GHCR must be **public**, so that the server pulls
+them with no key. That is safe: the repo is public too, and no secret is
+in the images (the build fails if a placeholder leaks into the output).
+
+**Once, after the first push under a new package name** (the owner, in
+the browser): GHCR makes a new package private. For `ryyvex-web` and for
+`ryyvex-worker`, open the package → Package settings and check that:
+
+1. its visibility is **Public**;
+2. it is linked to this repository and inherits its access;
+3. under Manage Actions access, only this repository can write.
+
+Then pull both from a machine that isn't signed in to GHCR:
+
+```sh
+docker pull --platform linux/amd64 ghcr.io/ashfak-hossain/ryyvex-web:main
+docker pull --platform linux/amd64 ghcr.io/ashfak-hossain/ryyvex-worker:main
+```
+
+The packages under the old name are deleted in R6, the last slice of the
+Ryyvex move.
+
+If a package ever has to be private, the server needs a read-only key:
+GitHub → Settings → Developer settings → Personal access tokens → Tokens
+(classic), **only** `read:packages`, one year; add it in Dokploy → Settings → Registry (`ghcr.io`, your GitHub
 username, the token as password), or once over SSH with
 `docker login ghcr.io -u <github-username>`. Keep it in Bitwarden.
 
@@ -323,9 +345,9 @@ needs no registry login, but it does need `gh auth login`: the attestations
 are fetched through GitHub's API.
 
 ```sh
-SIGNER=https://github.com/Ashfak-Hossain/EchoAndAura/.github/workflows/deploy.yml@refs/heads/main
-gh attestation verify oci://ghcr.io/ashfak-hossain/echoandaura-web:sha-abc1234 --repo Ashfak-Hossain/EchoAndAura --cert-identity "$SIGNER" --deny-self-hosted-runners
-gh attestation verify oci://ghcr.io/ashfak-hossain/echoandaura-worker:sha-abc1234 --repo Ashfak-Hossain/EchoAndAura --cert-identity "$SIGNER" --deny-self-hosted-runners
+SIGNER=https://github.com/Ashfak-Hossain/ryyvex/.github/workflows/deploy.yml@refs/heads/main
+gh attestation verify oci://ghcr.io/ashfak-hossain/ryyvex-web:sha-abc1234 --repo Ashfak-Hossain/ryyvex --cert-identity "$SIGNER" --deny-self-hosted-runners
+gh attestation verify oci://ghcr.io/ashfak-hossain/ryyvex-worker:sha-abc1234 --repo Ashfak-Hossain/ryyvex --cert-identity "$SIGNER" --deny-self-hosted-runners
 ```
 
 It resolves the tag to a digest and passes only if that exact image was
@@ -335,7 +357,7 @@ Deploy workflow only builds when that commit is the one CI passed, and
 each image also carries the commit as a label, so this shows the commit:
 
 ```sh
-docker buildx imagetools inspect ghcr.io/ashfak-hossain/echoandaura-web:sha-abc1234 --format '{{json .Image}}' \
+docker buildx imagetools inspect ghcr.io/ashfak-hossain/ryyvex-web:sha-abc1234 --format '{{json .Image}}' \
   | jq -r '(if has("config") then . else .["linux/amd64"] end).config.Labels["org.opencontainers.image.revision"]'
 ```
 
@@ -362,9 +384,9 @@ against that file instead of GitHub's attestation store, download it from
 the Release and add `--bundle`:
 
 ```sh
-SIGNER=https://github.com/Ashfak-Hossain/EchoAndAura/.github/workflows/deploy.yml@refs/heads/main
-gh attestation verify oci://ghcr.io/ashfak-hossain/echoandaura-web@<digest> --bundle echoandaura-web-v1.1.0.intoto.jsonl \
-  --repo Ashfak-Hossain/EchoAndAura --cert-identity "$SIGNER" --deny-self-hosted-runners
+SIGNER=https://github.com/Ashfak-Hossain/ryyvex/.github/workflows/deploy.yml@refs/heads/main
+gh attestation verify oci://ghcr.io/ashfak-hossain/ryyvex-web@<digest> --bundle ryyvex-web-v1.1.0.intoto.jsonl \
+  --repo Ashfak-Hossain/ryyvex --cert-identity "$SIGNER" --deny-self-hosted-runners
 ```
 
 With `--bundle`, `--repo` is compared only with the name written in the
@@ -375,8 +397,8 @@ GitHub for the repository as it is now, and is the stronger check.
 ## Checking an image locally
 
 ```sh
-docker build --target web --build-arg R2_PUBLIC_URL=http://localhost:9000/echoandaura -t echoandaura-web:local .
-docker build --target worker --build-arg R2_PUBLIC_URL=http://localhost:9000/echoandaura -t echoandaura-worker:local .
+docker build --target web --build-arg R2_PUBLIC_URL=http://localhost:9000/ryyvex -t ryyvex-web:local .
+docker build --target worker --build-arg R2_PUBLIC_URL=http://localhost:9000/ryyvex -t ryyvex-worker:local .
 ```
 
 Both need `R2_PUBLIC_URL`: they share one build stage, and with the same

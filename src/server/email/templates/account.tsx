@@ -12,9 +12,9 @@ import type { EmailSender } from './view';
 export type AccountEmailInput = AccountEmail & EmailSender & { ttlMinutes: number };
 
 export const accountEmailSubjects = {
-  'password-reset': 'Reset your echoandaura admin password',
-  'confirm-new-email': 'Confirm your new echoandaura admin email',
-  'email-change-notice': 'Your echoandaura admin email is being changed',
+  'password-reset': 'Reset your ryyvex admin password',
+  'confirm-new-email': 'Confirm your new ryyvex admin email',
+  'email-change-notice': 'Your ryyvex admin email is being changed',
 } as const satisfies Record<AccountEmail['kind'], string>;
 
 function LinkBlock({ url, label }: { url: string; label: string }) {
@@ -45,9 +45,9 @@ export function AccountEmailView({ v }: { v: AccountEmailInput }): ReactElement 
         >
           <Text style={styles.h1}>Reset your password</Text>
           <Text style={styles.p}>
-            Someone asked to reset the password of the echoandaura organizer console for this
-            address. The link works once and expires in {v.ttlMinutes} minutes. Choosing a new
-            password signs you out everywhere.
+            Someone asked to reset the password of the ryyvex organizer console for this address.
+            The link works once and expires in {v.ttlMinutes} minutes. Choosing a new password signs
+            you out everywhere.
           </Text>
           <LinkBlock url={v.url} label="Choose a new password" />
         </EmailLayout>
@@ -61,9 +61,9 @@ export function AccountEmailView({ v }: { v: AccountEmailInput }): ReactElement 
         >
           <Text style={styles.h1}>Confirm your new email</Text>
           <Text style={styles.p}>
-            This address was entered as the new sign-in email of an echoandaura organizer account.
-            The change happens only when you confirm, within {v.ttlMinutes} minutes. Confirming
-            signs you out everywhere; then sign in with this address.
+            This address was entered as the new sign-in email of a ryyvex organizer account. The
+            change happens only when you confirm, within {v.ttlMinutes} minutes. Confirming signs
+            you out everywhere; then sign in with this address.
           </Text>
           <LinkBlock url={v.url} label="Confirm this address" />
         </EmailLayout>
@@ -77,7 +77,7 @@ export function AccountEmailView({ v }: { v: AccountEmailInput }): ReactElement 
         >
           <Text style={styles.h1}>Your admin email is being changed</Text>
           <Text style={styles.p}>
-            Someone signed in to your echoandaura organizer account asked to move it to{' '}
+            Someone signed in to your ryyvex organizer account asked to move it to{' '}
             <strong>{v.newEmail}</strong>. Nothing changes until that address confirms it.
           </Text>
           <Text style={styles.p}>

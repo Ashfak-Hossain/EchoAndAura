@@ -5,13 +5,13 @@ const cfg = (env: Record<string, string>) => coverImagesConfig(env as NodeJS.Pro
 
 describe('coverImagesConfig', () => {
   it('local MinIO: the bucket path only, and loopback may be fetched', () => {
-    expect(cfg({ R2_PUBLIC_URL: 'http://localhost:9000/echoandaura' })).toEqual({
+    expect(cfg({ R2_PUBLIC_URL: 'http://localhost:9000/ryyvex' })).toEqual({
       remotePatterns: [
         {
           protocol: 'http',
           hostname: 'localhost',
           port: '9000',
-          pathname: '/echoandaura/**',
+          pathname: '/ryyvex/**',
           search: '',
         },
       ],
@@ -36,9 +36,9 @@ describe('coverImagesConfig', () => {
 
   it('strips trailing slashes, like readStorageEnv', () => {
     expect(
-      cfg({ R2_PUBLIC_URL: 'http://localhost:9000/echoandaura//' }).remotePatterns[0],
+      cfg({ R2_PUBLIC_URL: 'http://localhost:9000/ryyvex//' }).remotePatterns[0],
     ).toMatchObject({
-      pathname: '/echoandaura/**',
+      pathname: '/ryyvex/**',
     });
     expect(cfg({ R2_PUBLIC_URL: 'https://img.example.com/' }).remotePatterns[0]).toMatchObject({
       pathname: '/**',
@@ -53,9 +53,7 @@ describe('coverImagesConfig', () => {
   it('a private-looking hostname that is not loopback never allows local IPs', () => {
     // e.g. a Docker service name: it resolves to a private address, which is
     // exactly what the optimizer must refuse outside a loopback setup.
-    expect(cfg({ R2_PUBLIC_URL: 'http://minio:9000/echoandaura' }).dangerouslyAllowLocalIP).toBe(
-      false,
-    );
+    expect(cfg({ R2_PUBLIC_URL: 'http://minio:9000/ryyvex' }).dangerouslyAllowLocalIP).toBe(false);
     expect(cfg({ R2_PUBLIC_URL: 'http://127.example.com/b' }).dangerouslyAllowLocalIP).toBe(false);
   });
 
@@ -72,7 +70,7 @@ describe('coverImagesConfig', () => {
   });
 
   it('a malformed URL throws', () => {
-    expect(() => cfg({ R2_PUBLIC_URL: 'localhost:9000/echoandaura/x y' })).toThrow();
+    expect(() => cfg({ R2_PUBLIC_URL: 'localhost:9000/ryyvex/x y' })).toThrow();
     expect(() => cfg({ R2_PUBLIC_URL: 'not a url' })).toThrow(/not a valid URL/);
   });
 

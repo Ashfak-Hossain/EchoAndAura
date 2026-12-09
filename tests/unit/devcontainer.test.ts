@@ -93,7 +93,7 @@ describe('the dev container', () => {
     // Unnamed, the project takes the first file's folder name: the host's.
     const name = overrides.get('name');
     expect(name).toEqual(expect.any(String));
-    expect(name).not.toBe('echoandaura');
+    expect(name).not.toBe('ryyvex');
   });
 
   it('publishes no host port and names no container', () => {

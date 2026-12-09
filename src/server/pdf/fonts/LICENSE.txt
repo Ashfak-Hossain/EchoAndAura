@@ -3,3 +3,9 @@ Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
 Bundled so the ticket PDF renders Bengali and Latin names offline — no
 network access during rendering (CLAUDE.md Invariant 7).
 Source: https://github.com/notofonts/notofonts.github.io
+
+Archivo (ExtraBold, Latin subset, Archivo-ExtraBold.woff) — Copyright 2020
+The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo).
+Licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Used only for the headline of the default share card (ADR-092), rendered
+at build time. Source: the @fontsource/archivo 5.3.1 package.

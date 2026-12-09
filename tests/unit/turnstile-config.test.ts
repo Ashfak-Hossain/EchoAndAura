@@ -40,7 +40,7 @@ describe('readTurnstileConfig — local, test and load stacks', () => {
 });
 
 describe.each(['production', 'staging'])('readTurnstileConfig — %s', (APP_ENV) => {
-  const site = 'https://echoandaura.com';
+  const site = 'https://ryyvex.org';
 
   it('throws when the site key is missing', () => {
     expect(() => cfg({ APP_ENV, SITE_URL: site, TURNSTILE_SECRET_KEY: REAL_SECRET })).toThrow(
@@ -71,18 +71,17 @@ describe.each(['production', 'staging'])('readTurnstileConfig — %s', (APP_ENV)
     expect(
       cfg({
         APP_ENV,
-        SITE_URL: 'https://echoandaura.com/',
+        SITE_URL: 'https://ryyvex.org/',
         TURNSTILE_SITE_KEY: ` ${REAL_SITE} `,
         TURNSTILE_SECRET_KEY: `${REAL_SECRET}\n`,
       }),
-    ).toEqual({ siteKey: REAL_SITE, secretKey: REAL_SECRET, expectedHostname: 'echoandaura.com' });
+    ).toEqual({ siteKey: REAL_SITE, secretKey: REAL_SECRET, expectedHostname: 'ryyvex.org' });
   });
 
   it('falls back to BETTER_AUTH_URL for the host, as siteUrl does', () => {
     expect(
-      cfg({ APP_ENV, BETTER_AUTH_URL: 'https://tickets.echoandaura.com', ...real })
-        .expectedHostname,
-    ).toBe('tickets.echoandaura.com');
+      cfg({ APP_ENV, BETTER_AUTH_URL: 'https://tickets.ryyvex.org', ...real }).expectedHostname,
+    ).toBe('tickets.ryyvex.org');
   });
 
   it('throws when there is no site URL to check the host against', () => {

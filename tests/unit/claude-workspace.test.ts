@@ -87,7 +87,7 @@ describe('statusline: warns before the context gets expensive', () => {
     [190_000, 'ctx 190k · new session now', 'wrap up soon'],
   ])('at %i tokens shows "%s"', (count, shown, absent) => {
     const output = line(withTranscript(transcript({ tokens: count })));
-    expect(output).toMatch(/^echo&aura/);
+    expect(output).toMatch(/^ryyvex/);
     expect(output).toContain(shown);
     if (absent) expect(output).not.toContain(absent);
   });

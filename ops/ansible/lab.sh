@@ -14,8 +14,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-vm=echoandaura-lab
-key_file=${ANSIBLE_SSH_PUBLIC_KEY:-$HOME/.ssh/echoandaura_vps.pub}
+vm=ryyvex-lab
+key_file=${ANSIBLE_SSH_PUBLIC_KEY:-$HOME/.ssh/ryyvex_vps.pub}
 
 write_inventory() {
   local ip
@@ -25,7 +25,7 @@ write_inventory() {
 # Written by lab.sh; git-ignored.
 all:
   hosts:
-    echoandaura-lab:
+    ryyvex-lab:
       ansible_host: $ip
       ansible_user: root
       ansible_ssh_common_args: -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null

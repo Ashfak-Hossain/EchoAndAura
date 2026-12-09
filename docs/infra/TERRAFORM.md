@@ -2,6 +2,8 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-10-28
 
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R2 (AWS), R3 and R5 (Cloudflare) rename the resources in `ops/terraform`.
+
 Terraform keeps the Cloudflare and AWS set-up as code in
 `ops/terraform/` (ADR-062). Before Terraform, every setting was a click in
 a dashboard. Now the files say how things should be, and Terraform makes
@@ -19,7 +21,7 @@ widget). Those stay hand-made and listed in [SECRETS.md](SECRETS.md).
 **D3A production hosting is live:** the owner applied the Pages project and
 narrow rate-limit exception, then the Pages hostname association and DNS CNAME.
 Both final plans were explicitly confirmed as `No changes`. Live HTTPS and
-browser checks passed at `docs.echoandaura.com`. Keep
+browser checks passed at `docs.ryyvex.org`. Keep
 `TF_VAR_docs_custom_domain_enabled=true` in ignored local configuration; setting
 it false is not rollback. See [Publishing the developer docs](DOCS_PUBLICATION.md)
 for the Terraform walkthrough, owner-confirmed plan summaries, protected CI
@@ -82,7 +84,7 @@ apply still happen on a laptop.
 
 1. Terraform **1.15.6** exactly (`terraform version`). Another version is
    refused by `required_version`; upgrading is its own PR.
-2. AWS sign-in: profile `echoandaura` in `~/.aws/config` (see
+2. AWS sign-in: profile `ryyvex` in `~/.aws/config` (see
    [AWS.md](AWS.md#account)). Both folders need it, because the state is in S3.
 3. Cloudflare: in `.env`, `CLOUDFLARE_API_TOKEN`,
    `TF_VAR_cloudflare_account_id`, `TF_VAR_cloudflare_zone_id`. The token
@@ -111,17 +113,17 @@ changes. Bitwarden `Cloudflare Terraform token`; only in the laptop's
 here when a new area comes under Terraform. Editing a token's
 permissions keeps its value, so `.env` does not change.
 
-| Scope                              | Permission                                         | Needed for                             |
-| ---------------------------------- | -------------------------------------------------- | -------------------------------------- |
-| Specified domain `echoandaura.com` | Zone → Read                                        | everything in the zone                 |
-| Specified domain `echoandaura.com` | DNS → Edit                                         | `dns.tf`                               |
-| Specified domain `echoandaura.com` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit` |
-| Specified domain `echoandaura.com` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                    |
-| Specified domain `echoandaura.com` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                 |
-| Specified domain `echoandaura.com` | Zone Settings → Edit                               | `zone.tf`: email obfuscation, DNSSEC   |
-| Entire account                     | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies         |
-| Intended account                   | Pages → Edit                                       | `pages.tf`: project and domain         |
-| Intended account                   | Account Settings → Read                            | `analytics.tf`: reading the site       |
+| Scope                         | Permission                                         | Needed for                             |
+| ----------------------------- | -------------------------------------------------- | -------------------------------------- |
+| Specified domain `ryyvex.org` | Zone → Read                                        | everything in the zone                 |
+| Specified domain `ryyvex.org` | DNS → Edit                                         | `dns.tf`                               |
+| Specified domain `ryyvex.org` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit` |
+| Specified domain `ryyvex.org` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                    |
+| Specified domain `ryyvex.org` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                 |
+| Specified domain `ryyvex.org` | Zone Settings → Edit                               | `zone.tf`: email obfuscation, DNSSEC   |
+| Entire account                | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies         |
+| Intended account              | Pages → Edit                                       | `pages.tf`: project and domain         |
+| Intended account              | Account Settings → Read                            | `analytics.tf`: reading the site       |
 
 **Account Settings → Edit, only for the apply that changes `analytics.tf`.**
 Cloudflare accepts no narrower permission for creating, changing or
@@ -132,19 +134,19 @@ a `plan` that says no changes.
 
 ## What is managed
 
-| Folder        | File                 | Resources                                                                                                                                                            | Since               |
-| ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                                  | 2026-10-05          |
-| `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.echoandaura.com`; destruction guards on both                                                 | 2026-10-08 verified |
-| `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                                | 2026-10-05          |
-| `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                                 | 2026-10-05          |
-| `cloudflare/` | `analytics.tf`       | Web Analytics site for the zone, `auto_install = false`, destruction guard; output `web_analytics_token` (public) ([ADR-077](../decisions/077-web-analytics.md))     | 2026-10-15          |
-| `cloudflare/` | `access.tf`          | Access apps `Admin`, `Dokploy`; policies `admins`, `developer`, `github deploy`. Emails from `.env` (sensitive)                                                      | 2026-10-05          |
-| `aws/`        | `ses.tf`             | SES domain identity, MAIL FROM, feedback forwarding, Bounce/Complaint topics; SNS `ses-feedback`, its policy, the email subscription                                 | 2026-10-05          |
-| `aws/`        | `iam.tf`             | user `echoandaura-worker` and its `ses-send-only` policy (never its key)                                                                                             | 2026-10-05          |
-| `aws/`        | `budgets.tf`         | 3 budgets, the hard-stop action and `BudgetsActionsRole`, the cost-anomaly monitor and subscription                                                                  | 2026-10-05          |
-| `aws/`        | `drift_check.tf`     | the GitHub OIDC provider and role `echoandaura-drift-check` (ReadOnlyAccess + a Deny on data reads) for the drift check ([ADR-089](../decisions/089-drift-check.md)) | 2026-10-28 (code)   |
-| `aws/`        | `offsite_backups.tf` | the off-site backup bucket (versioning, lifecycle, encryption, policy) and its upload-only user (never its key). Moved from CloudFormation                           | 2026-10-06          |
+| Folder        | File                 | Resources                                                                                                                                                        | Since               |
+| ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                              | 2026-10-05          |
+| `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.ryyvex.org`; destruction guards on both                                                  | 2026-10-08 verified |
+| `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                            | 2026-10-05          |
+| `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                             | 2026-10-05          |
+| `cloudflare/` | `analytics.tf`       | Web Analytics site for the zone, `auto_install = false`, destruction guard; output `web_analytics_token` (public) ([ADR-077](../decisions/077-web-analytics.md)) | 2026-10-15          |
+| `cloudflare/` | `access.tf`          | Access apps `Admin`, `Dokploy`; policies `admins`, `developer`, `github deploy`. Emails from `.env` (sensitive)                                                  | 2026-10-05          |
+| `aws/`        | `ses.tf`             | SES domain identity, MAIL FROM, feedback forwarding, Bounce/Complaint topics; SNS `ses-feedback`, its policy, the email subscription                             | 2026-10-05          |
+| `aws/`        | `iam.tf`             | user `ryyvex-worker` and its `ses-send-only` policy (never its key)                                                                                              | 2026-10-05          |
+| `aws/`        | `budgets.tf`         | 3 budgets, the hard-stop action and `BudgetsActionsRole`, the cost-anomaly monitor and subscription                                                              | 2026-10-05          |
+| `aws/`        | `drift_check.tf`     | the GitHub OIDC provider and role `ryyvex-drift-check` (ReadOnlyAccess + a Deny on data reads) for the drift check ([ADR-089](../decisions/089-drift-check.md))  | 2026-10-28 (code)   |
+| `aws/`        | `offsite_backups.tf` | the off-site backup bucket (versioning, lifecycle, encryption, policy) and its upload-only user (never its key). Moved from CloudFormation                       | 2026-10-06          |
 
 Adopting something that already exists: write the resource in code, add
 an `import { to = …, id = "…" }` block, run `plan`. It must say
@@ -224,7 +226,7 @@ confirm a fix.
 How it stays harmless:
 
 - **AWS without a stored key.** GitHub hands the job a short-lived
-  identity token, and AWS swaps it for the role `echoandaura-drift-check`
+  identity token, and AWS swaps it for the role `ryyvex-drift-check`
   (`aws/drift_check.tf`) for 15 minutes. The role trusts only this
   repository's `drift` environment, and that environment allows only
   `main`. The role reads configuration (AWS's `ReadOnlyAccess`) but is
@@ -246,17 +248,17 @@ An **account** API token named `drift-check`, made by hand like
 environment `drift`, never in `.env`. It has **Read** on each permission
 group the `terraform` token has Edit or Read on, and nothing else:
 
-| Scope                              | Permission                                         |
-| ---------------------------------- | -------------------------------------------------- |
-| Specified domain `echoandaura.com` | Zone → Read                                        |
-| Specified domain `echoandaura.com` | DNS → Read                                         |
-| Specified domain `echoandaura.com` | Zone WAF → Read                                    |
-| Specified domain `echoandaura.com` | Cache Settings → Read (was Cache Rules)            |
-| Specified domain `echoandaura.com` | Dynamic URL Redirects → Read (was Single Redirect) |
-| Specified domain `echoandaura.com` | Zone Settings → Read                               |
-| Entire account                     | Access: Apps and Policies → Read                   |
-| Entire account                     | Pages → Read                                       |
-| Entire account                     | Account Settings → Read                            |
+| Scope                         | Permission                                         |
+| ----------------------------- | -------------------------------------------------- |
+| Specified domain `ryyvex.org` | Zone → Read                                        |
+| Specified domain `ryyvex.org` | DNS → Read                                         |
+| Specified domain `ryyvex.org` | Zone WAF → Read                                    |
+| Specified domain `ryyvex.org` | Cache Settings → Read (was Cache Rules)            |
+| Specified domain `ryyvex.org` | Dynamic URL Redirects → Read (was Single Redirect) |
+| Specified domain `ryyvex.org` | Zone Settings → Read                               |
+| Entire account                | Access: Apps and Policies → Read                   |
+| Entire account                | Pages → Read                                       |
+| Entire account                | Account Settings → Read                            |
 
 **When the `terraform` token gains a permission, this one gains Read on
 it in the same change.** Otherwise the next check comes back `failed`.
@@ -275,8 +277,8 @@ it in the same change.** Otherwise the next check comes back `failed`.
 4. GitHub → Settings → Environments → **New environment** `drift`.
    Deployment branches: **Selected branches**, `main` only. Add its
    secrets ([SECRETS.md](SECRETS.md#github-environment-drift)): the role's
-   ARN (`aws iam get-role --role-name echoandaura-drift-check --profile
-echoandaura`), the token, and the same `TF_VAR_*` values as the
+   ARN (`aws iam get-role --role-name ryyvex-drift-check --profile
+ryyvex`), the token, and the same `TF_VAR_*` values as the
    laptop's `.env`.
 5. Actions → Drift check → Run workflow. Both folders should come back
    **clean**, and no issue should open.

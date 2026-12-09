@@ -7,7 +7,7 @@ import {
   readCloudflareEmailEnv,
 } from '@/server/email/cloudflare-mailer';
 
-const env = { from: 'echoandaura <tickets@echoandaura.com>', replyTo: 'hello@echoandaura.com' };
+const env = { from: 'ryyvex <tickets@ryyvex.org>', replyTo: 'support@ryyvex.org' };
 const cf = { accountId: '0123456789abcdef0123456789abcdef', apiToken: 'x'.repeat(40) };
 const message = {
   to: 'nusrat@example.com',
@@ -59,9 +59,9 @@ describe('cloudflare mailer', () => {
     expect(init.signal).toBeInstanceOf(AbortSignal);
     const body = JSON.parse(String(init.body));
     expect(body).toMatchObject({
-      from: { address: 'tickets@echoandaura.com', name: 'echoandaura' },
+      from: { address: 'tickets@ryyvex.org', name: 'ryyvex' },
       to: 'nusrat@example.com',
-      reply_to: 'hello@echoandaura.com',
+      reply_to: 'support@ryyvex.org',
       subject: 'Your 2 tickets',
       html: '<p>Hello</p>',
       text: 'Hello',
@@ -76,7 +76,7 @@ describe('cloudflare mailer', () => {
     });
     // The id we return is the one stamped on the email.
     expect(out.messageId).toMatch(UUID);
-    expect(body.headers).toEqual({ 'X-Echoandaura-Id': out.messageId });
+    expect(body.headers).toEqual({ 'X-Ryyvex-Id': out.messageId });
   });
 
   it('leaves out reply_to and attachments when there are none', async () => {
@@ -162,16 +162,16 @@ describe('cloudflare mailer', () => {
 
 describe('parseAddress', () => {
   it('splits a display name from the address, and keeps a bare address', () => {
-    expect(parseAddress('echoandaura <tickets@echoandaura.com>')).toEqual({
-      address: 'tickets@echoandaura.com',
-      name: 'echoandaura',
+    expect(parseAddress('ryyvex <tickets@ryyvex.org>')).toEqual({
+      address: 'tickets@ryyvex.org',
+      name: 'ryyvex',
     });
-    expect(parseAddress('"Echo & Aura" <tickets@echoandaura.com>')).toEqual({
-      address: 'tickets@echoandaura.com',
-      name: 'Echo & Aura',
+    expect(parseAddress('"Ryyvex" <tickets@ryyvex.org>')).toEqual({
+      address: 'tickets@ryyvex.org',
+      name: 'Ryyvex',
     });
-    expect(parseAddress('<tickets@echoandaura.com>')).toBe('tickets@echoandaura.com');
-    expect(parseAddress(' tickets@echoandaura.com ')).toBe('tickets@echoandaura.com');
+    expect(parseAddress('<tickets@ryyvex.org>')).toBe('tickets@ryyvex.org');
+    expect(parseAddress(' tickets@ryyvex.org ')).toBe('tickets@ryyvex.org');
   });
 });
 

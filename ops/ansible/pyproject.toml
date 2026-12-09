@@ -2,7 +2,7 @@
 # Not a Python package: uv uses this to install exactly these tools into
 # ops/ansible/.venv. Versions pinned exactly; uv.lock pins the rest.
 [project]
-name = "echoandaura-ansible"
+name = "ryyvex-ansible"
 version = "0"
 requires-python = ">=3.12"
 dependencies = [

@@ -1,7 +1,7 @@
-# The production VPS (docs/infra/SERVER.md). `echoandaura` is the alias in
+# The production VPS (docs/infra/SERVER.md). `ryyvex` is the alias in
 # ~/.ssh/config (host, user root, key): Ansible uses it as is.
 all:
   hosts:
-    echoandaura:
-      ansible_host: echoandaura
+    ryyvex:
+      ansible_host: ryyvex
       ansible_user: root

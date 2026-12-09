@@ -1,5 +1,5 @@
 {
-  "description": "Echo & Aura edit safety and formatting hooks.",
+  "description": "Ryyvex edit safety and formatting hooks.",
   "hooks": {
     "PreToolUse": [
       {

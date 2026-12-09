@@ -64,11 +64,11 @@ export function buildTicketIcs(input: TicketIcsInput, now: Date = new Date()): s
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//echoandaura//tickets//EN',
+    'PRODID:-//ryyvex//tickets//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
-    `UID:${input.code}@echoandaura`,
+    `UID:${input.code}@ryyvex`,
     `DTSTAMP:${stamp(now)}`,
     `DTSTART:${stamp(input.startsAt)}`,
     `DTEND:${stamp(end)}`,

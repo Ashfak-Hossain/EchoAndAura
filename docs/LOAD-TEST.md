@@ -180,18 +180,18 @@ one address is what the Cloudflare rate-limiting rule is for.
 
 ```sh
 # 1. The web image, for this machine's CPU
-docker build --target web --build-arg R2_PUBLIC_URL=https://media.echoandaura.com -t echoandaura-web:load .
+docker build --target web --build-arg R2_PUBLIC_URL=https://media.ryyvex.org -t ryyvex-web:load .
 
 # 2. The stack (web, Postgres, Redis on two shared cores), its data
 docker compose -f ops/load/docker-compose.yml up -d postgres redis
-export DATABASE_URL=postgresql://load:load@localhost:55432/echoandaura_load
+export DATABASE_URL=postgresql://load:load@localhost:55432/ryyvex_load
 pnpm exec dotenv -e .env -- tsx ops/load/prepare.ts   # migrate + the 100-seat event
 pnpm db:seed                                          # realistic data (guarded: local only)
 docker compose -f ops/load/docker-compose.yml up -d web
 
 # 3. The tests (results also land in ops/load/results/, git-ignored)
 docker compose -f ops/load/docker-compose.yml run --rm k6 run /scripts/register.js
-docker compose -f ops/load/docker-compose.yml exec -T postgres psql -U load -d echoandaura_load < ops/load/check.sql
+docker compose -f ops/load/docker-compose.yml exec -T postgres psql -U load -d ryyvex_load < ops/load/check.sql
 for r in 5 10 20 40 60 80; do
   docker compose -f ops/load/docker-compose.yml run --rm k6 run -q -e RATE=$r /scripts/read.js
 done
@@ -212,9 +212,9 @@ Docker and the same test gets many times slower. Run the direct
 The rush uses up the event's seats, so run `register.js` on a fresh stack
 (`down -v`, then step 2 again). **Never point these scripts at production.**
 The only production check is the gentle one above:
-`-e BASE_URL=https://echoandaura.com -e PATHS=/,/events,/faq -e RATE=3 -e DURATION=30s`.
+`-e BASE_URL=https://ryyvex.org -e PATHS=/,/events,/faq -e RATE=3 -e DURATION=30s`.
 
 To re-calibrate after a server change, run `ops/load/bench.js` on both
 machines: on the laptop with
-`docker run --rm --cpuset-cpus 0 -v "$PWD/ops/load:/b:ro" --entrypoint node echoandaura-web:load /b/bench.js`,
+`docker run --rm --cpuset-cpus 0 -v "$PWD/ops/load:/b:ro" --entrypoint node ryyvex-web:load /b/bench.js`,
 on the server by piping it into `docker exec -i <web container> node -`.

@@ -1,6 +1,6 @@
 ---
 name: 'source-command-slice'
-description: 'Plan an Echo & Aura vertical slice without implementing it'
+description: 'Plan a Ryyvex vertical slice without implementing it'
 ---
 
 # source-command-slice
