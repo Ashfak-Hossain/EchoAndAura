@@ -12,7 +12,7 @@ const en = {
     bn: 'বাংলা',
   },
   shell: {
-    home: 'echoandaura, home',
+    home: 'ryyvex, home',
     site: 'Site',
     getTickets: 'Get tickets',
     myOrders: 'My orders',

@@ -103,7 +103,7 @@ describe('proxy — Cloudflare Access on /admin', () => {
       '/api/health',
       '/door/api/scans',
       '/_next/static/x.js',
-      '/brand/email-logo.png',
+      '/brand/email-logo-ryyvex.png',
     ]) {
       expect([path, matches(path)]).toEqual([path, false]);
     }

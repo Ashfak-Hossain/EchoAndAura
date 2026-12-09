@@ -4,10 +4,21 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { render } from '@react-email/components';
 import { describe, expect, it } from 'vitest';
 import { BrandLogo, BrandMark } from '@/components/brand';
-import { BRAND_COLORS, EMAIL_LOGO, LOCKUP, MARK, MARK_SMALL, WORDMARK } from '@/lib/brand/marks';
+import {
+  BRAND_COLORS,
+  EMAIL_LOGO,
+  LOCKUP,
+  MARK,
+  MARK_SMALL,
+  tileTransform,
+  WORDMARK,
+  type Mark,
+} from '@/lib/brand/marks';
+import { APP_ICON_FILL } from '@/lib/brand/og';
 import {
   BRAND_NOTICE,
   docsBrandModule,
+  FAVICON_FILL,
   faviconSvg,
   lockupSvg,
   README_LOGOS,
@@ -18,18 +29,35 @@ import { EmailLayout } from '@/server/email/templates/layout';
 import type { EmailSender } from '@/server/email/templates/view';
 
 const box = (viewBox: string) => viewBox.split(' ').map(Number);
+const marigoldFills = (svg: string) =>
+  svg.match(new RegExp(`fill="${BRAND_COLORS.marigold}"`, 'g')) ?? [];
+
+/** Where a mark's viewBox lands in the 100-unit tile under tileTransform. */
+function placed(mark: Mark, fill: number) {
+  const m = /translate\(([-\d.]+) ([-\d.]+)\) scale\(([\d.]+)\)/.exec(tileTransform(mark, fill));
+  const [tx, ty, s] = (m ?? []).slice(1).map(Number) as [number, number, number];
+  const [x, y, w, h] = box(mark.viewBox) as [number, number, number, number];
+  return { left: tx + x * s, top: ty + y * s, right: tx + (x + w) * s, bottom: ty + (y + h) * s };
+}
 
 // docs/BRAND.md: one source of truth for the mark and the wordmark.
 describe('brand data', () => {
-  it('has a full mark with the echo arc and a small cut without it', () => {
-    expect(MARK.arc).not.toBeNull();
-    expect(MARK_SMALL.arc).toBeNull();
+  it('has a full mark with the r and its echo, and a small cut with the r alone', () => {
+    expect(MARK.strokes).toHaveLength(2);
+    expect(MARK_SMALL.strokes).toHaveLength(1);
     for (const mark of [MARK, MARK_SMALL]) expect(box(mark.viewBox)).toHaveLength(4);
   });
 
-  it('outlines "echo&aura" with exactly one accent part, the ampersand, in the middle', () => {
-    expect(WORDMARK.parts.map((p) => p.role)).toEqual(['ink', 'accent', 'ink']);
-    for (const part of WORDMARK.parts) expect(part.d).toMatch(/^M[\d.-]/);
+  it('keeps the small cut heavier than the full mark, so it holds at 16 px', () => {
+    const heaviest = Math.max(...MARK.strokes.map((s) => s.width));
+    expect(MARK_SMALL.strokes[0]!.width).toBeGreaterThan(heaviest);
+  });
+
+  it('outlines "ryyvex" as one ink path: the dot is the only accent', () => {
+    expect(WORDMARK.d).toMatch(/^M[\d.-]/);
+    expect(lockupSvg({ width: 3, height: 1 })).toContain(
+      `<path d="${WORDMARK.d}" fill="${BRAND_COLORS.ink}"`,
+    );
   });
 
   it('derives the lockup from the parts: mark 1.8x the wordmark height, centred', () => {
@@ -41,10 +69,11 @@ describe('brand data', () => {
 });
 
 describe('web components', () => {
-  it('draw the ink in currentColor and the dot and ampersand in marigold', () => {
+  it('draw the ink in currentColor and only the dot in marigold', () => {
     const logo = renderToStaticMarkup(h(BrandLogo, {}));
     expect(logo).toContain('stroke="currentColor"');
-    expect(logo.match(new RegExp(`fill="${BRAND_COLORS.marigold}"`, 'g'))).toHaveLength(2);
+    expect(marigoldFills(logo)).toHaveLength(1);
+    expect(logo).toContain(`<path d="${WORDMARK.d}" fill="currentColor"`);
     expect(logo).toContain(`viewBox="${LOCKUP.viewBox}"`);
   });
 
@@ -55,25 +84,38 @@ describe('web components', () => {
 
   it('are decorative unless given a title, then a named image', () => {
     expect(renderToStaticMarkup(h(BrandMark, {}))).toContain('aria-hidden="true"');
-    const named = renderToStaticMarkup(h(BrandLogo, { title: 'echoandaura' }));
+    const named = renderToStaticMarkup(h(BrandLogo, { title: 'ryyvex' }));
     expect(named).toContain('role="img"');
-    expect(named).toContain('aria-label="echoandaura"');
+    expect(named).toContain('aria-label="ryyvex"');
     expect(named).not.toContain('aria-hidden');
   });
 
-  it('use the small cut, without the arc, when asked', () => {
+  it('use the small cut, without the echo, when asked', () => {
     const small = renderToStaticMarkup(h(BrandMark, { small: true }));
-    expect(small).toContain(MARK_SMALL.curl.d);
-    expect(small).not.toContain(MARK.arc!.d);
+    expect(small).toContain(MARK_SMALL.strokes[0]!.d);
+    for (const s of MARK.strokes) expect(small).not.toContain(s.d);
   });
 });
 
 describe('icons', () => {
   it('build the favicon tile from the small cut, all marigold on charcoal', () => {
     const svg = faviconSvg();
-    expect(svg).toContain(MARK_SMALL.curl.d);
+    expect(svg).toContain(MARK_SMALL.strokes[0]!.d);
     expect(svg).toContain(`fill="${BRAND_COLORS.ink}"`);
-    expect(svg).not.toContain(MARK.arc!.d);
+    expect(svg).toContain(`stroke="${BRAND_COLORS.marigold}"`);
+    for (const s of MARK.strokes) expect(svg).not.toContain(s.d);
+  });
+
+  it('centre the mark in the favicon and app icon tiles at their fill', () => {
+    for (const [mark, fill] of [
+      [MARK_SMALL, FAVICON_FILL],
+      [MARK, APP_ICON_FILL],
+    ] as const) {
+      const p = placed(mark, fill);
+      expect((p.left + p.right) / 2).toBeCloseTo(50, 1);
+      expect((p.top + p.bottom) / 2).toBeCloseTo(50, 1);
+      expect(Math.max(p.right - p.left, p.bottom - p.top)).toBeCloseTo(fill, 1);
+    }
   });
 
   it('ship favicon.ico as 16, 32 and 48 px PNG frames (pnpm brand:assets)', () => {
@@ -86,6 +128,25 @@ describe('icons', () => {
       const offset = ico.readUInt32LE(6 + 16 * i + 12);
       expect(ico.subarray(offset + 1, offset + 4).toString('latin1')).toBe('PNG');
     }
+  });
+
+  // The manifest lists /icon as maskable; launchers may crop to a circle of
+  // radius 40 around the centre. This mark's farthest ink is its round caps
+  // and the dot (each shoulder's arc peaks well inside), so check those.
+  it('keep the app icon ink inside the maskable safe circle', () => {
+    const p = placed(MARK, APP_ICON_FILL);
+    const s = (p.right - p.left) / box(MARK.viewBox)[2]!;
+    const [x0, y0] = box(MARK.viewBox) as [number, number];
+    const reach = (x: number, y: number, r: number) =>
+      Math.hypot(p.left + (x - x0) * s - 50, p.top + (y - y0) * s - 50) + r * s;
+    const caps = MARK.strokes.flatMap((st) => {
+      const n = (st.d.match(/-?[\d.]+/g) ?? []).map(Number);
+      return [
+        reach(n[0] ?? 0, n[1] ?? 0, st.width / 2),
+        reach(n.at(-2) ?? 0, n.at(-1) ?? 0, st.width / 2),
+      ];
+    });
+    expect(Math.max(...caps, reach(MARK.dot.cx, MARK.dot.cy, MARK.dot.r))).toBeLessThanOrEqual(40);
   });
 
   it('list the app icon for any and maskable use', () => {
@@ -108,10 +169,14 @@ describe('generated brand files', () => {
     ]);
   });
 
-  it('draw the emailed lockup on white with the two marigold accents', () => {
+  it('draw the emailed lockup on white with the marigold dot as its one accent', () => {
     const svg = lockupSvg({ width: 3, height: 1, background: '#ffffff' });
     expect(svg).toContain('fill="#ffffff"');
-    expect(svg.match(new RegExp(`fill="${BRAND_COLORS.marigold}"`, 'g'))).toHaveLength(2);
+    expect(marigoldFills(svg)).toHaveLength(1);
+  });
+
+  it('name the emailed logo for Ryyvex, so no cached old logo is shown', () => {
+    expect(EMAIL_LOGO.path).toBe('/brand/email-logo-ryyvex.png');
   });
 
   it('give the docs site the same favicon and an exact copy of the brand data', () => {
@@ -153,9 +218,9 @@ describe('email header', () => {
     };
     const html = await render(h(EmailLayout, { preview: 'p', sender, children: 'body' }));
     const img = /<img[^>]*>/.exec(html)?.[0] ?? '';
-    expect(img).toContain('src="https://echoandaura.com/brand/email-logo.png"');
+    expect(img).toContain(`src="https://echoandaura.com${EMAIL_LOGO.path}"`);
     expect(img).toContain(`width="${EMAIL_LOGO.width}"`);
     expect(img).toContain(`height="${EMAIL_LOGO.height}"`);
-    expect(img).toContain('alt="echoandaura"');
+    expect(img).toContain('alt="ryyvex"');
   });
 });

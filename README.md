@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/logo-dark.svg">
-  <img src=".github/assets/logo-light.svg" alt="echo&aura" height="64">
+  <img src=".github/assets/logo-light.svg" alt="ryyvex" height="64">
 </picture>
 
 ### Ticketing for live events in Dhaka, paid by bKash and checked in by phone.

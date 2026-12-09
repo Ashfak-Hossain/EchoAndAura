@@ -159,6 +159,7 @@ function TicketLogo({ height }: { height: number }) {
   const [, , w, h] = LOCKUP.viewBox.split(' ').map(Number) as [number, number, number, number];
   const stroke = (part: { d: string; width: number }) => (
     <Path
+      key={part.d}
       d={part.d}
       fill="none"
       stroke="#000"
@@ -170,14 +171,11 @@ function TicketLogo({ height }: { height: number }) {
   return (
     <Svg viewBox={LOCKUP.viewBox} style={{ width: (height * w) / h, height }}>
       <G transform={LOCKUP.markTransform}>
-        {stroke(MARK.curl)}
-        {MARK.arc ? stroke(MARK.arc) : null}
+        {MARK.strokes.map(stroke)}
         <Circle cx={MARK.dot.cx} cy={MARK.dot.cy} r={MARK.dot.r} fill="#000" />
       </G>
       <G transform={LOCKUP.wordmarkTransform}>
-        {WORDMARK.parts.map((part) => (
-          <Path key={part.d.slice(0, 16)} d={part.d} fill="#000" />
-        ))}
+        <Path d={WORDMARK.d} fill="#000" />
       </G>
     </Svg>
   );

@@ -32,7 +32,7 @@ test.describe('site chrome (N1–N4)', () => {
       'page',
     );
 
-    await header.getByRole('link', { name: 'echoandaura, home' }).click();
+    await header.getByRole('link', { name: 'ryyvex, home' }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(header).toHaveAttribute('data-tone', 'dark');
     await expect(site.locator('[aria-current]')).toHaveCount(0);

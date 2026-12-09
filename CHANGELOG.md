@@ -9,6 +9,14 @@ detailed history.
 
 ## [Unreleased]
 
+### The brand
+
+- A new logo for Ryyvex: a lowercase "r" with an echo of itself and the
+  marigold dot, beside the "ryyvex" wordmark. It replaces the Echo & Aura
+  logo on the site, the browser tab and app icons, the share image, the
+  ticket emails and the ticket PDF. The colours and the rest of the look
+  stay the same.
+
 ### The code
 
 - The ticketing platform's code is now open source, under the GNU Affero

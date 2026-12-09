@@ -26,7 +26,7 @@ export function AdminShell({ email, counts, signOutQuiet, signOutButton, childre
     <div className="flex min-h-screen">
       <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar px-3.5 py-4.5 text-sidebar-foreground lg:flex print:hidden">
         <span className="flex px-2 pb-4.5 text-sidebar-accent-foreground">
-          <BrandLogo className="h-6 w-auto" title="echoandaura" />
+          <BrandLogo className="h-6 w-auto" title="ryyvex" />
         </span>
         <AdminNav counts={counts} />
         <div className="mt-auto flex flex-col gap-1.5 border-t border-sidebar-border px-2 pt-3 text-[13px]">

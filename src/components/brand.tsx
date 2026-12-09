@@ -2,9 +2,9 @@ import { BRAND_COLORS, LOCKUP, MARK, MARK_SMALL, WORDMARK, type Mark } from '@/l
 
 /**
  * The brand on the web (docs/BRAND.md). Ink follows `currentColor`, so the
- * same component works on paper and on charcoal; the dot and the ampersand
- * stay marigold unless `mono`. Decorative by default: the surrounding link or
- * heading names it. Pass `title` where the logo is the only label.
+ * same component works on paper and on charcoal; the dot stays marigold
+ * unless `mono`. Decorative by default: the surrounding link or heading names
+ * it. Pass `title` where the logo is the only label.
  */
 interface Props {
   className?: string;
@@ -16,23 +16,17 @@ interface Props {
 function MarkShapes({ mark, accent }: { mark: Mark; accent: string }) {
   return (
     <>
-      <path
-        d={mark.curl.d}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={mark.curl.width}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {mark.arc ? (
+      {mark.strokes.map((s) => (
         <path
-          d={mark.arc.d}
+          key={s.d}
+          d={s.d}
           fill="none"
           stroke="currentColor"
-          strokeWidth={mark.arc.width}
+          strokeWidth={s.width}
           strokeLinecap="round"
+          strokeLinejoin="round"
         />
-      ) : null}
+      ))}
       <circle cx={mark.dot.cx} cy={mark.dot.cy} r={mark.dot.r} fill={accent} />
     </>
   );
@@ -57,22 +51,15 @@ export function BrandMark({
   );
 }
 
-/** The horizontal lockup: mark + "echo&aura". Size it by height; width follows. */
+/** The horizontal lockup: mark + "ryyvex". Size it by height; width follows. */
 export function BrandLogo({ mono = false, className, title }: Props) {
-  const accent = mono ? 'currentColor' : BRAND_COLORS.marigold;
   return (
     <svg viewBox={LOCKUP.viewBox} className={className} {...a11y(title)}>
       <g transform={LOCKUP.markTransform}>
-        <MarkShapes mark={MARK} accent={accent} />
+        <MarkShapes mark={MARK} accent={mono ? 'currentColor' : BRAND_COLORS.marigold} />
       </g>
       <g transform={LOCKUP.wordmarkTransform}>
-        {WORDMARK.parts.map((part) => (
-          <path
-            key={part.d.slice(0, 16)}
-            d={part.d}
-            fill={part.role === 'accent' ? accent : 'currentColor'}
-          />
-        ))}
+        <path d={WORDMARK.d} fill="currentColor" />
       </g>
     </svg>
   );

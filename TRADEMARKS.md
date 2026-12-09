@@ -26,7 +26,7 @@ replace the marks. Only the organizer runs it as Echo & Aura.
 - **The mark and the wordmark.** The artwork in
   [src/lib/brand/marks.ts](src/lib/brand/marks.ts), the files
   [scripts/brand/assets.ts](scripts/brand/assets.ts) renders from it
-  (`src/app/favicon.ico`, `public/brand/email-logo.png`,
+  (`src/app/favicon.ico`, `public/brand/email-logo-ryyvex.png`,
   `docs-site/app/icon.svg`, `docs-site/lib/brand.generated.ts` and
   `.github/assets/logo-*.svg`), and the brand guide
   [docs/BRAND.md](docs/BRAND.md). All rights reserved, beyond passing on

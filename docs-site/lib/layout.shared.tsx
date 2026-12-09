@@ -10,7 +10,7 @@ export function baseOptions(): BaseLayoutProps {
       title: (
         <span className="wordmark">
           <BrandLogo className="wordmark-logo" />
-          <span className="sr-only">echo&aura</span>
+          <span className="sr-only">ryyvex</span>
           <small>developer docs</small>
         </span>
       ),

@@ -1,7 +1,7 @@
 // Renders the brand files from src/lib/brand (docs/BRAND.md):
 // `pnpm brand:assets`. Run it after changing the mark or the wordmark.
 //   src/app/favicon.ico              16, 32 and 48 px PNGs in one ICO container
-//   public/brand/email-logo.png      the lockup on white, for email headers
+//   public/brand/email-logo-*.png    the lockup on white, for email headers
 //   docs-site/app/icon.svg           the favicon tile, for the docs site
 //   docs-site/lib/brand.generated.ts the brand data, for the docs site's logo
 //   .github/assets/logo-*.svg        the lockup for the README, light and dark
@@ -64,7 +64,7 @@ async function emailLogo(): Promise<void> {
     .toBuffer();
   await mkdir('public/brand', { recursive: true });
   await writeFile(`public${EMAIL_LOGO.path}`, png);
-  console.log(`email-logo.png: ${width}x${height} px, ${png.length} bytes`);
+  console.log(`${EMAIL_LOGO.path}: ${width}x${height} px, ${png.length} bytes`);
 }
 
 async function docsSite(): Promise<void> {
