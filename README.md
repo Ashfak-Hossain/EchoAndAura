@@ -10,10 +10,9 @@
 [![CI](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/ci.yml)
 [![Deploy](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/deploy.yml/badge.svg)](https://github.com/Ashfak-Hossain/EchoAndAura/actions/workflows/deploy.yml)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Ashfak-Hossain/EchoAndAura/badge)](https://scorecard.dev/viewer/?uri=github.com/Ashfak-Hossain/EchoAndAura)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15956/badge)](https://www.bestpractices.dev/projects/15956)
 [![Uptime](https://uptime.betterstack.com/status-badges/v1/monitor/2yysn.svg)](https://uptime.betterstack.com/?utm_source=status_badge)
 [![Release](https://img.shields.io/github/v/release/Ashfak-Hossain/EchoAndAura?label=release)](https://github.com/Ashfak-Hossain/EchoAndAura/releases)
-[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+[![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey.svg)](LICENSE)
 
 **[echoandaura.com](https://echoandaura.com)** · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
 
@@ -291,7 +290,8 @@ Please report vulnerabilities privately, never in a public issue.
 
 Copyright © 2026 Raj Sr, trading as Echo & Aura.
 
-The code is free software under the
-[GNU Affero General Public License, version 3 only](LICENSE). The Echo &
-Aura name, logo and event content are not covered by it:
-[TRADEMARKS.md](TRADEMARKS.md) says what a fork must replace.
+All rights reserved. The repository is public so the code can be read and
+learned from, but reading it grants no licence: it may not be copied, changed,
+deployed or used to run a service without written permission. That covers the
+Ryyvex and Echo & Aura names, the logo and the event content too. [LICENSE](LICENSE) has
+the terms.

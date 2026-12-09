@@ -194,7 +194,9 @@ describe('generated brand files', () => {
     expect(README_LOGOS.dark.ink).toBe(BRAND_COLORS.paper);
   });
 
-  it('say in every text file that the brand is not under the AGPL (ADR-087)', () => {
+  it('say in every text file that the artwork is all rights reserved (ADR-091)', () => {
+    expect(BRAND_NOTICE).toContain('All rights reserved: see LICENSE.');
+    expect(BRAND_NOTICE).not.toMatch(/AGPL|TRADEMARKS/);
     const files = [
       'docs-site/app/icon.svg',
       'docs-site/lib/brand.generated.ts',

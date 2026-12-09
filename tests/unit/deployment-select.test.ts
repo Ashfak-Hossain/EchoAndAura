@@ -39,7 +39,7 @@ describe('application deployment path policy', () => {
 
     for (const path of [
       'docs-site/package.json',
-      'TRADEMARKS.md',
+      'LICENSE',
       'Dockerfile',
       '.dockerignore',
       'package.json',
@@ -66,7 +66,7 @@ describe('application deployment path policy', () => {
         (m[1] ?? '').split(' ').filter((arg) => !arg.startsWith('--')),
       );
     });
-    expect(copied).toEqual(expect.arrayContaining(['LICENSE', 'TRADEMARKS.md']));
+    expect(copied).toEqual(expect.arrayContaining(['LICENSE']));
     for (const path of copied) expect(isNonRuntimePath(path), path).toBe(false);
   });
 

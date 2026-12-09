@@ -11,9 +11,10 @@ extends: []
 # ADR-064 — Developer docs: static Fumadocs, source-linked learning, and selective interaction
 
 The line "The repository's proprietary license remains in effect" is
-replaced by [ADR-087](087-open-source-agpl.md): the repository, and the
-docs with it, are now AGPL-3.0, the brand left out. The other decisions
-remain in force.
+replaced by [ADR-087](087-open-source-agpl.md) (AGPL-3.0) on 2026-10-26,
+and that was undone by [ADR-091](091-rights-reserved.md) on 2026-12-09: the
+repository, and the docs with it, are all rights reserved again. The other
+decisions remain in force.
 
 **Context:** The repository contains implementation records and operational
 instructions, but a developer learning the system needs a reading path:

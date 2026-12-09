@@ -1,7 +1,7 @@
 # Brand
 
-The name, the mark and the wordmark are not covered by the code's AGPL
-licence: see [TRADEMARKS.md](../TRADEMARKS.md).
+The name, the mark and the wordmark are all rights reserved, like the code:
+see [LICENSE](../LICENSE).
 
 The Ryyvex identity: one mark, one wordmark, three colours. Everything
 that draws them reads [src/lib/brand/marks.ts](../src/lib/brand/marks.ts), so
