@@ -63,8 +63,7 @@ async function navigate(
 }
 
 const site = (page: Page) => page.getByRole('navigation', { name: 'Site', exact: true });
-const home = (page: Page) =>
-  page.getByRole('banner').getByRole('link', { name: 'echoandaura, home' });
+const home = (page: Page) => page.getByRole('banner').getByRole('link', { name: 'ryyvex, home' });
 
 test.describe('the analytics boundary (ADR-079)', () => {
   test('links across it load a new document; links on one side do not', async ({ page }) => {

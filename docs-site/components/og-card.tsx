@@ -28,7 +28,7 @@ function Logo({ height }: { height: number }) {
   return (
     <svg width={Math.round((height * w) / h)} height={height} viewBox={LOCKUP.viewBox}>
       <g transform={LOCKUP.markTransform}>
-        {[MARK.curl, MARK.arc].map((part) => (
+        {MARK.strokes.map((part) => (
           <path
             key={part.d}
             d={part.d}
@@ -42,13 +42,7 @@ function Logo({ height }: { height: number }) {
         <circle cx={MARK.dot.cx} cy={MARK.dot.cy} r={MARK.dot.r} fill={BRAND_COLORS.marigold} />
       </g>
       <g transform={LOCKUP.wordmarkTransform}>
-        {WORDMARK.parts.map((part) => (
-          <path
-            key={part.d.slice(0, 16)}
-            d={part.d}
-            fill={part.role === 'accent' ? BRAND_COLORS.marigold : ink}
-          />
-        ))}
+        <path d={WORDMARK.d} fill={ink} />
       </g>
     </svg>
   );

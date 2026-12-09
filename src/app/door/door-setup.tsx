@@ -41,7 +41,7 @@ export function DoorSetup({
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 px-5 py-10">
       <div className="flex flex-col gap-2">
         <p className="flex items-center gap-3 text-white">
-          <BrandLogo className="h-6 w-auto" title="echoandaura" />
+          <BrandLogo className="h-6 w-auto" title="ryyvex" />
           <span className="font-mono text-xs tracking-widest text-white/60 uppercase">gate</span>
         </p>
         <h1 className="font-heading text-3xl text-white">Enter the gate code</h1>
