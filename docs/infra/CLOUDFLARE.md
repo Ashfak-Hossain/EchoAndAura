@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 sets up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`). The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and Access.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 set up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`), applied 2026-12-10. The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and Access.
 
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
 mail for `support@` (**Email Routing**), holds event cover images
@@ -46,9 +46,8 @@ Cloudflare's challenges off `deploy`'s `/api/*`, where GitHub's deploy
 call goes ([SERVER.md § 20](SERVER.md)). Traefik still renews its Let's
 Encrypt certificate: the HTTP challenge arrives through Cloudflare.
 
-**Not on ryyvex.org yet:** the `cf-bounce` rows arrive when Email Sending
-is onboarded (after R3), and the site's rows (`@` A, `www`, `deploy`,
-`media`, `relay`, `docs`) in R5. The `google-site-verification` row is the
+**Not on ryyvex.org yet:** the site's rows (`@` A, `www`, `deploy`,
+`media`, `relay`, `docs`) arrive in R5. The `google-site-verification` row is the
 old domain's: Search Console gives ryyvex.org its own in R6.
 
 | Type  | Name (relative)                               | Content                                                                | Proxy    | Owner / purpose                                                                                                                               |
@@ -62,7 +61,7 @@ old domain's: Search Console gives ryyvex.org its own in R6.
 | MX    | `@`                                           | `route1.mx.cloudflare.net` (4), `route2…` (92), `route3…` (29)         | —        | Cloudflare Email Routing — inbound mail                                                                                                       |
 | MX    | `mail`                                        | `feedback-smtp.ap-south-1.amazonses.com` (10)                          | —        | **TF**. SES custom MAIL FROM — bounces return to SES                                                                                          |
 | TXT   | `mail`                                        | `v=spf1 include:amazonses.com ~all`                                    | —        | **TF**. SPF for the MAIL FROM subdomain (aligns SPF with the From domain)                                                                     |
-| MX    | `cf-bounce`                                   | `route1.mx.cloudflare.net` (51), `route2…` (65), `route3…` (78)        | —        | Cloudflare Email Service bounces (ADR-057); added by Onboard Domain                                                                           |
+| MX    | `cf-bounce`                                   | `route1.mx.cloudflare.net` (4), `route2…` (92), `route3…` (29)         | —        | Cloudflare Email Service bounces (ADR-057); added by Onboard Domain                                                                           |
 | TXT   | `cf-bounce`                                   | `v=spf1 include:_spf.mx.cloudflare.net ~all`                           | —        | SPF for Cloudflare's envelope sender (aligns with the From domain)                                                                            |
 | TXT   | `cf-bounce._domainkey`                        | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…` (2048-bit key)            | —        | Cloudflare Email Service DKIM — signs outgoing mail as `ryyvex.org`                                                                           |
 | TXT   | `cf2024-1._domainkey`                         | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…`                           | —        | Cloudflare's own DKIM key for mail it sends or forwards as `ryyvex.org`; read-only, Cloudflare owns it                                        |
@@ -661,3 +660,4 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-10-12 | Email Sending daily limit raised from 200 to 2,000 on request; see [Email Sending limit](#email-sending-limit)                                                                                                                                                                                                                                                                                                                                                                     |
 | 2026-10-15 | Web Analytics site created by Terraform (ADR-077, `analytics.tf`): `auto_install = false`, 1 added. Token gained Account Settings Edit for that apply only, then back to Read; plan = No changes. Site token in Dokploy; live checks in [Web Analytics](#web-analytics-adr-077) passed                                                                                                                                                                                             |
 | 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `ryyvex.tf` adds the SES DKIM, MAIL FROM and DMARC records, email obfuscation off and DNSSEC for ryyvex.org. Before it, in the dashboard: DNSSEC enabled, `support@` forwarding checked with a test email, ryyvex.org added to the tokens `terraform` and `drift-check`. The apply follows the merge                                                                                                                                        |
+| 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes. DNSSEC active. Email Sending: Onboard Domain `ryyvex.org` added the `cf-bounce` records; its proposed `_dmarc` `p=reject` did **not** replace ours (checked over DNS). The wizard offers no way to leave that record out                                                                                                                                                                                                       |

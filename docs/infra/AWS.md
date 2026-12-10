@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10. Both IAM users' old access keys are inactive since 2026-12-10, so until R4 `pnpm infra:check` finds no active key, as expected. Still to come: R3 adds the DNS records that verify the SES identity, R4 deletes the old keys, makes new ones and fills the off-site bucket, and R6 deletes the old SES identity and the old bucket, which Terraform stopped managing in R2.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10. Both IAM users' old access keys are inactive since 2026-12-10, so until R4 `pnpm infra:check` finds no active key, as expected. R3 added the DNS records that verify the SES identity, the same day. Still to come: R4 deletes the old keys, makes new ones and fills the off-site bucket, and R6 deletes the old SES identity and the old bucket, which Terraform stopped managing in R2.
 
 This project uses two AWS services: **Amazon SES**, now only the
 **rollback** for outbound email (Cloudflare Email Service sends since
