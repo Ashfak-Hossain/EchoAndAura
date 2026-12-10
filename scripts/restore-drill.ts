@@ -25,19 +25,20 @@ import { createGzip } from 'node:zlib';
 
 /** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). */
 export const OFFSITE_BUCKET = 'ryyvex-offsite-backups';
-export const OFFSITE_PREFIX = 'echoandaura-db-ljctqy/postgres/';
-/** Dokploy's object names, a UTC timestamp. The name reaches the terminal
- * and the public log, and whoever holds the Dokploy key chooses it. */
-export const BACKUP_KEY = /^echoandaura-db-ljctqy\/postgres\/[0-9A-Za-z._-]+\.sql\.gz$/;
+export const OFFSITE_PREFIX = 'postgres/ryyvex-db-iczwiw/';
+/** Dokploy's object names: the backup's own name, then a UTC timestamp. The
+ * name reaches the terminal and the public log, and whoever holds the
+ * Dokploy key chooses it. */
+export const BACKUP_KEY = /^postgres\/ryyvex-db-iczwiw\/[0-9A-Za-z._-]+\.sql\.gz$/;
 /** The 03:30 Dhaka schedule plus slack: older means the schedule stopped. */
 export const MAX_AGE_HOURS = 26;
-const SERVER = 'echoandaura';
+const SERVER = 'ryyvex';
 /** Keepalives: the laptop gives up on a dead connection within a minute.
  * The server's side is the script's `timeout 600`. */
 const SSH = ['-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4'];
-/** Production's live names. R4 rebuilds the server (ADR-092) and changes
- * SERVER, PROD, OFFSITE_PREFIX and BACKUP_KEY together. */
-const PROD = { container: 'echoandaura-db-ljctqy', owner: 'echoandaura', db: 'echoandaura' };
+/** Production's live names. A rebuilt server gets a new database App Name
+ * (SERVER.md § 10): change PROD, OFFSITE_PREFIX and BACKUP_KEY together. */
+const PROD = { container: 'ryyvex-db-iczwiw', owner: 'ryyvex', db: 'ryyvex' };
 /** The repository, wherever the command is run from. */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** What the server half needs beside it, copied to a temp folder there. */

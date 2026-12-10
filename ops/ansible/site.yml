@@ -3,6 +3,10 @@
 - name: Ryyvex server
   hosts: all
   become: false
+  # Run the handlers even when a later role fails. A new server's first run
+  # stops at `traefik` on purpose, and the next run doesn't notify them
+  # again: without this, sshd never reloads and passwords stay on.
+  force_handlers: true
   roles:
     - role: base
       tags: [base]

@@ -1,19 +1,19 @@
 # Runbook
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: the new off-site backup bucket exists since R2 (2026-12-10) but stays empty until R4, and R4 rebuilds the server and records the new Dokploy names.
+> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** R4 built the new server (2026-12-10 and 11), and the server names below are its own. Still to come: R5 puts the site live at ryyvex.org.
 
 What to do when something breaks, and the checklist for event night.
 Each section starts from what you see, gives the order to check things,
 and links the page that explains the details. Server commands run after
 `ssh ryyvex`. The app's containers are:
 
-- `echoandaura-app-5nuhfn-web-1`
-- `echoandaura-app-5nuhfn-worker-1`
+- `ryyvex-app-oypxeh-web-1`
+- `ryyvex-app-oypxeh-worker-1`
 
-Postgres and Redis are the Dokploy services `echoandaura-db-ljctqy` and
-`echoandaura-redis-t1myan`.
+Postgres and Redis are the Dokploy services `ryyvex-db-iczwiw` and
+`ryyvex-redis-xgqgmq`.
 
 ---
 
@@ -53,7 +53,7 @@ Open `https://ryyvex.org/api/health`. It answers with booleans only:
    status comes next.
 2. `docker ps --format '{{.Names}} {{.Status}}'`. The web container should
    be `Up … (healthy)`. If it's missing or unhealthy, read
-   `docker logs --since 15m echoandaura-app-5nuhfn-web-1`.
+   `docker logs --since 15m ryyvex-app-oypxeh-web-1`.
 3. Restart: Dokploy → project `ryyvex` → the compose app →
    **Deploy**. It redeploys the same image.
 4. Still down, and it started with a deploy? [Roll back](#roll-back-a-deploy).
@@ -63,10 +63,10 @@ Open `https://ryyvex.org/api/health`. It answers with booleans only:
 
 1. Dokploy → the Postgres service: is it running? Its **Logs** tab often
    says why (out of memory, disk full).
-2. On the server: `docker service ps echoandaura-db-ljctqy --no-trunc`
+2. On the server: `docker service ps ryyvex-db-iczwiw --no-trunc`
    shows restarts and their errors.
 3. Start it from Dokploy. The data lives in the volume
-   `echoandaura-db-ljctqy-data`, which survives a restart.
+   `ryyvex-db-iczwiw-data`, which survives a restart.
 4. If the data itself is damaged, see [Restore from backup](#restore-from-backup).
 
 ### Redis down
@@ -79,7 +79,7 @@ Open `https://ryyvex.org/api/health`. It answers with booleans only:
 
 ### Worker down
 
-1. `docker logs --since 30m echoandaura-app-5nuhfn-worker-1`. The worker
+1. `docker logs --since 30m ryyvex-app-oypxeh-worker-1`. The worker
    refuses to start without the ticket fonts or with malformed SES keys,
    and says which.
 2. Restart it with Dokploy → the compose app → **Deploy**.
@@ -98,11 +98,11 @@ Migrations do not roll back: a migration that damaged data means
 
 Backups ([infra/SERVER.md § 16](infra/SERVER.md), ADR-051):
 
-| Copy                | When                                                 | Kept    | Where                                                           |
-| ------------------- | ---------------------------------------------------- | ------- | --------------------------------------------------------------- |
-| R2 nightly          | 03:00 Dhaka                                          | 14      | R2 `ryyvex-backups` → `echoandaura-db-ljctqy/postgres/`         |
-| S3 off-site         | 03:30 Dhaka                                          | 35 days | S3 `ryyvex-offsite-backups` → `echoandaura-db-ljctqy/postgres/` |
-| R2 hourly (on sale) | :15 every hour, only while switched on (Event night) | 48      | R2 `ryyvex-backups` → `echoandaura-db-ljctqy/postgres-hourly/`  |
+| Copy                | When                                                 | Kept    | Where                                                      |
+| ------------------- | ---------------------------------------------------- | ------- | ---------------------------------------------------------- |
+| R2 nightly          | 03:00 Dhaka                                          | 14      | R2 `ryyvex-backups` → `postgres/ryyvex-db-iczwiw/`         |
+| S3 off-site         | 03:30 Dhaka                                          | 35 days | S3 `ryyvex-offsite-backups` → `postgres/ryyvex-db-iczwiw/` |
+| R2 hourly (on sale) | :15 every hour, only while switched on (Event night) | 48      | R2 `ryyvex-backups` → `postgres-hourly/ryyvex-db-iczwiw/`  |
 
 Take the newest file of any of them; they are the same format.
 
@@ -110,8 +110,8 @@ Take the newest file of any of them; they are the same format.
 one. Sign in as `ash-admin` (`aws login --profile ryyvex`), then
 
 ```sh
-aws --profile ryyvex s3 ls s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/
-aws --profile ryyvex s3 cp s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/<newest>.sql.gz ~/
+aws --profile ryyvex s3 ls s3://ryyvex-offsite-backups/postgres/ryyvex-db-iczwiw/
+aws --profile ryyvex s3 cp s3://ryyvex-offsite-backups/postgres/ryyvex-db-iczwiw/<newest>.sql.gz ~/
 ```
 
 or download it from the S3 console. From there it is the same file as
@@ -137,20 +137,20 @@ so first decide whether fixing forward is cheaper.
    backup. `umask 077` makes the file readable by root only, since it
    holds buyer data:
    ```sh
-   C=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1)
+   C=$(docker ps -q -f name=ryyvex-db-iczwiw | head -1)
    umask 077
    docker exec $C pg_dump -U ryyvex -d ryyvex -Fc > ~/pre-restore-$(date +%F-%H%M).dump
    ls -lh ~/pre-restore-*.dump      # -rw------- root
    ```
 3. **Get the backup onto the server.** Cloudflare → R2 →
-   `ryyvex-backups` → `echoandaura-db-ljctqy/postgres/` → the
+   `ryyvex-backups` → `postgres/ryyvex-db-iczwiw/` → the
    chosen file → Download. The download is named with its folder in
-   front, e.g. `echoandaura-db-ljctqy_postgres_2026-09-28T21-00-00-188Z.sql.gz`.
+   front, e.g. `postgres_ryyvex-db-iczwiw_<backup name>-2026-12-10T21-00-00-188Z.sql.gz`.
    From the laptop: `scp ~/Downloads/<that file> ryyvex:`. Then, on
    the server, restore it into a **new** database:
 
    ```sh
-   B=~/echoandaura-db-ljctqy_postgres_<timestamp>.sql.gz
+   B=~/<that file>
    chmod 600 $B
    docker exec $C psql -U ryyvex -d postgres -c 'CREATE DATABASE ryyvex_restore'
    gunzip -c $B | docker exec -i $C pg_restore -U ryyvex -d ryyvex_restore --no-owner --no-acl --exit-on-error
@@ -168,11 +168,11 @@ so first decide whether fixing forward is cheaper.
    ```sh
    curl -fsSL https://raw.githubusercontent.com/Ashfak-Hossain/ryyvex/main/ops/db/app-role.sql \
      | docker exec -i $C psql -v ON_ERROR_STOP=1 -U ryyvex -d ryyvex_restore
-   docker exec -it $C psql -h localhost -U ryyvex_app -d ryyvex_restore -c 'select count(*) from users'
+   docker exec -it $C psql -h ryyvex-db-iczwiw -U ryyvex_app -d ryyvex_restore -c 'select count(*) from users'
    ```
 
    The last command asks for the app role's password (Bitwarden
-   `Postgres app role (prod)`) and must print a count.
+   `Database: Postgres app role`) and must print a count.
 
 4. **Swap the names.** As the owner, `ryyvex` (a superuser); the
    app's own role (`ryyvex_app`, ADR-044) can't rename databases.
@@ -193,7 +193,8 @@ so first decide whether fixing forward is cheaper.
    data. Also delete the download from the laptop.
    ```sh
    docker exec $C psql -U ryyvex -d postgres -c 'DROP DATABASE ryyvex_broken_<date>'
-   rm ~/pre-restore-*.dump ~/echoandaura-db-ljctqy_postgres_*.sql.gz
+   ls ~/*.sql.gz                          # only backups? then
+   rm ~/pre-restore-*.dump ~/*.sql.gz
    ```
 
 ## Restore drill
@@ -215,7 +216,7 @@ session, a run with no one at the terminal, and uncommitted changes to
 `ops/db/`, the script or `package.json`.
 
 It takes under a minute. It downloads the newest file from
-`s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/` and
+`s3://ryyvex-offsite-backups/postgres/ryyvex-db-iczwiw/` and
 streams it over ssh into a throwaway Postgres on the server (no network,
 memory only, removed at the end, even when it fails). Then it compares the
 copy with the live database, read-only. The dump is never written to a
@@ -338,7 +339,7 @@ order, sign-in, admin login or forgot password (Turnstile, ADR-048).
 2. **Everyone:** read the web's log for the reason:
 
    ```sh
-   docker logs --since 30m echoandaura-app-5nuhfn-web-1 2>&1 | grep turnstile
+   docker logs --since 30m ryyvex-app-oypxeh-web-1 2>&1 | grep turnstile
    ```
 
    | Log line                                                                                         | Meaning                                                                                                                                                                                 | Do                                                                                                                                   |
@@ -384,7 +385,7 @@ app (ADR-049). Without the phone:
    ```sh
    # on the server (ssh ryyvex), or Dokploy → worker → Terminal
    # without the `docker exec …-worker-1` prefix:
-   docker exec echoandaura-app-5nuhfn-worker-1 \
+   docker exec ryyvex-app-oypxeh-worker-1 \
      node dist/ops/admin-reset-2fa.mjs raj@example.com
    ```
 
@@ -478,7 +479,7 @@ tickets, and messages to the organizer.
       row → **Enabled** on. A restore during the sale then loses at most
       an hour, not a day (ADR-051).
 - [ ] After the first hour, R2 → `ryyvex-backups` →
-      `echoandaura-db-ljctqy/postgres-hourly/` has a file.
+      `postgres-hourly/ryyvex-db-iczwiw/` has a file.
 
 **The day before**
 
@@ -543,6 +544,6 @@ production even though the site keeps running while the panel restarts.
 
 | What                                | When                                    | Where                                |
 | ----------------------------------- | --------------------------------------- | ------------------------------------ |
-| BengalCloud VPS renewal (1,599 BDT) | monthly, the 26th                       | BengalCloud client area              |
+| BengalCloud VPS renewal (1,599 BDT) | monthly, next 2027-01-09                | BengalCloud client area              |
 | Domain `ryyvex.org`                 | renews 2027-12-08 (auto-renew on)       | Cloudflare → Domain Registration     |
-| Dokploy API key for GitHub deploys  | expires 2027-09-28; reminder 2027-08-28 | [infra/SECRETS.md](infra/SECRETS.md) |
+| Dokploy API key for GitHub deploys  | expires 2027-12-11; reminder 2027-11-11 | [infra/SECRETS.md](infra/SECRETS.md) |

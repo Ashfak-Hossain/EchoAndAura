@@ -1,8 +1,8 @@
 # Production server
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-06
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R4 rebuilds the server on its new IP from this page, without a restore, and records the new Dokploy names.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 built the new server from this page (2026-12-10 and 11). Still to come: R5 puts the site live at ryyvex.org, with its DNS, the gate relay and Web Analytics.
 
 The one VPS that runs ryyvex.org: what it is, how to get in, every
 change made to it since the reinstall, and how to check or rebuild each
@@ -29,13 +29,13 @@ managed setting through the playbook, never over SSH.
 | --------------- | ------------------------------------------------------------------------------------------------ |
 | Provider / plan | BengalCloud, "BDIX Compute VPS 1"                                                                |
 | Size            | 2 vCPU, 4 GB RAM (3.7 GiB usable), 25 GB NVMe, 2 TB traffic at 1 Gbps on BDIX                    |
-| IPv4            | `160.25.226.166` is the dead server's; R4 records the new one                                    |
-| IPv6            | several on `eth0`, prefix `2001:df3:ad40:` (see `ip -6 addr`)                                    |
-| OS              | Ubuntu 24.04 LTS (reinstalled 2026-09-27), kernel 6.8                                            |
+| IPv4            | `163.128.216.30`                                                                                 |
+| IPv6            | one on `eth0`, in `2001:df4:13c1::/64` (see `ip -6 addr`)                                        |
+| OS              | Ubuntu 24.04 LTS (installed 2026-12-10), kernel 6.8                                              |
 | Hostname        | `ryyvex`                                                                                         |
 | Time zone       | UTC, on purpose: the app converts to Asia/Dhaka itself                                           |
 | Panels          | Securednoc (Virtualizor, port 4083): power, console, reinstall. BengalCloud client area: billing |
-| Billing         | Monthly, 1,599 BDT. **An unpaid renewal suspends the site.** Next due 2026-10-26                 |
+| Billing         | Monthly, 1,599 BDT. **An unpaid renewal suspends the site.** Next due 2027-01-09                 |
 | Bought by       | Raj (the client)                                                                                 |
 
 ## Getting in
@@ -46,7 +46,7 @@ Only SSH keys work; passwords are refused for every user, root included.
 
 ```
 Host ryyvex
-  HostName <new IP, R4>
+  HostName 163.128.216.30
   User root
   IdentityFile ~/.ssh/ryyvex_vps
   IdentitiesOnly yes
@@ -55,12 +55,12 @@ Host ryyvex
 ```
 
 then `ssh ryyvex`. The key is ED25519 with a passphrase
-(Bitwarden: `VPS SSH key (Evan)`). The server's host key fingerprints,
+(Bitwarden: `Server: SSH key (Evan)`). The server's host key fingerprints,
 to check on a first connection:
 
-- RSA: `SHA256:+eqrf3pSYNY4tczMACt4w+0AyyRI9SnW1Z1TMWuDQDo`
-- ED25519: `SHA256:FGc3W4DJMuKfHfOWYNi7BtjTdLeHYDcY3upevEGWlqk` (added
-  2026-09-27; its comment says `root@console`, the image's old hostname)
+- ED25519: `SHA256:uUM9EbSQNPQW9EmdOiDGnR0QJyFIQND8URisMr2D1l0`
+- ECDSA: `SHA256:UoVgi436By8yZZeXa0GrOxmKLb+5G5cmnUEYtfvOXPA`
+- RSA: `SHA256:NH5U7SiORx1wzTttk9BQyQxz619ccMjP5ZAOWZ4Fjh0`
 
 **Giving someone else access:** they make their own key
 (`ssh-keygen -t ed25519 -f ~/.ssh/ryyvex_vps -C "<their-name>"`)
@@ -70,7 +70,7 @@ delete their line. Never share a private key between people.
 
 **Locked out** (lost key, broken SSH settings): Securednoc panel → the
 VPS → **VNC / console**. It is a screen and keyboard attached to the
-server, and it takes the root password (Bitwarden: `VPS root`), because
+server, and it takes the root password (Bitwarden: `Server: root password`), because
 the SSH rules do not apply there. Fix `authorized_keys` or the file in
 `/etc/ssh/sshd_config.d/`, then `systemctl restart ssh`.
 
@@ -78,8 +78,11 @@ the SSH rules do not apply there. Fix `authorized_keys` or the file in
 
 ## What was changed, and why
 
-Everything below was done by hand, in this order, on 2026-09-27. Each
-item says how to check it still holds. The whole check at once is in
+Everything below was done by hand, in this order, from 2026-09-27, on the
+first server. That one died after 2026-11-26; today's was built from this
+page on 2026-12-10 ([Rebuilding from scratch](#rebuilding-from-scratch)),
+so the older dates are the first server's. Each item says how to check it
+still holds. The whole check at once is in
 [Verify](#verify).
 
 ### 1. Fresh Ubuntu 24.04
@@ -141,7 +144,7 @@ keys (the image had RSA only).
 
 **Check:** `sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin)'`
 prints `no`, `no`, `without-password`. From a laptop,
-`ssh -o PubkeyAuthentication=no root@160.25.226.166` must fail with
+`ssh -o PubkeyAuthentication=no root@163.128.216.30` must fail with
 `Permission denied (publickey)`, without asking for a password.
 
 **Changing SSH settings safely:** keep one session open, run
@@ -167,6 +170,10 @@ sysctl --system
 
 `/etc/fstab` already had `/swapfile swap swap defaults 0 0` from the
 image, so it switches on at boot.
+
+**On a new server** the playbook creates the swap file only where there is
+none. The image's 128 MB one is in the way, so the run stops at the `swap`
+role until the first line above has removed it.
 
 **Check:** `swapon --show` shows `/swapfile 2G`; `sysctl vm.swappiness`
 is `10`. If `free -h` shows swap in steady use, the server needs more
@@ -293,9 +300,9 @@ running it, and expect a different hash.
 
 **Today: the Ansible role `dokploy`** ([ANSIBLE.md](ANSIBLE.md)). The
 reviewed script is kept in the repo
-(`ops/ansible/roles/dokploy/files/dokploy-install.sh`, the same hash;
-upstream was still identical on 2026-10-06) and runs only where there is
-no Dokploy yet, pinned to `dokploy_version`. The role never upgrades;
+(`ops/ansible/roles/dokploy/files/dokploy-install.sh`; upstream's has
+changed since, seen on 2026-12-11) and runs only where there is no Dokploy
+yet, pinned to `dokploy_version`. The role never upgrades;
 when Dokploy has updated itself past the pin, a run says so. To take a
 newer script: download it, read the diff, make ADR-085's one change
 again, replace the file, update `dokploy_install_sha256` (a unit test
@@ -311,14 +318,14 @@ on 2026-09-27, so production did not change.
 
 What it installed:
 
-| Piece              | Version / detail                                            | Notes                                                                           |
-| ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Docker             | 28.5.0, **held** (`apt-mark hold docker-ce …`)              | Automatic updates never change Docker under a running site. Update it by hand.  |
-| Docker Swarm       | single node, advertised on the public IP                    | Its ports (2377, 7946, 4789) are closed by ufw                                  |
-| `dokploy-network`  | overlay network                                             | What `docker-compose.prod.yml` joins                                            |
-| `dokploy`          | v0.30.7, a Swarm service, port 3000 (v0.30.8 on 2026-10-06) | The dashboard. Updates from its own UI                                          |
-| `dokploy-postgres` | Postgres 16, a Swarm service                                | **Dokploy's own settings**, not the app's database. Password is a Docker secret |
-| `dokploy-traefik`  | Traefik v3.6, a container, ports 80, 443 (TCP + UDP)        | The front door: routes domains to containers, gets HTTPS certificates           |
+| Piece              | Version / detail                                     | Notes                                                                           |
+| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Docker             | 28.5.0, **held** (`apt-mark hold docker-ce …`)       | Automatic updates never change Docker under a running site. Update it by hand.  |
+| Docker Swarm       | single node, advertised on the public IP             | Its ports (2377, 7946, 4789) are closed by ufw                                  |
+| `dokploy-network`  | overlay network                                      | What `docker-compose.prod.yml` joins                                            |
+| `dokploy`          | v0.31.9, a Swarm service, port 3000                  | The dashboard. Updates from its own UI                                          |
+| `dokploy-postgres` | Postgres 16, a Swarm service                         | **Dokploy's own settings**, not the app's database. Password is a Docker secret |
+| `dokploy-traefik`  | Traefik v3.6, a container, ports 80, 443 (TCP + UDP) | The front door: routes domains to containers, gets HTTPS certificates           |
 
 **The owner account is whoever signs up first.** Port 3000 was public as
 soon as the script finished, so the account had to be created right away.
@@ -359,10 +366,10 @@ in. GitHub's Deploy workflow calls the same address (`DOKPLOY_URL`).
    before expiry. Let's Encrypt's check gets past the Access sign-in on one
    path only ([ADR-093](../decisions/093-certificate-check-through-access.md)).
    `http://` redirects to `https://`. Back up `traefik.yml` first:
-   saving here rewrites it. On 2026-12-10 both hand edits survived, but
-   Dokploy spread `trustedIPs` over many lines, and the Ansible check
-   only reads the one-line form. Put the backup back with the new
-   Let's Encrypt email in it, then restart Traefik (section 13).
+   saving here rewrites it. Then run `pnpm ansible check production`: it
+   says if a hand edit is lost (sections 13 and 21). On 2026-12-10 both
+   survived; Dokploy only spread `trustedIPs` over many lines, which
+   Traefik and the check read the same.
 3. Port 3000 closed, so the unencrypted direct door is gone:
 
    ```sh
@@ -400,10 +407,10 @@ Created in Dokploy, project **`ryyvex`** (environment `production`),
 as Dokploy database services. They are separate from Dokploy's own
 Postgres 16, which holds only Dokploy's settings.
 
-| Service  | Internal host (App Name)   | Image         | Memory limit | Data volume                     | Credentials (Bitwarden)                     |
-| -------- | -------------------------- | ------------- | ------------ | ------------------------------- | ------------------------------------------- |
-| Postgres | `echoandaura-db-ljctqy`    | `postgres:17` | 1 GiB        | `echoandaura-db-ljctqy-data`    | `Postgres (prod)`: password, `DATABASE_URL` |
-| Redis    | `echoandaura-redis-t1myan` | `redis:7`     | 256 MiB      | `echoandaura-redis-t1myan-data` | `Redis (prod)`: password, `REDIS_URL`       |
+| Service  | Internal host (App Name) | Image         | Memory limit | Data volume                | Credentials (Bitwarden)                                      |
+| -------- | ------------------------ | ------------- | ------------ | -------------------------- | ------------------------------------------------------------ |
+| Postgres | `ryyvex-db-iczwiw`       | `postgres:17` | 1 GiB        | `ryyvex-db-iczwiw-data`    | `Database: Postgres owner`: password, `MIGRATE_DATABASE_URL` |
+| Redis    | `ryyvex-redis-xgqgmq`    | `redis:7`     | 256 MiB      | `ryyvex-redis-xgqgmq-data` | `Database: Redis`: password, `REDIS_URL`                     |
 
 - Database `ryyvex`, user `ryyvex`. It is the image's
   `POSTGRES_USER`, so it is a **superuser** and owns every table. Since
@@ -435,16 +442,16 @@ Postgres 16, which holds only Dokploy's settings.
 from Dokploy's network:
 
 ```sh
-docker run --rm --network dokploy-network postgres:17 pg_isready -h echoandaura-db-ljctqy -U ryyvex   # accepting connections
-docker run --rm --network dokploy-network redis:7 redis-cli -h echoandaura-redis-t1myan ping               # NOAUTH: reachable, and locked
-docker service inspect echoandaura-db-ljctqy --format '{{json .Endpoint.Ports}}'                          # null: nothing published
+docker run --rm --network dokploy-network postgres:17 pg_isready -h ryyvex-db-iczwiw -U ryyvex   # accepting connections
+docker run --rm --network dokploy-network redis:7 redis-cli -h ryyvex-redis-xgqgmq ping               # NOAUTH: reachable, and locked
+docker service inspect ryyvex-db-iczwiw --format '{{json .Endpoint.Ports}}'                          # null: nothing published
 ```
 
 ### 11. The app (Dokploy Compose)
 
 Dokploy project `ryyvex` → `production` → Compose app
 **`ryyvex-app`** (folder on the server:
-`/etc/dokploy/compose/echoandaura-app-5nuhfn`).
+`/etc/dokploy/compose/ryyvex-app-oypxeh`).
 
 | Setting      | Value                                                                    | Why                                                                                                             |
 | ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
@@ -458,19 +465,25 @@ Dokploy project `ryyvex` → `production` → Compose app
 
 | Variable                                                               | From Bitwarden                                                                 |
 | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `DATABASE_URL`                                                         | `Postgres app role (prod)` (§ 19)                                              |
-| `MIGRATE_DATABASE_URL`                                                 | `Postgres (prod)`: the owner, for the `migrate` service only (§ 19)            |
-| `REDIS_URL`                                                            | `Redis (prod)`                                                                 |
+| `DATABASE_URL`                                                         | `Database: Postgres app role` (§ 19)                                           |
+| `MIGRATE_DATABASE_URL`                                                 | `Database: Postgres owner`, for the `migrate` service only (§ 19)              |
+| `REDIS_URL`                                                            | `Database: Redis`                                                              |
 | `SITE_URL`, `BETTER_AUTH_URL`                                          | `https://ryyvex.org` (not secret)                                              |
-| `BETTER_AUTH_SECRET`                                                   | `BETTER_AUTH_SECRET (prod)` (`openssl rand -base64 32`)                        |
+| `BETTER_AUTH_SECRET`                                                   | `App: BETTER_AUTH_SECRET` (`openssl rand -base64 32`)                          |
 | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`              | `Cloudflare R2 token`                                                          |
 | `R2_BUCKET`, `R2_PUBLIC_URL`                                           | `ryyvex-media`, `https://media.ryyvex.org`                                     |
 | `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | `AWS worker key (SES)` (region `ap-south-1`)                                   |
 | `EMAIL_FROM`, `EMAIL_REPLY_TO`                                         | `"ryyvex <tickets@ryyvex.org>"` (quoted: it has a space), `support@ryyvex.org` |
+| `MAILER`                                                               | `cloudflare` (not secret; `ses` is the rollback, ADR-057)                      |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`                  | `Cloudflare Email token`                                                       |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                           | `Cloudflare Turnstile`                                                         |
+| `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`                               | `Cloudflare Access` (not secret)                                               |
 
 Left out on purpose: the bKash number, phone and Facebook fallbacks (the
 live values are set at `/admin/settings`), and `IMAGE_TAG` (defaults to
-`main`; set only to roll back, see [../DEPLOY.md](../DEPLOY.md)).
+`main`; set only to roll back, see [../DEPLOY.md](../DEPLOY.md)). Left out
+until their step of the Ryyvex move: `RELAY_URL`, `RELAY_SECRET` and
+`CF_WEB_ANALYTICS_TOKEN` (R5), `SENTRY_DSN` (R6).
 `docker-compose.prod.yml` decides which service gets which variable; the
 SES keys reach the worker only.
 
@@ -505,14 +518,16 @@ key. New packages start private: the owner's one-time step is in
 [../DEPLOY.md](../DEPLOY.md).
 
 The site is **not public yet**: no DNS for `ryyvex.org` and no
-domain on the web service.
+domain on the web service. Until it is (R5), every Deploy run ends red at
+"Confirm the running web and worker revision", after deploying: check on
+the server instead.
 
 **Check** (on the server):
 
 ```sh
-docker ps -a --filter name=echoandaura-app-5nuhfn --format '{{.Names}}\t{{.Status}}'   # migrate Exited (0); web Up (healthy); worker Up
-docker logs echoandaura-app-5nuhfn-migrate-1                                     # Migrations up to date
-docker exec echoandaura-app-5nuhfn-web-1 node -e "fetch('http://127.0.0.1:3000/api/health').then(async r=>console.log(r.status, await r.text()))"
+docker ps -a --filter name=ryyvex-app-oypxeh --format '{{.Names}}\t{{.Status}}'   # migrate Exited (0); web Up (healthy); worker Up
+docker logs ryyvex-app-oypxeh-migrate-1                                     # Migrations up to date
+docker exec ryyvex-app-oypxeh-web-1 node -e "fetch('http://127.0.0.1:3000/api/health').then(async r=>console.log(r.status, await r.text()))"
 ```
 
 ### 13. Going public: Cloudflare in front of the site
@@ -553,11 +568,10 @@ that refused to touch an unexpected file, after a dated backup
 - **Undo:** `cp /etc/dokploy/traefik/traefik.yml.bak-2026-09-28 /etc/dokploy/traefik/traefik.yml && docker restart dokploy-traefik`
 - **Watch for:** Dokploy rewrites `traefik.yml` for some settings changes
   (e.g. the dashboard's own domain or Let's Encrypt email). After any
-  change under Dokploy → Settings → Web Server, check the rule is still
-  there: `grep -c trustedIPs /etc/dokploy/traefik/traefik.yml` must print
-  `2`, and so must `grep -c 'trustedIPs: \[' /etc/dokploy/traefik/traefik.yml`:
-  Dokploy can save the list over many lines, which Traefik reads the same
-  but `pnpm ansible check` refuses (section 9).
+  change under Dokploy → Settings → Web Server, run
+  `pnpm ansible check production`: it fails if the rule is gone or a range
+  is missing. Dokploy may save the list on one line or over many; both are
+  fine.
 - **Cloudflare's ranges change rarely**, with notice. Compare with
   https://www.cloudflare.com/ips/ once a year (with the API key renewal)
   or when Cloudflare announces a change. The **same list is in the code**
@@ -608,14 +622,14 @@ the shell history:
 read -rp 'Email: ' ADMIN_EMAIL
 read -rsp 'Password (hidden): ' ADMIN_PW; echo
 read -rp 'Name: ' ADMIN_NAME
-docker exec echoandaura-app-5nuhfn-worker-1 \
+docker exec ryyvex-app-oypxeh-worker-1 \
   node dist/ops/create-admin.mjs "$ADMIN_EMAIL" "$ADMIN_PW" "$ADMIN_NAME"
 unset ADMIN_PW
 ```
 
-| Admin | Email                                | Bitwarden                         | Created    |
-| ----- | ------------------------------------ | --------------------------------- | ---------- |
-| Evan  | the developer's Gmail (SES-verified) | `Admin login (ryyvex app) — Evan` | 2026-09-28 |
+| Admin | Email                                | Bitwarden                 | Created                         |
+| ----- | ------------------------------------ | ------------------------- | ------------------------------- |
+| Evan  | the developer's Gmail (SES-verified) | `App: Admin login (Evan)` | 2026-09-28, on the first server |
 
 Every admin also signs in with an authenticator-app code (ADR-049). An
 admin who lost both their phone and their backup codes is reset from the
@@ -635,7 +649,7 @@ arrived (SES message id `010901a0e671…`), and the reset worked.
 must say `ok`; `EMAIL_FROM` legitimately contains `< >`):
 
 ```sh
-docker exec echoandaura-app-5nuhfn-worker-1 node -e '
+docker exec ryyvex-app-oypxeh-worker-1 node -e '
 for (const n of ["DATABASE_URL","REDIS_URL","BETTER_AUTH_SECRET","R2_ACCESS_KEY_ID","R2_SECRET_ACCESS_KEY","AWS_SES_ACCESS_KEY_ID","AWS_SES_SECRET_ACCESS_KEY"]) {
   const v = process.env[n] ?? "";
   console.log((/<[^>]*>|Bitwarden/.test(v) ? "PLACEHOLDER " : "ok          ") + n + " (length " + v.length + ")");
@@ -671,7 +685,7 @@ address (in the SES sandbox, one that is verified, or any
 retry 3 times; after that the request must be made again.
 
 ```sh
-docker logs --since 1h echoandaura-app-5nuhfn-worker-1 2>&1 | grep -E 'email sent|"level":50'
+docker logs --since 1h ryyvex-app-oypxeh-worker-1 2>&1 | grep -E 'email sent|"level":50'
 ```
 
 ### 15. Test data removed before launch (2026-09-28)
@@ -724,7 +738,7 @@ and an email lost with it can be re-sent from the admin.
 | Schedule                                 | `0 21 * * *`: the server's clock is UTC, so this is **03:00 Dhaka**, when nobody is buying                                                                                                      |
 | Retention                                | the latest **14**: two weeks to notice a bad change before its last good copy rotates out                                                                                                       |
 | Format                                   | `pg_dump -Fc --no-acl --no-owner … \| gzip` (Dokploy's command), about 10 kB while the database holds no events                                                                                 |
-| Object name                              | `echoandaura-db-ljctqy/postgres/<UTC timestamp>.sql.gz`: Dokploy puts the service name in front of the prefix                                                                                   |
+| Object name                              | `postgres/ryyvex-db-iczwiw/<backup name>-<UTC timestamp>.sql.gz`: the prefix, then the App Name (Dokploy before 0.31 had them the other way round)                                              |
 | Failure alerts                           | **none yet**; they come in D3, with the uptime alerts. Until then, check that R2 has a file from last night                                                                                     |
 
 **Two more schedules on the same database (2026-10-03, ADR-051):**
@@ -850,7 +864,7 @@ explains the choices.
 
 - **Telegram:** a bot in a private group `ryyvex alerts`, with the
   developer only for now. Add Raj to the group if he wants the alerts.
-  The bot token and chat ID are in Bitwarden `Telegram alert bot`. On the
+  The bot token and chat ID are in Bitwarden `Alerts: Telegram bot`. On the
   server they are in `/etc/ryyvex/alerts.env` (root, mode 600).
 - **Why Gmail's SMTP for Dokploy's email, not SES:** the alerts keep
   arriving when SES is the thing that is broken.
@@ -915,23 +929,28 @@ needs):
    `MIGRATE_DATABASE_URL`.
 3. On the server, create the role and its grants, straight from `main`:
    ```sh
-   C=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1)
+   C=$(docker ps -q -f name=ryyvex-db-iczwiw | head -1)
    curl -fsSL https://raw.githubusercontent.com/Ashfak-Hossain/ryyvex/main/ops/db/app-role.sql \
      | docker exec -i $C psql -v ON_ERROR_STOP=1 -U ryyvex -d ryyvex
    ```
+   On an empty database it stops at its last line, because the tables
+   don't exist yet. Run it again after the first deploy: until then the
+   app could rewrite the audit tables.
 4. Give it a password. Generate 32 letters and digits (no symbols) in
-   Bitwarden, new item `Postgres app role (prod)`, then type it at the
+   Bitwarden, item `Database: Postgres app role`, then type it at the
    prompt (twice). `\password` keeps it out of shell history and logs:
    ```sh
    docker exec -it $C psql -U ryyvex -d ryyvex -c '\password ryyvex_app'
    ```
-5. Check the login (prompts for the password):
+5. Check the login (prompts for the password). Use the App Name, never
+   `-h localhost`: the Postgres image lets anyone in from there without a
+   password, so that would prove nothing.
    ```sh
-   docker exec -it $C psql -h localhost -U ryyvex_app -d ryyvex \
+   docker exec -it $C psql -h ryyvex-db-iczwiw -U ryyvex_app -d ryyvex \
      -c 'select current_user, (select count(*) from orders) as orders'
    ```
 6. Save the URL in the Bitwarden item:
-   `postgresql://ryyvex_app:<password>@echoandaura-db-ljctqy:5432/ryyvex`.
+   `postgresql://ryyvex_app:<password>@ryyvex-db-iczwiw:5432/ryyvex`.
    Dokploy → Environment: set `DATABASE_URL` to it. Save, then **Deploy**.
 
 **Check:**
@@ -945,7 +964,7 @@ needs):
   ```
 - The audit trail is protected (must say `permission denied`):
   ```sh
-  docker exec -it $C psql -h localhost -U ryyvex_app -d ryyvex \
+  docker exec -it $C psql -h ryyvex-db-iczwiw -U ryyvex_app -d ryyvex \
     -c 'delete from order_events where false'
   ```
 
@@ -1171,7 +1190,7 @@ ssh ryyvex '
 # From outside: only 22 may answer. 80 and 443 answer Cloudflare only
 # (section 20), so from a laptop they time out and read as closed.
 for p in 22 80 443 2377 3000 5432 6379 7946; do
-  nc -z -G 3 160.25.226.166 $p 2>/dev/null && echo "$p open" || echo "$p closed"
+  nc -z -G 3 163.128.216.30 $p 2>/dev/null && echo "$p open" || echo "$p closed"
 done
 # The dashboard: 302 is right (Cloudflare Access's sign-in, section 20).
 curl -sS -o /dev/null -w 'dashboard: %{http_code}\n' https://deploy.ryyvex.org/
@@ -1230,7 +1249,7 @@ flowchart TB
 Dashed: by hand. In order:
 
 1. A new VPS with Ubuntu 24.04 and your SSH public key (from the
-   provider's panel). Put the root password in Bitwarden (`VPS root`).
+   provider's panel). Put the root password in Bitwarden (`Server: root password`).
    Point the `ryyvex` alias in `~/.ssh/config` at the new IP.
 2. **The playbook** ([ANSIBLE.md](ANSIBLE.md)), with the Telegram alert
    values in `.env` (the disk alert needs them):
@@ -1243,7 +1262,9 @@ Dashed: by hand. In order:
    and 21 that live in files, in the right order (firewall, `daemon.json`
    and the origin lockdown **before** Docker, Docker before Dokploy). About 7 minutes. It is
    **expected to stop at the last role, `traefik`**: a fresh Dokploy's
-   `traefik.yml` doesn't have the two hand edits yet (step 4).
+   `traefik.yml` doesn't have the two hand edits yet (step 4). If it stops
+   at `swap` instead, remove the image's own swap file (section 3) and run
+   it again. Then check that SSH refuses a password (section 2).
 
 3. Create the Dokploy owner account **at once**, through the tunnel (the
    run prints the command; section 8). Port 3000 is already closed to
@@ -1256,20 +1277,27 @@ Dashed: by hand. In order:
    **`changed=0`**.
 5. Section 9: point `deploy` at the new IP (Terraform,
    `ops/terraform/cloudflare/ryyvex.tf`; and the IP in this
-   file, CLOUDFLARE.md and `scripts/infra-check.ts`), set the Server
-   Domain, remove the 3000 publish.
+   file, CLOUDFLARE.md, `scripts/infra-check.ts` and
+   `.claude/hooks/guard-bash.sh`), set the Server Domain, remove the 3000
+   publish. Then let the new IP send email, or **no ticket email goes
+   out**: Cloudflare → Manage Account → Account API Tokens →
+   `ryyvex-worker-email` → Client IP filtering → the new IPv4.
 6. Section 10: the project, Postgres and Redis. **Restore the latest
    Postgres backup** into the new database before the app starts
    (section 16, "Restore into an empty database"), then create the app's
    role (section 19, steps 3–5, with the password already in Bitwarden
-   `Postgres app role (prod)`), then set up section 16's
+   `Database: Postgres app role`), then set up section 16's
    destination and nightly backup again. The new
-   App Names get new suffixes: update this file and the URLs in
-   Bitwarden.
+   App Names get new suffixes: update this file, RUNBOOK.md, SECRETS.md,
+   `scripts/restore-drill.ts` and its test, the `/prod-check` and
+   `/event-ready` commands, and the URLs in Bitwarden.
 7. Section 11: the Compose app and its Environment, from Bitwarden. Put
    its new compose ID in GitHub's `DOKPLOY_COMPOSE_ID` secret.
 8. Deploy: GitHub → Actions → Deploy → Run workflow (branch `main`).
-   Check as in section 12.
+   Check as in section 12. If you started with no backup to restore, now
+   run `app-role.sql` again (section 19, step 3), create the admin
+   accounts (section 14) and fill in Admin → Settings. Then have the site
+   send you a sign-in link, to see that email works.
 9. The steps after this point are added here as they are done.
 
 ## History
@@ -1307,4 +1335,14 @@ Dashed: by hand. In order:
 | 2026-10-14 | **Test data removed before go-live** (§ 22): dump in `/root`, deleted the same day, one-transaction wipe of the event, order, ticket and gate tables plus the 2 test buyers; Redis finished jobs cleaned; R2 covers deleted; Settings filled. **v1.0.0** released on the deployed `23d2f08` (images tagged `v1.0.0`)                                                                                                                                                   |
 | 2026-10-15 | Web Analytics (ADR-077): Dokploy → compose app → Environment: `CF_WEB_ANALYTICS_TOKEN` (the public site token, `pnpm tf:cloudflare output -raw web_analytics_token`; not in Bitwarden) → redeployed `845fc66`. Checked live: beacon with a matching nonce on `/`, `/events`, `/terms`, none on `/orders/find` or a ticket page; `connect-src` gains `cloudflareinsights.com` only where the beacon runs                                                                |
 | 2026-10-26 | Nothing changed on the server. A rebuild now gets Docker from Docker's signed apt repository through Ansible (§ 8, ADR-085), the same repository line, key and version production already has. Production check: **ok=50 changed=0**                                                                                                                                                                                                                                   |
+| 2026-12-10 | **New server** (R4): the first one died after its last backup on 2026-11-26, and it held no data to bring back. A new BengalCloud VPS (same plan, `163.128.216.30`), Ubuntu 24.04, audited and updated, then the playbook: second run **ok=48 changed=0**. Traefik's two hand edits put in, Dokploy owner account created. Found: a first run left password login on until `ssh` was restarted by hand                                                                 |
 | 2026-12-10 | New server, R4 step 8 (§ 9): dashboard at https://deploy.ryyvex.org behind Cloudflare Access. Let's Encrypt certificate until 2027-03-10. Dokploy's save reformatted `traefik.yml`: backup (`.bak-2026-12-10-before-domain`) put back with the new email, Traefik restarted. Port 3000 unpublished. Checked: only 22 answers from outside; production check **ok=49 changed=0** (`--skip-tags alerts_secret`)                                                          |
+| 2026-12-10 | Dokploy two-factor sign-in on for the owner account (R4). Dokploy is at v0.31.9                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-12-10 | Swap corrected to 2 GB (§ 3): the image's own 128 MB `/swapfile` had stayed, because the playbook only creates one where none exists. Deleted by hand, then the playbook's `swap` role: **changed=4 failed=0**                                                                                                                                                                                                                                                         |
+| 2026-12-10 | The app's Postgres 17 (1 GiB, `ryyvex-db-iczwiw`) and Redis 7 (256 MiB, `ryyvex-redis-xgqgmq`) in Dokploy project `ryyvex` (§ 10), both empty, with new passwords; no external ports, on `dokploy-network`                                                                                                                                                                                                                                                             |
+| 2026-12-10 | The app's database role `ryyvex_app` created on the empty database, with a new password (§ 19). Its login works. `app-role.sql` stops at its last line until the tables exist: **run it again after the first deploy**, or the app can rewrite `order_events`                                                                                                                                                                                                          |
+| 2026-12-10 | Nightly backups to R2 set up (§ 16): destination `r2-backups`, bucket `ryyvex-backups`, 03:00 Dhaka, keep 14. First manual run worked (409 B: no tables yet). Dokploy 0.31 names files differently: `postgres/ryyvex-db-iczwiw/<backup name>-<UTC timestamp>.sql.gz`, prefix first                                                                                                                                                                                     |
+| 2026-12-10 | Off-site backups to AWS set up (§ 16): destination `aws-offsite`, schedule `offsite` at 03:30 Dhaka, keep-latest empty. First manual run checked: the file is in S3 and `pg_restore -l` reads it (409 B: no tables yet). Schedule `hourly` (R2, keep 48) created, **off** until an event's sales window                                                                                                                                                                |
+| 2026-12-11 | Compose app `ryyvex-app` (App Name `ryyvex-app-oypxeh`) created in Dokploy project `ryyvex` (§ 11), its Environment filled in, and GitHub given a new deploy key for it. Reported by the owner. Nothing deployed yet                                                                                                                                                                                                                                                   |
+| 2026-12-11 | First deploy on the new server (§ 12): the Deploy workflow, run by hand on `main`, deployed `bbd9d98`. Checked: `migrate` Exited (0), 17 tables, web healthy, worker up, `/api/health` all true, `/api/deployment` says the same commit. The run ends red at its last step until `ryyvex.org` has DNS (R5). Autodeploy is off                                                                                                                                          |
+| 2026-12-11 | `app-role.sql` run again after the first deploy (§ 19). Checked with `\dp`: `ryyvex_app` can only read and insert in `order_events`, `door_scans` and `door_decisions`                                                                                                                                                                                                                                                                                                 |

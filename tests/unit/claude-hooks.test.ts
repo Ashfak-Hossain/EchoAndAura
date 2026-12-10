@@ -33,12 +33,13 @@ describe('guard-bash: production is read-only for Claude', () => {
     ['a redis write', `ssh ryyvex 'docker exec $R redis-cli -a "$A" DEL bull:orders:1'`],
     ['a firewall change', `ssh ryyvex 'ufw allow 3000'`],
     ['a reboot', `ssh ryyvex 'reboot'`],
-    ['by address', `ssh root@160.25.226.166 'systemctl restart docker'`],
+    ['by address', `ssh root@163.128.216.30 'systemctl restart docker'`],
+    ['by IPv6 address', `ssh root@2001:df4:13c1::cafe 'systemctl restart docker'`],
     // Docker reaches the server without `ssh ` in the command.
     ['a restart through -H', 'docker -H ssh://ryyvex restart ryyvex-app-web-1'],
     [
       'a service update through --host=',
-      'docker --host=ssh://root@160.25.226.166 service update --force ryyvex-db',
+      'docker --host=ssh://root@163.128.216.30 service update --force ryyvex-db',
     ],
     ['a restart through DOCKER_HOST', 'DOCKER_HOST=ssh://ryyvex docker restart web'],
     [
@@ -54,11 +55,7 @@ describe('guard-bash: production is read-only for Claude', () => {
     ],
     ['global flags first', 'docker --log-level debug -H ssh://ryyvex restart web'],
     ['a TLS flag with a value', 'docker -H ssh://ryyvex --tlscacert x restart web'],
-    // The old alias stays guarded until R4 (ADR-092): ~/.ssh/config may
-    // still name it.
-    ['a reboot through the old alias', `ssh echoandaura 'reboot'`],
-    ['a copy through the old alias', 'scp ops/db/x.sh echoandaura:/root/'],
-    ['DOCKER_HOST through the old alias', 'DOCKER_HOST=ssh://echoandaura docker restart web'],
+    ['an IPv6 URL', 'docker -H ssh://root@[2001:df4:13c1::cafe] restart web'],
     // Ad-hoc Ansible reaches the server without ssh in the command.
     [
       'an Ansible shell',
@@ -76,7 +73,9 @@ describe('guard-bash: production is read-only for Claude', () => {
     // Copying files, either way.
     ['a copy to the server', 'scp ops/db/x.sh ryyvex:/root/'],
     ['a copy from the server', 'scp ryyvex:/root/before-wipe.dump .'],
-    ['a copy by address', 'scp -P 22 x root@160.25.226.166:/tmp/x'],
+    ['a copy by address', 'scp -P 22 x root@163.128.216.30:/tmp/x'],
+    ['a copy by IPv6 address', 'scp x root@[2001:df4:13c1::cafe]:/tmp/x'],
+    ['the same, escaped for zsh', String.raw`rsync -a x root@\[2001:df4:13c1::cafe\]:/tmp/x`],
     ['an rsync to the server', 'rsync -av ./ops/ ryyvex:/tmp/x/'],
     ['an rsync over ssh', `rsync -e 'ssh -o BatchMode=yes' ryyvex:/var/log/x .`],
     ['an sftp session', 'sftp ryyvex'],
@@ -222,7 +221,7 @@ describe('guard-bash: the restore drill is the owner’s (ADR-088)', () => {
     'pnpm backup:drill --file x.gz',
     'dotenv -e .env -- tsx scripts/restore-drill.ts',
     'node --import tsx scripts/restore-drill.ts',
-    `ssh ryyvex 'bash /tmp/tmp.abc/restore-drill.sh echoandaura-db-ljctqy echoandaura echoandaura 1'`,
+    `ssh ryyvex 'bash /tmp/tmp.abc/restore-drill.sh ryyvex-db-iczwiw ryyvex ryyvex 1'`,
     // Flags before the script name, other package managers, wrappers.
     'pnpm -s backup:drill',
     'pnpm --silent backup:drill',

@@ -67,8 +67,8 @@
         DOKPLOY_VERSION: '{{ dokploy_version }}'
       changed_when: true
 
-    # A task, not a handler: on a new server the play stops at the traefik
-    # role (its hand edits come later), and handlers don't run after that.
+    # A task, not a handler: the message must appear right after the install,
+    # not at the end of the play.
     - name: Create the owner account now
       ansible.builtin.debug:
         msg: >-

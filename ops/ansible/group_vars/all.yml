@@ -12,8 +12,8 @@ swappiness: 10
 # it (the developer, Raj) can point it at their own key.
 ssh_public_key_file: "{{ lookup('ansible.builtin.env', 'ANSIBLE_SSH_PUBLIC_KEY') | default('~/.ssh/ryyvex_vps.pub', true) }}"
 
-# SERVER.md § 18: the disk alert's Telegram bot (Bitwarden: Telegram alert
-# bot). From .env, never the repo. The lab VM gets harmless placeholders so
+# SERVER.md § 18: the disk alert's Telegram bot (Bitwarden: `Alerts: Telegram
+# bot`). From .env, never the repo. The lab VM gets harmless placeholders so
 # it can be built without the real bot; production must have the real ones
 # (the disk_alert role refuses to write empty values).
 alerts_telegram_bot_token: >-
