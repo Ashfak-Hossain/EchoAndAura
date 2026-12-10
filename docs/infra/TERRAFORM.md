@@ -1,8 +1,8 @@
 # Terraform
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-28
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R2 (AWS), R3 and R5 (Cloudflare) rename the resources in `ops/terraform`.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renames the AWS side in code, and the owner applies it after the merge; the Cloudflare resources in `ops/terraform/cloudflare` keep the old names until R3 and R5.
 
 Terraform keeps the Cloudflare and AWS set-up as code in
 `ops/terraform/` (ADR-062). Before Terraform, every setting was a click in
@@ -38,16 +38,17 @@ Neither requires a Terraform apply.
 
 ## Words you need
 
-| Word           | Meaning                                                                                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Provider**   | A plug-in that talks to one service. `aws` talks to AWS, `cloudflare` to Cloudflare.                                                                            |
-| **Resource**   | One thing Terraform looks after: a DNS record, a bucket, an IAM user.                                                                                           |
-| **State**      | Terraform's notebook: which real things belong to which resource in the code. Kept in S3 ([AWS.md](AWS.md#terraform-state)), never in this repo or on a laptop. |
-| **Plan**       | A preview. Reads live resources and lists proposed changes without applying them. Its output can contain private identifiers: share only reviewed summaries.    |
-| **Apply**      | Makes the changes. Shows the plan again and waits for you to type `yes`.                                                                                        |
-| **Import**     | "This thing already exists; it is yours now." How the hand-made set-up came under Terraform without being rebuilt.                                              |
-| **No changes** | The plan's best answer: code and reality match.                                                                                                                 |
-| **Drift**      | Someone changed a setting in a dashboard, so reality no longer matches the code. The next plan shows it.                                                        |
+| Word           | Meaning                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Provider**   | A plug-in that talks to one service. `aws` talks to AWS, `cloudflare` to Cloudflare.                                                                                 |
+| **Resource**   | One thing Terraform looks after: a DNS record, a bucket, an IAM user.                                                                                                |
+| **State**      | Terraform's notebook: which real things belong to which resource in the code. Kept in S3 ([AWS.md](AWS.md#terraform-state)), never in this repo or on a laptop.      |
+| **Plan**       | A preview. Reads live resources and lists proposed changes without applying them. Its output can contain private identifiers: share only reviewed summaries.         |
+| **Apply**      | Makes the changes. Shows the plan again and waits for you to type `yes`.                                                                                             |
+| **Import**     | "This thing already exists; it is yours now." How the hand-made set-up came under Terraform without being rebuilt.                                                   |
+| **Forget**     | "Stop looking after this, but leave it alone." A `removed` block with `destroy = false` does it: the thing stays in AWS or Cloudflare, only the notebook entry goes. |
+| **No changes** | The plan's best answer: code and reality match.                                                                                                                      |
+| **Drift**      | Someone changed a setting in a dashboard, so reality no longer matches the code. The next plan shows it.                                                             |
 
 ## Layout
 
@@ -156,7 +157,7 @@ import block and plan again: **No changes**.
 ## Making a change
 
 ```bash
-aws login --profile echoandaura     # only when the session has expired
+aws login --profile ryyvex     # only when the session has expired
 pnpm tf:aws plan                    # or: pnpm tf:cloudflare plan
 ```
 
@@ -265,8 +266,8 @@ it in the same change.** Otherwise the next check comes back `failed`.
 
 ### Setting it up (once, after the PR merges)
 
-1. `aws login --profile echoandaura`, then
-   `aws iam list-open-id-connect-providers --profile echoandaura`. If one
+1. `aws login --profile ryyvex`, then
+   `aws iam list-open-id-connect-providers --profile ryyvex`. If one
    for `token.actions.githubusercontent.com` already exists, add an
    `import` block for it first (What is managed → Adopting).
 2. `pnpm tf:aws plan`: **4 to add, 0 to change, 0 to destroy** (the OIDC
@@ -288,7 +289,13 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 - **`Error acquiring the state lock`**: another plan/apply is running, or
   one was killed. If you are sure nothing is running:
   `pnpm tf:aws force-unlock <LOCK_ID>` (the id is in the error).
-- **`ExpiredToken` / `session has expired`**: `aws login --profile echoandaura`.
+- **`ExpiredToken` / `session has expired`**: `aws login --profile ryyvex`.
+- **`Backend configuration changed`**: the AWS profile in `versions.tf` was
+  renamed (R2, 2026-12-10), and the laptop remembers the old one. With the
+  profile `ryyvex` set up: `pnpm tf:aws init -reconfigure`, then
+  `pnpm tf:cloudflare init -reconfigure`. The error also offers
+  `-migrate-state`: **never use it here**. The state stays in the same
+  bucket, so there is nothing to move.
 - **Plan wants to change something nobody touched**: drift. Find out who
   changed it and why (Cloudflare audit log, AWS CloudTrail), then either
   apply (the code wins) or update the code (reality wins). The weekly
@@ -315,3 +322,4 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-10-28 | Weekly drift check (ADR-089, Phase 9.8): `aws/drift_check.tf` (GitHub OIDC provider, read-only role), `drift-plan.sh`, `drift.yml`. Code only; the apply, the `drift-check` token and the `drift` environment follow the merge (Drift check → Setting it up)                                                                                                                                       |
 | 2026-10-28 | Drift check set up: OIDC provider + role applied (4 add), `drift-check` token (Cloudflare's current names: Cache Settings, Dynamic URL Redirects, Access: Apps and Policies, Pages), environment `drift` with 9 secrets. First run refused by AWS: the repository's tokens carry GitHub's immutable subject (numeric ids), so the trust now names that. Then: plan 1 to change, apply, run by hand |
 | 2026-10-28 | Trust fix applied (1 change). Drift check run by hand on `main`: aws clean, cloudflare clean (the Cloudflare half's first run); the open "Drift check needs attention" issue closed itself. Phase 9.8 done                                                                                                                                                                                         |
+| 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: the AWS resources take their new names; both state backends use the AWS profile `ryyvex`; the drift role trusts the renamed repository. The apply, and the new role ARN in the `drift` environment, follow the merge                                                                                                                                        |

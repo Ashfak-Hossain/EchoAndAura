@@ -17,7 +17,7 @@ terraform {
     bucket       = "echoandaura-terraform-state"
     key          = "aws/terraform.tfstate"
     region       = "ap-south-1"
-    profile      = "echoandaura"
+    profile      = "ryyvex"
     encrypt      = true
     use_lockfile = true
   }

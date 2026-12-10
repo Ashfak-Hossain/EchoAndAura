@@ -61,7 +61,7 @@ counts only. Run the steps in parallel where they are independent.
    `git show origin/main:docs/RUNBOOK.md`. ✅ when it is ✓ and at most 31 days
    old; ⚠️ when older, ✗, or `–` (a check was skipped after a deploy: it
    proves less, so it doesn't count as a pass); ❌ when the log is empty. The
-   fix is always `aws login --profile echoandaura && pnpm backup:drill`
+   fix is always `aws login --profile ryyvex && pnpm backup:drill`
    (ADR-088).
 
 Report one table, one row per step: ✅ / ⚠️ / ❌ and a short reason. End with

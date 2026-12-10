@@ -1,8 +1,8 @@
 # Runbook
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-03
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R2 makes the new off-site backup bucket (until then nobody owns the new name, so never restore from it), and R4 rebuilds the server and records the new Dokploy names.
+> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: applying R2 makes the new off-site backup bucket (until then nobody owns the new name, so never restore from it; after that it stays empty until R4), and R4 rebuilds the server and records the new Dokploy names.
 
 What to do when something breaks, and the checklist for event night.
 Each section starts from what you see, gives the order to check things,
@@ -107,11 +107,11 @@ Backups ([infra/SERVER.md § 16](infra/SERVER.md), ADR-051):
 Take the newest file of any of them; they are the same format.
 
 **If Cloudflare is gone** (account lost or locked): the S3 copy is the
-one. Sign in as `ash-admin` (`aws login --profile echoandaura`), then
+one. Sign in as `ash-admin` (`aws login --profile ryyvex`), then
 
 ```sh
-aws --profile echoandaura s3 ls s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/
-aws --profile echoandaura s3 cp s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/<newest>.sql.gz ~/
+aws --profile ryyvex s3 ls s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/
+aws --profile ryyvex s3 cp s3://ryyvex-offsite-backups/echoandaura-db-ljctqy/postgres/<newest>.sql.gz ~/
 ```
 
 or download it from the S3 console. From there it is the same file as
@@ -206,7 +206,7 @@ row in the log below is over 31 days old.
 From the repository on the laptop:
 
 ```sh
-aws login --profile echoandaura     # as ash-admin
+aws login --profile ryyvex     # as ash-admin
 pnpm backup:drill
 ```
 
