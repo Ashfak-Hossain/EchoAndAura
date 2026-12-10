@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10; the Cloudflare resources in `ops/terraform/cloudflare` keep the old names until R3 and R5.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10; R3 adds ryyvex.org's mail DNS (`cloudflare/ryyvex.tf`); the other Cloudflare resources keep the old names until R5.
 
 Terraform keeps the Cloudflare and AWS set-up as code in
 `ops/terraform/` (ADR-062). Before Terraform, every setting was a click in
@@ -112,19 +112,20 @@ Tokens), not a personal one: it keeps working when a person's membership
 changes. Bitwarden `Cloudflare Terraform token`; only in the laptop's
 `.env`. It gets the permissions the code needs and no more. Add a row
 here when a new area comes under Terraform. Editing a token's
-permissions keeps its value, so `.env` does not change.
+permissions keeps its value, so `.env` does not change. Until R6 its
+specified domains are `ryyvex.org` and the old domain.
 
-| Scope                         | Permission                                         | Needed for                             |
-| ----------------------------- | -------------------------------------------------- | -------------------------------------- |
-| Specified domain `ryyvex.org` | Zone → Read                                        | everything in the zone                 |
-| Specified domain `ryyvex.org` | DNS → Edit                                         | `dns.tf`                               |
-| Specified domain `ryyvex.org` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit` |
-| Specified domain `ryyvex.org` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                    |
-| Specified domain `ryyvex.org` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                 |
-| Specified domain `ryyvex.org` | Zone Settings → Edit                               | `zone.tf`: email obfuscation, DNSSEC   |
-| Entire account                | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies         |
-| Intended account              | Pages → Edit                                       | `pages.tf`: project and domain         |
-| Intended account              | Account Settings → Read                            | `analytics.tf`: reading the site       |
+| Scope                         | Permission                                         | Needed for                                        |
+| ----------------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Specified domain `ryyvex.org` | Zone → Read                                        | everything in the zone                            |
+| Specified domain `ryyvex.org` | DNS → Edit                                         | `dns.tf`, `ryyvex.tf`                             |
+| Specified domain `ryyvex.org` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit`            |
+| Specified domain `ryyvex.org` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                               |
+| Specified domain `ryyvex.org` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                            |
+| Specified domain `ryyvex.org` | Zone Settings → Edit                               | `zone.tf`, `ryyvex.tf`: email obfuscation, DNSSEC |
+| Entire account                | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies                    |
+| Intended account              | Pages → Edit                                       | `pages.tf`: project and domain                    |
+| Intended account              | Account Settings → Read                            | `analytics.tf`: reading the site                  |
 
 **Account Settings → Edit, only for the apply that changes `analytics.tf`.**
 Cloudflare accepts no narrower permission for creating, changing or
@@ -138,6 +139,7 @@ a `plan` that says no changes.
 | Folder        | File                 | Resources                                                                                                                                                        | Since               |
 | ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                              | 2026-10-05          |
+| `cloudflare/` | `ryyvex.tf`          | ryyvex.org: 6 mail records (3 SES DKIM, MAIL FROM MX and SPF, DMARC), email obfuscation (off), DNSSEC (on)                                                       | 2026-12-10 (code)   |
 | `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.ryyvex.org`; destruction guards on both                                                  | 2026-10-08 verified |
 | `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                            | 2026-10-05          |
 | `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                             | 2026-10-05          |
@@ -247,7 +249,8 @@ How it stays harmless:
 An **account** API token named `drift-check`, made by hand like
 `terraform`. Bitwarden `Cloudflare drift check token`; only in the GitHub
 environment `drift`, never in `.env`. It has **Read** on each permission
-group the `terraform` token has Edit or Read on, and nothing else:
+group the `terraform` token has Edit or Read on, for the same domains,
+and nothing else:
 
 | Scope                         | Permission                                         |
 | ----------------------------- | -------------------------------------------------- |
@@ -324,3 +327,4 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-10-28 | Trust fix applied (1 change). Drift check run by hand on `main`: aws clean, cloudflare clean (the Cloudflare half's first run); the open "Drift check needs attention" issue closed itself. Phase 9.8 done                                                                                                                                                                                         |
 | 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: the AWS resources take their new names; both state backends use the AWS profile `ryyvex`; the drift role trusts the renamed repository. The apply, and the new role ARN in the `drift` environment, follow the merge                                                                                                                                        |
 | 2026-12-10 | R2 applied; plan = No changes. `AWS_DRIFT_ROLE_ARN` in the `drift` environment now names `ryyvex-drift-check`. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                      |
+| 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `cloudflare/ryyvex.tf`, 7 to add and DNSSEC to import. Both Cloudflare tokens gained the domain ryyvex.org, permissions unchanged. The apply follows the merge                                                                                                                                                                                              |

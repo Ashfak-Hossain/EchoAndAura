@@ -18,7 +18,7 @@ const OLD_JS = new RegExp(OLD.replaceAll('[:space:]', '\\s'), 'i');
 
 type Allowed = {
   /** The slice of the move that removes it (notes/PHASES.md), or why it stays. */
-  until: 'R3' | 'R4' | 'R5' | 'kept' | 'history';
+  until: 'R4' | 'R5' | 'kept' | 'history';
   why: string;
   path?: RegExp;
   line?: RegExp;
@@ -73,16 +73,16 @@ const ALLOWED: Allowed[] = [
     line: /or the older echoandaura/,
   },
 
-  // R3 and R5: Cloudflare.
+  // R5: Cloudflare.
   {
     until: 'R5',
-    why: 'the check proves what is live: its DNS rows move in R5',
+    why: 'the check proves what is live: the site rows move in R5',
     path: /^scripts\/infra-check\.ts$/,
     line: /^const DOMAIN = /,
   },
   {
     until: 'R5',
-    why: 'Cloudflare Terraform (R3 the zone, R5 the rest)',
+    why: 'Cloudflare Terraform: the old zone, until R5 moves the rest',
     path: /^ops\/terraform\/cloudflare\//,
   },
   { until: 'R5', why: 'the gate relay Worker and its route', path: /^relay\/wrangler\.toml$/ },

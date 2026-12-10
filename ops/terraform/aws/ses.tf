@@ -1,6 +1,6 @@
 # Amazon SES in ap-south-1: the rollback mailer since ADR-057 (Cloudflare
 # Email Service sends). AWS.md → SES. Its DNS records are in
-# ../cloudflare/dns.tf.
+# ../cloudflare/ryyvex.tf.
 #
 # Not here, on purpose:
 # - Account-level settings: suppression list, VDM, Auto Validation. The
@@ -23,14 +23,14 @@ resource "aws_sesv2_email_identity" "site" {
 }
 
 # The three Easy DKIM tokens, for the _domainkey CNAMEs in
-# ../cloudflare/dns.tf. Not secret: they are public DNS records.
+# ../cloudflare/ryyvex.tf. Not secret: they are public DNS records.
 output "ses_dkim_tokens" {
   description = "CNAME <token>._domainkey.<domain> → <token>.dkim.amazonses.com"
   value       = aws_sesv2_email_identity.site.dkim_signing_attributes[0].tokens
 }
 
 # Custom MAIL FROM (mail.ryyvex.org): bounces return to SES and SPF
-# aligns with the From domain. Its MX and TXT are in dns.tf.
+# aligns with the From domain. Its MX and TXT are in ryyvex.tf.
 resource "aws_sesv2_email_identity_mail_from_attributes" "site" {
   email_identity         = aws_sesv2_email_identity.site.email_identity
   mail_from_domain       = "mail.${local.domain}"
