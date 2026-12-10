@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: applying R2 makes the new off-site backup bucket (until then nobody owns the new name, so never restore from it; after that it stays empty until R4), and R4 rebuilds the server and records the new Dokploy names.
+> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: the new off-site backup bucket exists since R2 (2026-12-10) but stays empty until R4, and R4 rebuilds the server and records the new Dokploy names.
 
 What to do when something breaks, and the checklist for event night.
 Each section starts from what you see, gives the order to check things,

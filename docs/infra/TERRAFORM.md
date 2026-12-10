@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renames the AWS side in code, and the owner applies it after the merge; the Cloudflare resources in `ops/terraform/cloudflare` keep the old names until R3 and R5.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10; the Cloudflare resources in `ops/terraform/cloudflare` keep the old names until R3 and R5.
 
 Terraform keeps the Cloudflare and AWS set-up as code in
 `ops/terraform/` (ADR-062). Before Terraform, every setting was a click in
@@ -323,3 +323,4 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-10-28 | Drift check set up: OIDC provider + role applied (4 add), `drift-check` token (Cloudflare's current names: Cache Settings, Dynamic URL Redirects, Access: Apps and Policies, Pages), environment `drift` with 9 secrets. First run refused by AWS: the repository's tokens carry GitHub's immutable subject (numeric ids), so the trust now names that. Then: plan 1 to change, apply, run by hand |
 | 2026-10-28 | Trust fix applied (1 change). Drift check run by hand on `main`: aws clean, cloudflare clean (the Cloudflare half's first run); the open "Drift check needs attention" issue closed itself. Phase 9.8 done                                                                                                                                                                                         |
 | 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: the AWS resources take their new names; both state backends use the AWS profile `ryyvex`; the drift role trusts the renamed repository. The apply, and the new role ARN in the `drift` environment, follow the merge                                                                                                                                        |
+| 2026-12-10 | R2 applied; plan = No changes. `AWS_DRIFT_ROLE_ARN` in the `drift` environment now names `ryyvex-drift-check`. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                      |
