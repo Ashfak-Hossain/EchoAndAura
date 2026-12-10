@@ -358,8 +358,11 @@ in. GitHub's Deploy workflow calls the same address (`DOKPLOY_URL`).
    Traefik fetches the certificate and renews it on its own about 30 days
    before expiry. Let's Encrypt's check gets past the Access sign-in on one
    path only ([ADR-093](../decisions/093-certificate-check-through-access.md)).
-   `http://` redirects to `https://`. Saving here can rewrite
-   `traefik.yml`: check its two hand edits after (section 13).
+   `http://` redirects to `https://`. Back up `traefik.yml` first:
+   saving here rewrites it. On 2026-12-10 both hand edits survived, but
+   Dokploy spread `trustedIPs` over many lines, and the Ansible check
+   only reads the one-line form. Put the backup back with the new
+   Let's Encrypt email in it, then restart Traefik (section 13).
 3. Port 3000 closed, so the unencrypted direct door is gone:
 
    ```sh
@@ -552,7 +555,9 @@ that refused to touch an unexpected file, after a dated backup
   (e.g. the dashboard's own domain or Let's Encrypt email). After any
   change under Dokploy → Settings → Web Server, check the rule is still
   there: `grep -c trustedIPs /etc/dokploy/traefik/traefik.yml` must print
-  `2`.
+  `2`, and so must `grep -c 'trustedIPs: \[' /etc/dokploy/traefik/traefik.yml`:
+  Dokploy can save the list over many lines, which Traefik reads the same
+  but `pnpm ansible check` refuses (section 9).
 - **Cloudflare's ranges change rarely**, with notice. Compare with
   https://www.cloudflare.com/ips/ once a year (with the API key renewal)
   or when Cloudflare announces a change. The **same list is in the code**
@@ -1250,7 +1255,7 @@ Dashed: by hand. In order:
    finish with `failed=0`, and `pnpm ansible check production` with
    **`changed=0`**.
 5. Section 9: point `deploy` at the new IP (Terraform,
-   `ops/terraform/cloudflare/dns.tf`, both records; and the IP in this
+   `ops/terraform/cloudflare/ryyvex.tf`; and the IP in this
    file, CLOUDFLARE.md and `scripts/infra-check.ts`), set the Server
    Domain, remove the 3000 publish.
 6. Section 10: the project, Postgres and Redis. **Restore the latest
@@ -1302,3 +1307,4 @@ Dashed: by hand. In order:
 | 2026-10-14 | **Test data removed before go-live** (§ 22): dump in `/root`, deleted the same day, one-transaction wipe of the event, order, ticket and gate tables plus the 2 test buyers; Redis finished jobs cleaned; R2 covers deleted; Settings filled. **v1.0.0** released on the deployed `23d2f08` (images tagged `v1.0.0`)                                                                                                                                                   |
 | 2026-10-15 | Web Analytics (ADR-077): Dokploy → compose app → Environment: `CF_WEB_ANALYTICS_TOKEN` (the public site token, `pnpm tf:cloudflare output -raw web_analytics_token`; not in Bitwarden) → redeployed `845fc66`. Checked live: beacon with a matching nonce on `/`, `/events`, `/terms`, none on `/orders/find` or a ticket page; `connect-src` gains `cloudflareinsights.com` only where the beacon runs                                                                |
 | 2026-10-26 | Nothing changed on the server. A rebuild now gets Docker from Docker's signed apt repository through Ansible (§ 8, ADR-085), the same repository line, key and version production already has. Production check: **ok=50 changed=0**                                                                                                                                                                                                                                   |
+| 2026-12-10 | New server, R4 step 8 (§ 9): dashboard at https://deploy.ryyvex.org behind Cloudflare Access. Let's Encrypt certificate until 2027-03-10. Dokploy's save reformatted `traefik.yml`: backup (`.bak-2026-12-10-before-domain`) put back with the new email, Traefik restarted. Port 3000 unpublished. Checked: only 22 answers from outside; production check **ok=49 changed=0** (`--skip-tags alerts_secret`)                                                          |

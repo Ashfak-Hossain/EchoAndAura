@@ -18,7 +18,7 @@ export const ACCESS_JWT_HEADER = 'cf-access-jwt-assertion';
 export const ACCESS_JWT_COOKIE = 'CF_Authorization';
 
 export interface AccessConfig {
-  /** `echoandaura.cloudflareaccess.com` — the issuer and the keys' home. */
+  /** `ryyvex.cloudflareaccess.com` — the issuer and the keys' home. */
   teamDomain: string;
   /** The Admin application's Audience (AUD) tag. */
   aud: string;

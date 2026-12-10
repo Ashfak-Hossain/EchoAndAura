@@ -94,7 +94,7 @@ apply still happen on a laptop.
    `Cloudflare Access`):
    ```
    TF_VAR_access_admin_emails='["<developer>","<Raj>"]'
-   TF_VAR_access_developer_emails='["<developer>"]'
+   TF_VAR_access_developer_emails='["<developer>","<Raj>"]'
    ```
 4. AWS: in `.env`, `TF_VAR_ses_feedback_email` (the developer's Gmail,
    which receives SES bounces and complaints), and the budget alert
@@ -330,3 +330,5 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `cloudflare/ryyvex.tf`, 7 to add and DNSSEC to import. Both Cloudflare tokens gained the domain ryyvex.org, permissions unchanged. The apply follows the merge                                                                                                                                                                                              |
 | 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes; the `import` block deleted. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                                                     |
 | 2026-12-10 | R4 of the Ryyvex move (ADR-092), code: the dashboard's address `deploy.ryyvex.org`, 6 to add and 1 to change (the Access app `Dokploy`). No new token permissions. The apply follows the merge                                                                                                                                                                                                     |
+| 2026-12-10 | R4 step 8 applied: 6 added, 1 changed; plan = No changes. Then `access_developer_emails` changed: 1 changed; plan = No changes; `TF_VAR_ACCESS_DEVELOPER_EMAILS` in the `drift` environment updated to match                                                                                                                                                                                       |
+| 2026-12-10 | The old domain leaves the dead server's IP, code: `a_root` and `a_deploy` in `cloudflare/dns.tf`, 2 to change. The apply follows the merge                                                                                                                                                                                                                                                         |
