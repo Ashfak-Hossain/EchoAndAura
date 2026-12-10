@@ -1,8 +1,8 @@
 # AWS
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-28
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R2 renames the SES identity, the IAM users and roles, the budgets and the off-site bucket in `ops/terraform/aws`.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renames the AWS side in code, and the owner applies it after the merge. Both IAM users' old access keys are inactive since 2026-12-10, so until R4 `pnpm infra:check` finds no active key, as expected. Still to come: R3 adds the DNS records that verify the SES identity, R4 deletes the old keys, makes new ones and fills the off-site bucket, and R6 deletes the old SES identity and the old bucket, which Terraform stops managing in R2.
 
 This project uses two AWS services: **Amazon SES**, now only the
 **rollback** for outbound email (Cloudflare Email Service sends since
@@ -114,8 +114,8 @@ resource; we deliberately run without configuration sets (see SES below).
 
 **Terraform**: `ops/terraform/aws/offsite_backups.tf` (bucket, its
 settings and policy, the upload-only user). Change it there and apply;
-never in the console. Until 2026-10-06 it was the CloudFormation stack
-`ryyvex-offsite-backups`: every resource was marked Retain, the
+never in the console. The bucket it replaced, under the old name, was a
+CloudFormation stack until 2026-10-06: every resource was marked Retain, the
 stack deleted (all three `DELETE_SKIPPED`), then imported with no change.
 The template is in git history (`ops/aws/offsite-backups.yaml`).
 
@@ -168,8 +168,8 @@ subscription. Change the numbers there and apply.
 
 | Budget (Billing → Budgets)   | Limit / month | Alerts                                            | Action                                                             |
 | ---------------------------- | ------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
-| `Ryyvex Zero-Spend Budget`   | $1            | actual spend > **$0.25** → email                  | —                                                                  |
-| `Ryyvex Monthly Cost Budget` | **$5**        | 85 % actual, 100 % actual, 100 % forecast → email | —                                                                  |
+| `Ryyvex zero-spend budget`   | $1            | actual spend > **$0.25** → email                  | —                                                                  |
+| `Ryyvex monthly cost budget` | **$5**        | 85 % actual, 100 % actual, 100 % forecast → email | —                                                                  |
 | `Ryyvex hard stop budget`    | **$10**       | 100 % actual → email                              | attaches `AWSDenyAll` to `ryyvex-worker` (automatic, via the role) |
 
 **Why these numbers** (raised 2026-10-06 from $0.01 / $2 / $2): normal
@@ -439,7 +439,7 @@ one adapter file plus env — Postmark or Resend both cover the volume for
 
 ## Verify
 
-`pnpm infra:check` runs all of this. By hand, with `AWS_PROFILE=echoandaura`:
+`pnpm infra:check` runs all of this. By hand, with `AWS_PROFILE=ryyvex`:
 
 ```bash
 aws sts get-caller-identity --query Arn                       # …:user/ash-admin, never :root
@@ -478,3 +478,4 @@ pnpm email:test <verified address>                            # "SES accepted th
 | 2026-10-06 | Limits raised: zero-spend alert > $0.25, monthly $5, hard stop $10 (see Budgets and cost). AWS Budgets email verification: both alert addresses verified. Action status Standby                                                                                                                                                                                          |
 | 2026-10-06 | Off-site backups moved from CloudFormation to Terraform (ADR-062): Retain on the bucket policy and user, stack updated, then deleted (bucket, policy, user `DELETE_SKIPPED`); before/after snapshots identical apart from CloudFormation's own `aws:cloudformation:*` bucket tags, which it removed. 9 imported, 0 changed; plan = No changes. Key and Dokploy untouched |
 | 2026-10-28 | Drift check (ADR-089, `drift_check.tf`): GitHub OIDC provider and role `echoandaura-drift-check` in code. Not yet applied; the owner applies after merge ([TERRAFORM.md → Drift check](TERRAFORM.md#drift-check))                                                                                                                                                        |
+| 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: SES identity `ryyvex.org`, bucket `ryyvex-offsite-backups`, new names for the two users, the drift role and the budgets; the CLI profile is now `ryyvex`. The old identity and bucket leave Terraform but stay in AWS until R6. Both users' old access keys deactivated; R4 makes new ones. The apply follows the merge           |

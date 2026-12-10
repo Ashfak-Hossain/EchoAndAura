@@ -14,7 +14,7 @@ locals {
 # cent or two plus tax can appear any month, and an alarm that rings for
 # pennies gets ignored.
 resource "aws_budgets_budget" "zero_spend" {
-  name         = "Echo And Aura Zero-Spend Budget"
+  name         = "Ryyvex zero-spend budget"
   budget_type  = "COST"
   limit_amount = "1.0"
   limit_unit   = "USD"
@@ -35,7 +35,7 @@ resource "aws_budgets_budget" "zero_spend" {
 # Normal is cents; near $5 deserves a look, and an SES rollback night
 # still fits.
 resource "aws_budgets_budget" "monthly" {
-  name         = "Echo and Aura Monthly Cost Budget"
+  name         = "Ryyvex monthly cost budget"
   budget_type  = "COST"
   limit_amount = "5.0"
   limit_unit   = "USD"
@@ -85,7 +85,7 @@ resource "aws_budgets_budget" "monthly" {
 # emails: ~5x any real event, so a busy rollback night never trips it,
 # while a stolen key costs at most ~$10 plus the hours budget data lags.
 resource "aws_budgets_budget" "hard_stop" {
-  name         = "Echo and Aura hard stop budget"
+  name         = "Ryyvex hard stop budget"
   budget_type  = "COST"
   limit_amount = "10.0"
   limit_unit   = "USD"
@@ -108,7 +108,7 @@ resource "aws_budgets_budget" "hard_stop" {
 # At 100 % of the hard stop, AWS attaches AWSDenyAll to the worker user by
 # itself (no approval): a stolen send-only key stops costing money. Email
 # stops too; Cloudflare Email Service is the primary mailer (ADR-057).
-# To undo after the cause is fixed: IAM → echoandaura-worker → detach
+# To undo after the cause is fixed: IAM → ryyvex-worker → detach
 # AWSDenyAll (or reset the action in Budgets).
 resource "aws_budgets_budget_action" "hard_stop_deny_worker" {
   budget_name        = aws_budgets_budget.hard_stop.name

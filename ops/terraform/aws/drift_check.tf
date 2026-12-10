@@ -6,7 +6,7 @@ locals {
   # GitHub's immutable subject: owner and repository with their numeric ids,
   # which this repository's tokens carry (actions/oidc/customization/sub).
   # Whoever later takes the name after a rename gets other ids and is refused.
-  github_repo  = "Ashfak-Hossain@73357589/EchoAndAura@1371305158"
+  github_repo  = "Ashfak-Hossain@73357589/ryyvex@1371305158"
   state_bucket = "echoandaura-terraform-state"
 }
 
@@ -20,7 +20,7 @@ resource "aws_iam_openid_connect_provider" "github" {
 # Drift check). A pull request, a fork or another workflow gets a different
 # `sub` and is refused.
 resource "aws_iam_role" "drift_check" {
-  name                 = "echoandaura-drift-check"
+  name                 = "ryyvex-drift-check"
   description          = "Weekly terraform plan from GitHub Actions; read-only (ADR-089)"
   max_session_duration = 3600
 

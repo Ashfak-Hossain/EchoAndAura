@@ -1,8 +1,8 @@
 # Secrets inventory
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-28
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R2 to R5 issue the new keys and tokens, and R6 renames the Bitwarden items.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R3 to R5 issue the new keys and tokens, and R6 renames the Bitwarden items.
 
 Every credential the project depends on, **without a single value**. The
 values live in the Bitwarden organization `ryyvex`, collection

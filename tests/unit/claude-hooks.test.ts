@@ -218,7 +218,7 @@ describe('guard-bash: the restore drill is the owner’s (ADR-088)', () => {
   it.each([
     'pnpm backup:drill',
     'pnpm run backup:drill',
-    'aws login --profile echoandaura && pnpm backup:drill',
+    'aws login --profile ryyvex && pnpm backup:drill',
     'pnpm backup:drill --file x.gz',
     'dotenv -e .env -- tsx scripts/restore-drill.ts',
     'node --import tsx scripts/restore-drill.ts',

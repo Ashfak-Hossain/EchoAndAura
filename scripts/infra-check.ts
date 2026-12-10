@@ -4,7 +4,7 @@
  * Each row is one claim from AWS.md / CLOUDFLARE.md / EMAIL.md: the CLI
  * identity, IAM keys and policy, budgets, SES identity state, every DNS
  * record, and that Postgres and Redis answer. Needs the `aws` CLI signed
- * in (`aws login --profile echoandaura`) and `dig`; AWS rows are skipped,
+ * in (`aws login --profile ryyvex`) and `dig`; AWS rows are skipped,
  * not failed, when the CLI is absent or signed out. Exits 1 on any ✗.
  */
 import { execFile } from 'node:child_process';
@@ -17,13 +17,14 @@ const exec = promisify(execFile);
 // The account id stays out of this public repo: `.env` → AWS_ACCOUNT_ID.
 const ACCOUNT = process.env.AWS_ACCOUNT_ID?.trim() ?? '';
 const REGION = 'ap-south-1';
-// Live names: each changes in the slice that changes its service (ADR-092).
+const SES_DOMAIN = 'ryyvex.org';
+// Live name: the DNS rows move to ryyvex.org in R5 (ADR-092).
 const DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
 /** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). */
-const OFFSITE_BUCKET = 'echoandaura-offsite-backups';
-const OFFSITE_USER = 'echoandaura-offsite-backups-dokploy';
+const OFFSITE_BUCKET = 'ryyvex-offsite-backups';
+const OFFSITE_USER = 'ryyvex-offsite-backups-dokploy';
 /** The production VPS (docs/infra/SERVER.md). */
 const SERVER_IPV4 = '160.25.226.166';
 const DKIM_TOKENS = [
@@ -40,7 +41,7 @@ const fail = (detail: string): Result => ({ ok: false, detail });
 const skip = (detail: string): Result => ({ ok: null, detail });
 
 async function aws(args: string[]): Promise<unknown> {
-  const env = { ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'echoandaura' };
+  const env = { ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'ryyvex' };
   const { stdout } = await exec('aws', [...args, '--output', 'json'], { env });
   return stdout.trim() ? (JSON.parse(stdout) as unknown) : null;
 }
@@ -56,7 +57,7 @@ function awsCheck(name: string, run: () => Promise<Result>): Check {
         const msg = err instanceof Error ? err.message : String(err);
         if (/ENOENT/.test(msg)) return skip('aws CLI not installed');
         if (/login session|NoCredentials|ExpiredToken|reauthenticate/i.test(msg)) {
-          return skip('not signed in — run: aws login --profile echoandaura');
+          return skip('not signed in — run: aws login --profile ryyvex');
         }
         return fail(msg.split('\n').find((l) => l.trim()) ?? msg);
       }
@@ -143,8 +144,8 @@ const checks: Check[] = [
       ? pass('0 keys')
       : fail(`${r.AccessKeyMetadata.length} key(s) — delete them`);
   }),
-  awsCheck('echoandaura-worker has exactly one active key', async () => {
-    const r = (await aws(['iam', 'list-access-keys', '--user-name', 'echoandaura-worker'])) as {
+  awsCheck('ryyvex-worker has exactly one active key', async () => {
+    const r = (await aws(['iam', 'list-access-keys', '--user-name', 'ryyvex-worker'])) as {
       AccessKeyMetadata: { AccessKeyId: string; Status: string }[];
     };
     const active = r.AccessKeyMetadata.filter((k) => k.Status === 'Active');
@@ -159,7 +160,7 @@ const checks: Check[] = [
       'iam',
       'get-user-policy',
       '--user-name',
-      'echoandaura-worker',
+      'ryyvex-worker',
       '--policy-name',
       'ses-send-only',
     ])) as { PolicyDocument: { Statement: { Action: string[]; Resource: string | string[] }[] } };
@@ -179,7 +180,7 @@ const checks: Check[] = [
       'iam',
       'list-attached-user-policies',
       '--user-name',
-      'echoandaura-worker',
+      'ryyvex-worker',
     ])) as {
       AttachedPolicies: { PolicyName: string }[];
     };
@@ -250,7 +251,7 @@ const checks: Check[] = [
       'sesv2',
       'get-email-identity',
       '--email-identity',
-      DOMAIN,
+      SES_DOMAIN,
       '--region',
       REGION,
     ])) as {
@@ -296,7 +297,7 @@ const checks: Check[] = [
       'ses',
       'get-identity-notification-attributes',
       '--identities',
-      DOMAIN,
+      SES_DOMAIN,
       '--region',
       REGION,
     ])) as {
@@ -305,7 +306,7 @@ const checks: Check[] = [
         { BounceTopic?: string; ComplaintTopic?: string; ForwardingEnabled: boolean }
       >;
     };
-    const n = r.NotificationAttributes[DOMAIN];
+    const n = r.NotificationAttributes[SES_DOMAIN];
     if (!n) return fail('no notification attributes for the domain');
     const problems: string[] = [];
     if (n.BounceTopic !== SES_FEEDBACK_TOPIC) problems.push(`bounce → ${n.BounceTopic ?? 'none'}`);
@@ -333,7 +334,7 @@ const checks: Check[] = [
         Condition?: { StringEquals?: Record<string, string> };
       }[];
     };
-    const identityArn = `arn:aws:ses:${REGION}:${ACCOUNT}:identity/${DOMAIN}`;
+    const identityArn = `arn:aws:ses:${REGION}:${ACCOUNT}:identity/${SES_DOMAIN}`;
     const sesOk = policy.Statement.some(
       (s) =>
         s.Principal?.Service === 'ses.amazonaws.com' &&
@@ -347,7 +348,7 @@ const checks: Check[] = [
     if (confirmed < 1) problems.push('no confirmed subscription — nobody hears about bounces');
     return problems.length
       ? fail(problems.join('; '))
-      : pass(`policy scoped to ${DOMAIN} · ${confirmed} confirmed`);
+      : pass(`policy scoped to ${SES_DOMAIN} · ${confirmed} confirmed`);
   }),
   awsCheck('SES production access', async () => {
     const r = (await aws(['sesv2', 'get-account', '--region', REGION])) as {
@@ -460,8 +461,8 @@ const checks: Check[] = [
     run: async () => {
       const m = process.env.MAILER ?? '(unset → log)';
       const from = process.env.EMAIL_FROM ?? '';
-      if (m === 'ses' && !/^[\x20-\x7e]*<[^>]+@echoandaura\.com>$/.test(from)) {
-        return fail(`EMAIL_FROM "${from}" — must be ASCII display name <user@${DOMAIN}>`);
+      if (m === 'ses' && !/^[\x20-\x7e]*<[^>]+@ryyvex\.org>$/.test(from)) {
+        return fail(`EMAIL_FROM "${from}" — must be ASCII display name <user@${SES_DOMAIN}>`);
       }
       return pass(`MAILER=${m}${from ? ` · from ${from}` : ''}`);
     },

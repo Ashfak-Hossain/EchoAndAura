@@ -52,7 +52,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_DRIFT_ROLE_ARN }}
           aws-region: ap-south-1
-          aws-profile: echoandaura
+          aws-profile: ryyvex
           role-session-name: drift-check
           role-duration-seconds: 900
           mask-aws-account-id: true

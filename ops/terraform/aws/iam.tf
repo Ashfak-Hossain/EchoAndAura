@@ -4,7 +4,7 @@
 
 # The worker's identity for SES. One access key (AWS_SES_* in Dokploy).
 resource "aws_iam_user" "worker" {
-  name = "echoandaura-worker"
+  name = "ryyvex-worker"
 
   # The console labels each access key with a tag named after its key id.
   # Those come and go with keys made by hand; keep them out of the code.

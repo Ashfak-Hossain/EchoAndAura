@@ -18,7 +18,7 @@ const OLD_JS = new RegExp(OLD.replaceAll('[:space:]', '\\s'), 'i');
 
 type Allowed = {
   /** The slice of the move that removes it (notes/PHASES.md), or why it stays. */
-  until: 'R2' | 'R3' | 'R4' | 'R5' | 'kept' | 'history';
+  until: 'R3' | 'R4' | 'R5' | 'kept' | 'history';
   why: string;
   path?: RegExp;
   line?: RegExp;
@@ -73,31 +73,13 @@ const ALLOWED: Allowed[] = [
     line: /or the older echoandaura/,
   },
 
-  // R2: AWS.
+  // R3 and R5: Cloudflare.
   {
     until: 'R5',
-    why: 'the check proves what is live: the AWS names until R2, the DNS rows until R5',
+    why: 'the check proves what is live: its DNS rows move in R5',
     path: /^scripts\/infra-check\.ts$/,
+    line: /^const DOMAIN = /,
   },
-  {
-    until: 'R2',
-    why: 'the off-site bucket',
-    path: /^scripts\/restore-drill\.ts$/,
-    line: /^export const OFFSITE_BUCKET = /,
-  },
-  { until: 'R2', why: 'AWS Terraform', path: /^ops\/(terraform\/aws|aws)\// },
-  {
-    until: 'R2',
-    why: 'the AWS CLI profile, renamed with the Terraform providers',
-    line: /(--profile[ =]|aws-profile: |'aws-profile': '|AWS_PROFILE(=| \?\? '))echoandaura/,
-  },
-  {
-    until: 'R2',
-    why: "the drift role trusts the old repository's subject",
-    line: /\/EchoAndAura@1371305158/,
-  },
-
-  // R3 and R5: Cloudflare.
   {
     until: 'R5',
     why: 'Cloudflare Terraform (R3 the zone, R5 the rest)',

@@ -10,7 +10,7 @@
  * never written to a file on the laptop or the server. Prints one ✓/✗ row
  * per check and the line for the RUNBOOK's drill log. Exits 1 on any ✗.
  *
- *   pnpm backup:drill                  production (aws login --profile echoandaura)
+ *   pnpm backup:drill                  production (aws login --profile ryyvex)
  *   pnpm backup:drill-lab              lab: a fresh dump of the compose Postgres
  *   pnpm backup:drill-lab --file x.gz  lab: that dump instead
  */
@@ -23,10 +23,8 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
 
-/** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). Still the
- * old name: R2 makes the new bucket (ADR-092), and until then anyone could
- * claim the new name. */
-export const OFFSITE_BUCKET = 'echoandaura-offsite-backups';
+/** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). */
+export const OFFSITE_BUCKET = 'ryyvex-offsite-backups';
 export const OFFSITE_PREFIX = 'echoandaura-db-ljctqy/postgres/';
 /** Dokploy's object names, a UTC timestamp. The name reaches the terminal
  * and the public log, and whoever holds the Dokploy key chooses it. */
@@ -426,7 +424,7 @@ function hasher(): Transform & { digest: () => string; bytes: () => number } {
 
 const serverFile = (file: string) => join(ROOT, 'ops/db', file);
 const sha256 = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
-const awsEnv = () => ({ ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'echoandaura' });
+const awsEnv = () => ({ ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'ryyvex' });
 
 type Outcome = { report: Report; sha: string; bytes: number };
 
@@ -441,6 +439,19 @@ async function production(): Promise<Outcome & { backup: Backup }> {
     throw new Error(`production runs committed code only; commit or discard:\n${status.stdout}`);
   }
 
+  const identity = await run(
+    'aws',
+    ['sts', 'get-caller-identity', '--query', 'Account', '--output', 'text'],
+    undefined,
+    awsEnv(),
+  );
+  const account = identity.stdout.trim();
+  if (identity.code !== 0 || !/^\d{12}$/.test(account))
+    throw new Error('not signed in to aws: aws login --profile ryyvex');
+
+  // Bucket names are global and this one is public: if it is ever not ours,
+  // anyone can claim it and plant a dump. S3 refuses a bucket whose owner is
+  // not this account.
   const listed = await run(
     'aws',
     [
@@ -448,6 +459,8 @@ async function production(): Promise<Outcome & { backup: Backup }> {
       'list-objects-v2',
       '--bucket',
       OFFSITE_BUCKET,
+      '--expected-bucket-owner',
+      account,
       '--prefix',
       OFFSITE_PREFIX,
       '--output',
@@ -457,7 +470,7 @@ async function production(): Promise<Outcome & { backup: Backup }> {
     awsEnv(),
   );
   if (listed.code !== 0)
-    throw new Error('aws could not list the bucket: aws login --profile echoandaura');
+    throw new Error('aws could not list the bucket: it is missing, or another account owns it');
   const backup = newestBackup(listed.stdout.trim() ? JSON.parse(listed.stdout) : null);
   if (!backup) throw new Error(`no backups under s3://${OFFSITE_BUCKET}/${OFFSITE_PREFIX}`);
   console.error(`newest backup: ${backup.key} (${backup.lastModified.toISOString()})`);
