@@ -88,7 +88,6 @@ const ALLOWED: Allowed[] = [
   { until: 'R5', why: 'the gate relay Worker and its route', path: /^relay\/wrangler\.toml$/ },
   { until: 'R5', why: 'the gate relay Worker', line: /echoandaura-relay/ },
   { until: 'R5', why: 'the docs Pages project', line: /echoandaura-docs(?![\w-])/ },
-  { until: 'R5', why: 'the Access team domain', line: /echoandaura\.cloudflareaccess\.com/ },
 
   // R4: the server.
   { until: 'R4', why: "Dokploy's generated names", line: /echoandaura-(db|app|redis)-[a-z0-9]{6}/ },

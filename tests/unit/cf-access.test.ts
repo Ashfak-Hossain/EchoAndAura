@@ -7,8 +7,8 @@ import { createAccessVerifier, readAccessConfig, type AccessConfig } from '@/lib
  * pair signs the tokens; each test changes one claim (or the key) and
  * expects a refusal.
  */
-const config: AccessConfig = { teamDomain: 'echoandaura.cloudflareaccess.com', aud: 'aud-admin' };
-const ISSUER = 'https://echoandaura.cloudflareaccess.com';
+const config: AccessConfig = { teamDomain: 'ryyvex.cloudflareaccess.com', aud: 'aud-admin' };
+const ISSUER = 'https://ryyvex.cloudflareaccess.com';
 
 let privateKey: CryptoKey;
 let otherPrivateKey: CryptoKey;
@@ -76,14 +76,14 @@ describe('readAccessConfig', () => {
   it('reads both, trimming a scheme and trailing slash off the team domain', () => {
     expect(
       read({
-        CF_ACCESS_TEAM_DOMAIN: ' https://echoandaura.cloudflareaccess.com/ ',
+        CF_ACCESS_TEAM_DOMAIN: ' https://ryyvex.cloudflareaccess.com/ ',
         CF_ACCESS_AUD: ' aud-admin ',
       }),
     ).toEqual(config);
   });
 
   it.each([
-    [{ CF_ACCESS_TEAM_DOMAIN: 'echoandaura.cloudflareaccess.com' }],
+    [{ CF_ACCESS_TEAM_DOMAIN: 'ryyvex.cloudflareaccess.com' }],
     [{ CF_ACCESS_AUD: 'aud-admin' }],
   ])('throws on half a configuration (%o)', (env) => {
     expect(() => read(env)).toThrow(/both CF_ACCESS_TEAM_DOMAIN and CF_ACCESS_AUD/);

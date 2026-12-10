@@ -13,16 +13,24 @@
 
 locals {
   zone = "echoandaura.com"
+
+  # The old server is gone, and its host can give its IP to another customer.
+  # A record left there would let them serve a fake ticket site on this name,
+  # with a real certificate, and receive what is sent to the old dashboard.
+  # 192.0.2.1 is reserved for documentation (RFC 5737), so nobody can own it:
+  # visitors get Cloudflare's error page. R5 adds the redirect to ryyvex.org,
+  # which needs these records to stay proxied.
+  parked_ip = "192.0.2.1"
 }
 
 # --- The site -----------------------------------------------------------
 
-# Proxied: the origin answers Cloudflare's addresses only (ADR-045).
+# No site here any more: it moves to ryyvex.org (ADR-092).
 resource "cloudflare_dns_record" "a_root" {
   zone_id = var.cloudflare_zone_id
   name    = local.zone
   type    = "A"
-  content = "160.25.226.166"
+  content = local.parked_ip
   ttl     = 1
   proxied = true
 
@@ -62,13 +70,13 @@ resource "cloudflare_dns_record" "cname_docs" {
   }
 }
 
-# The Dokploy dashboard and its API (GitHub's deploy call). Behind
-# Cloudflare Access (ADR-050) and a WAF skip rule for /api/*.
+# The old dashboard address; the dashboard is at deploy.ryyvex.org now
+# (ryyvex.tf). Still behind Cloudflare Access until R6 removes both.
 resource "cloudflare_dns_record" "a_deploy" {
   zone_id = var.cloudflare_zone_id
   name    = "deploy.${local.zone}"
   type    = "A"
-  content = "160.25.226.166"
+  content = local.parked_ip
   ttl     = 1
   proxied = true
 

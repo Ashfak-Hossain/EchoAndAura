@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 set up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`), applied 2026-12-10. The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and Access.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 set up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`), applied 2026-12-10. The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and the Access app `Admin`.
 
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
 mail for `support@` (**Email Routing**), holds event cover images
@@ -31,7 +31,8 @@ log shows who changed what. Both logins have 2FA.
 ## DNS — the authoritative record list
 
 **Terraform owns the records marked _TF_** (`ryyvex.tf` in
-`ops/terraform/cloudflare/`, ADR-062; `dns.tf` still holds the old zone). Change those in code, never in the dashboard;
+`ops/terraform/cloudflare/`, ADR-062; `dns.tf` still holds the old zone,
+its site and dashboard records parked at `192.0.2.1`). Change those in code, never in the dashboard;
 see [TERRAFORM.md](TERRAFORM.md). The rest are read-only in Cloudflare:
 another Cloudflare product made them and edits them (Email Routing, Email
 Service, R2, the relay Worker).
@@ -66,7 +67,7 @@ old domain's: Search Console gives ryyvex.org its own in R6.
 | TXT   | `cf-bounce`                                   | `v=spf1 include:_spf.mx.cloudflare.net ~all`                           | —        | SPF for Cloudflare's envelope sender (aligns with the From domain)                                                                            |
 | TXT   | `cf-bounce._domainkey`                        | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…` (2048-bit key)            | —        | Cloudflare Email Service DKIM — signs outgoing mail as `ryyvex.org`                                                                           |
 | TXT   | `cf2024-1._domainkey`                         | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…`                           | —        | Cloudflare's own DKIM key for mail it sends or forwards as `ryyvex.org`; read-only, Cloudflare owns it                                        |
-| A     | `@`                                           | `160.25.226.166`                                                       | Proxied  | **TF**. The site. Proxied: the origin answers Cloudflare only (ADR-045)                                                                       |
+| A     | `@`                                           | `163.128.216.30`                                                       | Proxied  | **TF**. The site. Proxied: the origin answers Cloudflare only (ADR-045)                                                                       |
 | CNAME | `www`                                         | `ryyvex.org`                                                           | Proxied  | **TF**. `www` reaches the same site                                                                                                           |
 | A     | `deploy`                                      | `163.128.216.30`                                                       | Proxied  | **TF**. the Dokploy dashboard and its API (GitHub's Deploy workflow calls it). Added 2026-09-27; proxied 2026-09-29 (ADR-045)                 |
 | R2    | `media`                                       | the `ryyvex-media` bucket                                              | Proxied  | public covers and sponsor logos (`R2_PUBLIC_URL`). Created and managed by R2's Custom Domains; edit it there, not in DNS. Added 2026-09-27    |
@@ -262,13 +263,13 @@ through. Behind it, the admin still signs in with password + 2FA
 
 | Setting                           | Value                                                                                                                                                                               |
 | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Team domain                       | `<team>.cloudflareaccess.com` (Zero Trust → Settings → Custom pages / General) → `CF_ACCESS_TEAM_DOMAIN`                                                                            |
+| Team domain                       | `ryyvex.cloudflareaccess.com` (Zero Trust → Settings → Custom pages / General) → `CF_ACCESS_TEAM_DOMAIN`                                                                            |
 | Login method                      | One-time PIN (email). Cloudflare sends it, not our SES                                                                                                                              |
 | App **Admin**                     | Self-hosted, `ryyvex.org/admin` (covers everything under it). Session **1 week**                                                                                                    |
 | Admin policy                      | Allow — Emails: the developer and Raj (the addresses are in Bitwarden `Cloudflare Access`, not here: this repo is public)                                                           |
 | Admin AUD tag                     | App → Overview → Application Audience (AUD) Tag → `CF_ACCESS_AUD` in Dokploy                                                                                                        |
 | App **Dokploy**                   | Self-hosted, `deploy.ryyvex.org`. Session **1 week**                                                                                                                                |
-| Dokploy policies                  | Allow — Emails: the developer only. **Service Auth** — service token `github-deploy`                                                                                                |
+| Dokploy policies                  | Allow — Emails: the developer and Raj. **Service Auth** — service token `github-deploy`                                                                                             |
 | App **Dokploy certificate check** | `deploy.ryyvex.org/.well-known/acme-challenge` only. Policy `public` (Bypass, everyone), so Let's Encrypt gets in ([ADR-093](../decisions/093-certificate-check-through-access.md)) |
 | Service token                     | `github-deploy` → GitHub repo secrets `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (+ Bitwarden)                                                                               |
 
@@ -298,7 +299,7 @@ In this order, so nothing locks out:
    `CF_ACCESS_CLIENT_SECRET`.
 4. Access → Applications → **Add** → Self-hosted → name `Dokploy`, domain
    `deploy.ryyvex.org`, session 1 week. Policies: `developer` (Allow,
-   Emails = the developer's) and `github deploy` (**Service Auth**, service
+   Emails = the developer's and Raj's) and `github deploy` (**Service Auth**, service
    token `github-deploy`). Save. Then run Actions → Deploy → **Run
    workflow** once: it must still deploy.
 5. Access → Applications → **Add** → Self-hosted → name `Admin`, domain
@@ -603,7 +604,7 @@ dig +short TXT _dmarc.ryyvex.org
 dig +short MX ryyvex.org                                   # three route*.mx.cloudflare.net
 dig +short MX mail.ryyvex.org                              # feedback-smtp.ap-south-1.amazonses.com
 dig +short TXT mail.ryyvex.org
-dig +short A deploy.ryyvex.org                             # Cloudflare addresses (proxied), never 160.25.226.166
+dig +short A deploy.ryyvex.org                             # Cloudflare addresses (proxied), never 163.128.216.30
 curl -s -o /dev/null -w '%{http_code}\n' https://media.ryyvex.org/            # 404: the bucket can't be listed
 curl -s -o /dev/null -w '%{http_code}\n' -X PUT -d x https://media.ryyvex.org/x # 401: no unsigned uploads
 ```
@@ -665,3 +666,6 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `ryyvex.tf` adds the SES DKIM, MAIL FROM and DMARC records, email obfuscation off and DNSSEC for ryyvex.org. Before it, in the dashboard: DNSSEC enabled, `support@` forwarding checked with a test email, ryyvex.org added to the tokens `terraform` and `drift-check`. The apply follows the merge                                                                                                                                        |
 | 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes. DNSSEC active. Email Sending: Onboard Domain `ryyvex.org` added the `cf-bounce` records; its proposed `_dmarc` `p=reject` did **not** replace ours (checked over DNS). The wizard offers no way to leave that record out                                                                                                                                                                                                       |
 | 2026-12-10 | R4 of the Ryyvex move (ADR-092), code: `deploy.ryyvex.org` (proxied, the new server), SSL Full (strict), Always Use HTTPS off, two WAF rules for it, and the Access app `Dokploy` moved to it. New Access app `Dokploy certificate check` (ADR-093). The apply follows the merge                                                                                                                                                                                                   |
+| 2026-12-10 | R4 step 8 applied: 6 added, 1 changed; plan = No changes. Bot Fight Mode confirmed off on ryyvex.org. Checked live: the dashboard redirects to the Access sign-in; the certificate path answers 404 over HTTP (no redirect) and 403 over HTTPS; the certificate was issued. Then the email list of the Access policy `developer` changed (1 changed)                                                                                                                               |
+| 2026-12-10 | Zero Trust team renamed in the dashboard: `echoandaura.cloudflareaccess.com` → `ryyvex.cloudflareaccess.com`. The Access login page now carries the name Ryyvex, our own header and footer text, and this repo's icon through jsDelivr; R5 moves the icon to ryyvex.org. The owner decided that the developer **and Raj** may sign in to the Dokploy dashboard (ADR-050 said the developer only)                                                                                   |
+| 2026-12-10 | The old domain leaves the dead server's IP, code: `echoandaura.com` and `deploy.echoandaura.com` point at `192.0.2.1`, which nobody can own, so the IP's next owner can't serve a fake site on our old name. The apply follows the merge                                                                                                                                                                                                                                           |
