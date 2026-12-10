@@ -188,6 +188,15 @@ flowchart LR
         a091 -.-> a092
     end
 
+    subgraph access ["The dashboard's gate"]
+        direction LR
+        a050["`**ADR-050**
+        Cloudflare Access`"]
+        a093["`**ADR-093**
+        Certificate check`"]
+        a050 -.-> a093
+    end
+
     subgraph mergemethod ["The merge method"]
         direction LR
         a090["`**ADR-090**
@@ -355,18 +364,19 @@ flowchart LR
 
 ### Security and auth
 
-| ADR | Decision                                                                                                       | Status                                                     | Date       |
-| --- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- |
-| 037 | [The visitor's IP behind Cloudflare: read X-Forwarded-For from the right](037-visitor-ip-behind-cloudflare.md) | Accepted                                                   | 2026-09-28 |
-| 038 | [Admin accounts: change password, forgot password, change email](038-admin-accounts.md)                        | Partly superseded by [ADR-048](048-bot-check-turnstile.md) | 2026-09-28 |
-| 043 | [Security headers and a nonce Content-Security-Policy](043-security-headers-csp.md)                            | Accepted                                                   | 2026-09-29 |
-| 044 | [A least-privilege database role for the app](044-least-privilege-db-role.md)                                  | Accepted                                                   | 2026-09-29 |
-| 045 | [Only Cloudflare reaches the origin](045-only-cloudflare-reaches-origin.md)                                    | Accepted                                                   | 2026-09-29 |
-| 046 | [Limits on placing orders: two open per phone, twenty per network](046-order-limits.md)                        | Accepted                                                   | 2026-09-30 |
-| 048 | [Bot check: Cloudflare Turnstile on the public forms](048-bot-check-turnstile.md)                              | Accepted                                                   | 2026-10-02 |
-| 049 | [Admin two-factor sign-in: authenticator app, backup codes, no shortcuts](049-admin-two-factor.md)             | Accepted                                                   | 2026-10-02 |
-| 050 | [Cloudflare Access in front of the admin area and Dokploy](050-cloudflare-access.md)                           | Accepted                                                   | 2026-10-03 |
-| 070 | [better-auth's rate limiter counts in Redis, shared by every web instance](070-shared-auth-rate-limit.md)      | Accepted                                                   | 2026-10-12 |
+| ADR | Decision                                                                                                             | Status                                                     | Date       |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- |
+| 037 | [The visitor's IP behind Cloudflare: read X-Forwarded-For from the right](037-visitor-ip-behind-cloudflare.md)       | Accepted                                                   | 2026-09-28 |
+| 038 | [Admin accounts: change password, forgot password, change email](038-admin-accounts.md)                              | Partly superseded by [ADR-048](048-bot-check-turnstile.md) | 2026-09-28 |
+| 043 | [Security headers and a nonce Content-Security-Policy](043-security-headers-csp.md)                                  | Accepted                                                   | 2026-09-29 |
+| 044 | [A least-privilege database role for the app](044-least-privilege-db-role.md)                                        | Accepted                                                   | 2026-09-29 |
+| 045 | [Only Cloudflare reaches the origin](045-only-cloudflare-reaches-origin.md)                                          | Accepted                                                   | 2026-09-29 |
+| 046 | [Limits on placing orders: two open per phone, twenty per network](046-order-limits.md)                              | Accepted                                                   | 2026-09-30 |
+| 048 | [Bot check: Cloudflare Turnstile on the public forms](048-bot-check-turnstile.md)                                    | Accepted                                                   | 2026-10-02 |
+| 049 | [Admin two-factor sign-in: authenticator app, backup codes, no shortcuts](049-admin-two-factor.md)                   | Accepted                                                   | 2026-10-02 |
+| 050 | [Cloudflare Access in front of the admin area and Dokploy](050-cloudflare-access.md)                                 | Accepted                                                   | 2026-10-03 |
+| 070 | [better-auth's rate limiter counts in Redis, shared by every web instance](070-shared-auth-rate-limit.md)            | Accepted                                                   | 2026-10-12 |
+| 093 | [The certificate check passes Cloudflare Access on the dashboard's address](093-certificate-check-through-access.md) | Accepted                                                   | 2026-12-10 |
 
 ### Performance
 
