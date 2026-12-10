@@ -343,16 +343,23 @@ Credentials: Bitwarden `Dokploy admin` (password, 2FA backup codes).
 The dashboard lives at **https://deploy.ryyvex.org**, the only way
 in. GitHub's Deploy workflow calls the same address (`DOKPLOY_URL`).
 
-1. Cloudflare DNS: `A deploy → 160.25.226.166`, **DNS only** (grey
-   cloud) at first, because bot protection in front of it could block
-   the deploy call. **Proxied since section 20**, with a WAF rule that
-   keeps Cloudflare's challenges off `/api/*`. See
-   [CLOUDFLARE.md](CLOUDFLARE.md).
+1. Cloudflare, in Terraform (`ops/terraform/cloudflare/ryyvex.tf` and
+   `access.tf`): `A deploy → 163.128.216.30`, proxied; the Access sign-in;
+   the WAF rule that keeps Cloudflare's challenges off `/api/*`; SSL
+   **Full (strict)** and Always Use HTTPS **off**. See
+   [CLOUDFLARE.md](CLOUDFLARE.md). Do this **before** step 2, and test it,
+   because Let's Encrypt allows only 5 failed tries an hour:
+   `curl -sI http://deploy.ryyvex.org/.well-known/acme-challenge/x` must
+   **not** redirect (Traefik's 404 is right), the same over `https://`
+   must be refused (403), and `https://deploy.ryyvex.org/` must redirect to
+   the Access sign-in.
 2. Dokploy → Settings → Web Server → Server Domain:
    `deploy.ryyvex.org`, certificate **Let's Encrypt**, HTTPS on.
-   Traefik fetched the certificate (first one valid until 2026-12-26)
-   and renews it on its own about 30 days before expiry. `http://`
-   redirects to `https://`.
+   Traefik fetches the certificate and renews it on its own about 30 days
+   before expiry. Let's Encrypt's check gets past the Access sign-in on one
+   path only ([ADR-093](../decisions/093-certificate-check-through-access.md)).
+   `http://` redirects to `https://`. Saving here can rewrite
+   `traefik.yml`: check its two hand edits after (section 13).
 3. Port 3000 closed, so the unencrypted direct door is gone:
 
    ```sh
@@ -379,7 +386,7 @@ docker service update --publish-rm "published=3000,target=3000,mode=host" dokplo
 No ufw rule is needed for this: the tunnel arrives from inside the
 server, so the origin lockdown (section 20) doesn't stop it either.
 
-**Check** (from a laptop): `nc -z -G 5 160.25.226.166 3000` fails
+**Check** (from a laptop): `nc -z -G 5 163.128.216.30 3000` fails
 (closed); `curl -sI https://deploy.ryyvex.org` answers `302` to
 Cloudflare Access's sign-in (the dashboard sits behind Access since
 section 20), over a valid certificate.

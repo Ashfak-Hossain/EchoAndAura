@@ -43,11 +43,12 @@ with deployment (Phase 6) and are proxied, like `media` (R2).
 proxied now (ADR-045): the server answers web traffic from Cloudflare
 only, so a DNS-only record would lead nowhere. A WAF custom rule keeps
 Cloudflare's challenges off `deploy`'s `/api/*`, where GitHub's deploy
-call goes ([SERVER.md § 20](SERVER.md)). Traefik still renews its Let's
-Encrypt certificate: the HTTP challenge arrives through Cloudflare.
+call goes ([SERVER.md § 20](SERVER.md)). Let's Encrypt's check reaches
+Traefik through Cloudflare, on a path Access leaves open
+([ADR-093](../decisions/093-certificate-check-through-access.md)).
 
-**Not on ryyvex.org yet:** the site's rows (`@` A, `www`, `deploy`,
-`media`, `relay`, `docs`) arrive in R5. The `google-site-verification` row is the
+**Not on ryyvex.org yet:** the site's rows (`@` A, `www`, `media`,
+`relay`, `docs`) arrive in R5. The `google-site-verification` row is the
 old domain's: Search Console gives ryyvex.org its own in R6.
 
 | Type  | Name (relative)                               | Content                                                                | Proxy    | Owner / purpose                                                                                                                               |
@@ -67,7 +68,7 @@ old domain's: Search Console gives ryyvex.org its own in R6.
 | TXT   | `cf2024-1._domainkey`                         | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…`                           | —        | Cloudflare's own DKIM key for mail it sends or forwards as `ryyvex.org`; read-only, Cloudflare owns it                                        |
 | A     | `@`                                           | `160.25.226.166`                                                       | Proxied  | **TF**. The site. Proxied: the origin answers Cloudflare only (ADR-045)                                                                       |
 | CNAME | `www`                                         | `ryyvex.org`                                                           | Proxied  | **TF**. `www` reaches the same site                                                                                                           |
-| A     | `deploy`                                      | `160.25.226.166`                                                       | Proxied  | **TF**. the Dokploy dashboard and its API (GitHub's Deploy workflow calls it). Added 2026-09-27; proxied 2026-09-29 (ADR-045)                 |
+| A     | `deploy`                                      | `163.128.216.30`                                                       | Proxied  | **TF**. the Dokploy dashboard and its API (GitHub's Deploy workflow calls it). Added 2026-09-27; proxied 2026-09-29 (ADR-045)                 |
 | R2    | `media`                                       | the `ryyvex-media` bucket                                              | Proxied  | public covers and sponsor logos (`R2_PUBLIC_URL`). Created and managed by R2's Custom Domains; edit it there, not in DNS. Added 2026-09-27    |
 | AAAA  | `relay`                                       | `100::` (a Worker route)                                               | Proxied  | the gate relay Worker (ADR-058). Created by `wrangler`'s custom domain; read-only here                                                        |
 | CNAME | `docs`                                        | `echoandaura-docs.pages.dev`                                           | Proxied  | **TF**. Static developer docs; Pages association and CNAME owner-applied, live HTTPS verified on 2026-10-08 (ADR-065)                         |
@@ -188,9 +189,10 @@ Security → WAF → Custom rules. Free plan: up to 5 rules.
 
 **Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `waf_custom`. Terraform owns the whole list: a rule added only in the dashboard is deleted`. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
-| Rule                         | Expression                                                                           | Action                                                                                     | Why                                                                                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `deploy API - no challenges` | `(http.host eq "deploy.ryyvex.org" and starts_with(http.request.uri.path, "/api/"))` | Skip: remaining custom rules, Browser Integrity Check, Security Level, User Agent Blocking | GitHub's deploy call is a script, not a browser; a challenge would fail every deploy. Dokploy's API key still guards it (ADR-045) |
+| Rule                                        | Expression                                                                                                                | Action                                                                                     | Why                                                                                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deploy API - no challenges`                | `(http.host eq "deploy.ryyvex.org" and starts_with(http.request.uri.path, "/api/"))`                                      | Skip: remaining custom rules, Browser Integrity Check, Security Level, User Agent Blocking | GitHub's deploy call is a script, not a browser; a challenge would fail every deploy. Dokploy's API key still guards it (ADR-045)                                                               |
+| `deploy - certificate check over http only` | `(http.host eq "deploy.ryyvex.org" and ssl and starts_with(lower(http.request.uri.path), "/.well-known/acme-challenge"))` | Block                                                                                      | Access leaves this path open for Let's Encrypt, which asks over plain HTTP. Over HTTPS it would reach Dokploy with no sign-in ([ADR-093](../decisions/093-certificate-check-through-access.md)) |
 
 Two more rules (ADR-050), in this order below the skip rule:
 
@@ -258,16 +260,17 @@ address and sends a one-time code to it, and only listed addresses get
 through. Behind it, the admin still signs in with password + 2FA
 (ADR-049); Dokploy with its own login + 2FA.
 
-| Setting          | Value                                                                                                                     |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Team domain      | `<team>.cloudflareaccess.com` (Zero Trust → Settings → Custom pages / General) → `CF_ACCESS_TEAM_DOMAIN`                  |
-| Login method     | One-time PIN (email). Cloudflare sends it, not our SES                                                                    |
-| App **Admin**    | Self-hosted, `ryyvex.org/admin` (covers everything under it). Session **1 week**                                          |
-| Admin policy     | Allow — Emails: the developer and Raj (the addresses are in Bitwarden `Cloudflare Access`, not here: this repo is public) |
-| Admin AUD tag    | App → Overview → Application Audience (AUD) Tag → `CF_ACCESS_AUD` in Dokploy                                              |
-| App **Dokploy**  | Self-hosted, `deploy.ryyvex.org`. Session **1 week**                                                                      |
-| Dokploy policies | Allow — Emails: the developer only. **Service Auth** — service token `github-deploy`                                      |
-| Service token    | `github-deploy` → GitHub repo secrets `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (+ Bitwarden)                     |
+| Setting                           | Value                                                                                                                                                                               |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Team domain                       | `<team>.cloudflareaccess.com` (Zero Trust → Settings → Custom pages / General) → `CF_ACCESS_TEAM_DOMAIN`                                                                            |
+| Login method                      | One-time PIN (email). Cloudflare sends it, not our SES                                                                                                                              |
+| App **Admin**                     | Self-hosted, `ryyvex.org/admin` (covers everything under it). Session **1 week**                                                                                                    |
+| Admin policy                      | Allow — Emails: the developer and Raj (the addresses are in Bitwarden `Cloudflare Access`, not here: this repo is public)                                                           |
+| Admin AUD tag                     | App → Overview → Application Audience (AUD) Tag → `CF_ACCESS_AUD` in Dokploy                                                                                                        |
+| App **Dokploy**                   | Self-hosted, `deploy.ryyvex.org`. Session **1 week**                                                                                                                                |
+| Dokploy policies                  | Allow — Emails: the developer only. **Service Auth** — service token `github-deploy`                                                                                                |
+| App **Dokploy certificate check** | `deploy.ryyvex.org/.well-known/acme-challenge` only. Policy `public` (Bypass, everyone), so Let's Encrypt gets in ([ADR-093](../decisions/093-certificate-check-through-access.md)) |
+| Service token                     | `github-deploy` → GitHub repo secrets `CF_ACCESS_CLIENT_ID` / `CF_ACCESS_CLIENT_SECRET` (+ Bitwarden)                                                                               |
 
 **Why the server checks too.** Origin lockdown (ADR-045) lets only
 Cloudflare's addresses in, but they are shared with every Cloudflare
@@ -661,3 +664,4 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-10-15 | Web Analytics site created by Terraform (ADR-077, `analytics.tf`): `auto_install = false`, 1 added. Token gained Account Settings Edit for that apply only, then back to Read; plan = No changes. Site token in Dokploy; live checks in [Web Analytics](#web-analytics-adr-077) passed                                                                                                                                                                                             |
 | 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `ryyvex.tf` adds the SES DKIM, MAIL FROM and DMARC records, email obfuscation off and DNSSEC for ryyvex.org. Before it, in the dashboard: DNSSEC enabled, `support@` forwarding checked with a test email, ryyvex.org added to the tokens `terraform` and `drift-check`. The apply follows the merge                                                                                                                                        |
 | 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes. DNSSEC active. Email Sending: Onboard Domain `ryyvex.org` added the `cf-bounce` records; its proposed `_dmarc` `p=reject` did **not** replace ours (checked over DNS). The wizard offers no way to leave that record out                                                                                                                                                                                                       |
+| 2026-12-10 | R4 of the Ryyvex move (ADR-092), code: `deploy.ryyvex.org` (proxied, the new server), SSL Full (strict), Always Use HTTPS off, two WAF rules for it, and the Access app `Dokploy` moved to it. New Access app `Dokploy certificate check` (ADR-093). The apply follows the merge                                                                                                                                                                                                   |

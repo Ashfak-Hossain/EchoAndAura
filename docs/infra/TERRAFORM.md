@@ -115,17 +115,17 @@ here when a new area comes under Terraform. Editing a token's
 permissions keeps its value, so `.env` does not change. Until R6 its
 specified domains are `ryyvex.org` and the old domain.
 
-| Scope                         | Permission                                         | Needed for                                        |
-| ----------------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| Specified domain `ryyvex.org` | Zone → Read                                        | everything in the zone                            |
-| Specified domain `ryyvex.org` | DNS → Edit                                         | `dns.tf`, `ryyvex.tf`                             |
-| Specified domain `ryyvex.org` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit`            |
-| Specified domain `ryyvex.org` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                               |
-| Specified domain `ryyvex.org` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                            |
-| Specified domain `ryyvex.org` | Zone Settings → Edit                               | `zone.tf`, `ryyvex.tf`: email obfuscation, DNSSEC |
-| Entire account                | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies                    |
-| Intended account              | Pages → Edit                                       | `pages.tf`: project and domain                    |
-| Intended account              | Account Settings → Read                            | `analytics.tf`: reading the site                  |
+| Scope                         | Permission                                         | Needed for                                             |
+| ----------------------------- | -------------------------------------------------- | ------------------------------------------------------ |
+| Specified domain `ryyvex.org` | Zone → Read                                        | everything in the zone                                 |
+| Specified domain `ryyvex.org` | DNS → Edit                                         | `dns.tf`, `ryyvex.tf`                                  |
+| Specified domain `ryyvex.org` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit`; `ryyvex.tf`    |
+| Specified domain `ryyvex.org` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                                    |
+| Specified domain `ryyvex.org` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                                 |
+| Specified domain `ryyvex.org` | Zone Settings → Edit                               | `zone.tf`, `ryyvex.tf`: email obfuscation, SSL, DNSSEC |
+| Entire account                | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies                         |
+| Intended account              | Pages → Edit                                       | `pages.tf`: project and domain                         |
+| Intended account              | Account Settings → Read                            | `analytics.tf`: reading the site                       |
 
 **Account Settings → Edit, only for the apply that changes `analytics.tf`.**
 Cloudflare accepts no narrower permission for creating, changing or
@@ -136,20 +136,20 @@ a `plan` that says no changes.
 
 ## What is managed
 
-| Folder        | File                 | Resources                                                                                                                                                        | Since               |
-| ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                              | 2026-10-05          |
-| `cloudflare/` | `ryyvex.tf`          | ryyvex.org: 6 mail records (3 SES DKIM, MAIL FROM MX and SPF, DMARC), email obfuscation (off), DNSSEC (on)                                                       | 2026-12-10          |
-| `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.ryyvex.org`; destruction guards on both                                                  | 2026-10-08 verified |
-| `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                            | 2026-10-05          |
-| `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                             | 2026-10-05          |
-| `cloudflare/` | `analytics.tf`       | Web Analytics site for the zone, `auto_install = false`, destruction guard; output `web_analytics_token` (public) ([ADR-077](../decisions/077-web-analytics.md)) | 2026-10-15          |
-| `cloudflare/` | `access.tf`          | Access apps `Admin`, `Dokploy`; policies `admins`, `developer`, `github deploy`. Emails from `.env` (sensitive)                                                  | 2026-10-05          |
-| `aws/`        | `ses.tf`             | SES domain identity, MAIL FROM, feedback forwarding, Bounce/Complaint topics; SNS `ses-feedback`, its policy, the email subscription                             | 2026-10-05          |
-| `aws/`        | `iam.tf`             | user `ryyvex-worker` and its `ses-send-only` policy (never its key)                                                                                              | 2026-10-05          |
-| `aws/`        | `budgets.tf`         | 3 budgets, the hard-stop action and `BudgetsActionsRole`, the cost-anomaly monitor and subscription                                                              | 2026-10-05          |
-| `aws/`        | `drift_check.tf`     | the GitHub OIDC provider and role `ryyvex-drift-check` (ReadOnlyAccess + a Deny on data reads) for the drift check ([ADR-089](../decisions/089-drift-check.md))  | 2026-10-28 (code)   |
-| `aws/`        | `offsite_backups.tf` | the off-site backup bucket (versioning, lifecycle, encryption, policy) and its upload-only user (never its key). Moved from CloudFormation                       | 2026-10-06          |
+| Folder        | File                 | Resources                                                                                                                                                                                | Since               |
+| ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                                                      | 2026-10-05          |
+| `cloudflare/` | `ryyvex.tf`          | ryyvex.org: 6 mail records (3 SES DKIM, MAIL FROM MX and SPF, DMARC) and `deploy`; email obfuscation (off), SSL (Full strict), Always Use HTTPS (off), DNSSEC (on); WAF custom (2 rules) | 2026-12-10          |
+| `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.ryyvex.org`; destruction guards on both                                                                          | 2026-10-08 verified |
+| `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                                                    | 2026-10-05          |
+| `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                                                     | 2026-10-05          |
+| `cloudflare/` | `analytics.tf`       | Web Analytics site for the zone, `auto_install = false`, destruction guard; output `web_analytics_token` (public) ([ADR-077](../decisions/077-web-analytics.md))                         | 2026-10-15          |
+| `cloudflare/` | `access.tf`          | Access apps `Admin`, `Dokploy`, `Dokploy certificate check`; policies `admins`, `developer`, `github deploy`, `public`. Emails from `.env` (sensitive)                                   | 2026-10-05          |
+| `aws/`        | `ses.tf`             | SES domain identity, MAIL FROM, feedback forwarding, Bounce/Complaint topics; SNS `ses-feedback`, its policy, the email subscription                                                     | 2026-10-05          |
+| `aws/`        | `iam.tf`             | user `ryyvex-worker` and its `ses-send-only` policy (never its key)                                                                                                                      | 2026-10-05          |
+| `aws/`        | `budgets.tf`         | 3 budgets, the hard-stop action and `BudgetsActionsRole`, the cost-anomaly monitor and subscription                                                                                      | 2026-10-05          |
+| `aws/`        | `drift_check.tf`     | the GitHub OIDC provider and role `ryyvex-drift-check` (ReadOnlyAccess + a Deny on data reads) for the drift check ([ADR-089](../decisions/089-drift-check.md))                          | 2026-10-28 (code)   |
+| `aws/`        | `offsite_backups.tf` | the off-site backup bucket (versioning, lifecycle, encryption, policy) and its upload-only user (never its key). Moved from CloudFormation                                               | 2026-10-06          |
 
 Adopting something that already exists: write the resource in code, add
 an `import { to = …, id = "…" }` block, run `plan`. It must say
@@ -329,3 +329,4 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-12-10 | R2 applied; plan = No changes. `AWS_DRIFT_ROLE_ARN` in the `drift` environment now names `ryyvex-drift-check`. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                      |
 | 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `cloudflare/ryyvex.tf`, 7 to add and DNSSEC to import. Both Cloudflare tokens gained the domain ryyvex.org, permissions unchanged. The apply follows the merge                                                                                                                                                                                              |
 | 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes; the `import` block deleted. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                                                     |
+| 2026-12-10 | R4 of the Ryyvex move (ADR-092), code: the dashboard's address `deploy.ryyvex.org`, 6 to add and 1 to change (the Access app `Dokploy`). No new token permissions. The apply follows the merge                                                                                                                                                                                                     |

@@ -29,7 +29,7 @@ variable "access_admin_emails" {
 }
 
 variable "access_developer_emails" {
-  description = "May pass the Dokploy gate (deploy.echoandaura.com): the developer only."
+  description = "May pass the Dokploy gate (deploy.ryyvex.org): the developer only."
   type        = list(string)
   sensitive   = true
 }
