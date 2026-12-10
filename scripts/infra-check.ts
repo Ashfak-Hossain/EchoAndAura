@@ -17,8 +17,9 @@ const exec = promisify(execFile);
 // The account id stays out of this public repo: `.env` → AWS_ACCOUNT_ID.
 const ACCOUNT = process.env.AWS_ACCOUNT_ID?.trim() ?? '';
 const REGION = 'ap-south-1';
-const SES_DOMAIN = 'ryyvex.org';
-// Live name: the DNS rows move to ryyvex.org in R5 (ADR-092).
+/** The domain our mail uses: its DNS zone and its SES identity. */
+const MAIL_DOMAIN = 'ryyvex.org';
+// The site's rows; they move to ryyvex.org in R5 (ADR-092).
 const DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
@@ -28,9 +29,9 @@ const OFFSITE_USER = 'ryyvex-offsite-backups-dokploy';
 /** The production VPS (docs/infra/SERVER.md). */
 const SERVER_IPV4 = '160.25.226.166';
 const DKIM_TOKENS = [
-  'tiqho3f6k6gqjjucwewakfvqyjmiu46q',
-  'bjtddvusgm23hci2bzarxllb7py7l7kk',
-  'tsrr3pkudaqmrgu7hdfft4camf656gro',
+  'qbpx5p6wazmzz56ccdbywlokfmmemw63',
+  'lapedzlayhtf2suupvhyc75utgu3boee',
+  '6dvymudmqi7wkcznefi5vdey7wbjtn42',
 ];
 
 type Result = { ok: boolean | null; detail: string };
@@ -251,7 +252,7 @@ const checks: Check[] = [
       'sesv2',
       'get-email-identity',
       '--email-identity',
-      SES_DOMAIN,
+      MAIL_DOMAIN,
       '--region',
       REGION,
     ])) as {
@@ -297,7 +298,7 @@ const checks: Check[] = [
       'ses',
       'get-identity-notification-attributes',
       '--identities',
-      SES_DOMAIN,
+      MAIL_DOMAIN,
       '--region',
       REGION,
     ])) as {
@@ -306,7 +307,7 @@ const checks: Check[] = [
         { BounceTopic?: string; ComplaintTopic?: string; ForwardingEnabled: boolean }
       >;
     };
-    const n = r.NotificationAttributes[SES_DOMAIN];
+    const n = r.NotificationAttributes[MAIL_DOMAIN];
     if (!n) return fail('no notification attributes for the domain');
     const problems: string[] = [];
     if (n.BounceTopic !== SES_FEEDBACK_TOPIC) problems.push(`bounce → ${n.BounceTopic ?? 'none'}`);
@@ -334,7 +335,7 @@ const checks: Check[] = [
         Condition?: { StringEquals?: Record<string, string> };
       }[];
     };
-    const identityArn = `arn:aws:ses:${REGION}:${ACCOUNT}:identity/${SES_DOMAIN}`;
+    const identityArn = `arn:aws:ses:${REGION}:${ACCOUNT}:identity/${MAIL_DOMAIN}`;
     const sesOk = policy.Statement.some(
       (s) =>
         s.Principal?.Service === 'ses.amazonaws.com' &&
@@ -348,7 +349,7 @@ const checks: Check[] = [
     if (confirmed < 1) problems.push('no confirmed subscription — nobody hears about bounces');
     return problems.length
       ? fail(problems.join('; '))
-      : pass(`policy scoped to ${SES_DOMAIN} · ${confirmed} confirmed`);
+      : pass(`policy scoped to ${MAIL_DOMAIN} · ${confirmed} confirmed`);
   }),
   awsCheck('SES production access', async () => {
     const r = (await aws(['sesv2', 'get-account', '--region', REGION])) as {
@@ -361,18 +362,22 @@ const checks: Check[] = [
       : skip(`SANDBOX (${q}) — verified recipients only`);
   }),
   // ---- DNS (docs/infra/CLOUDFLARE.md) ----
-  dnsCheck('NS at Cloudflare', 'NS', DOMAIN, (l) =>
+  dnsCheck('NS at Cloudflare', 'NS', MAIL_DOMAIN, (l) =>
     l.every((x) => /ns\.cloudflare\.com\.$/.test(x)) && l.length ? null : 'not Cloudflare',
   ),
+  // Cloudflare is the registrar too: it publishes DS once DNSSEC is switched on.
+  dnsCheck('DNSSEC: DS published', 'DS', MAIL_DOMAIN, (l) =>
+    l.length ? null : 'no DS record: DNSSEC is off or still pending',
+  ),
   ...DKIM_TOKENS.map((t, i) =>
-    dnsCheck(`DKIM CNAME ${i + 1}/3`, 'CNAME', `${t}._domainkey.${DOMAIN}`, (l) =>
+    dnsCheck(`DKIM CNAME ${i + 1}/3`, 'CNAME', `${t}._domainkey.${MAIL_DOMAIN}`, (l) =>
       l.includes(`${t}.dkim.amazonses.com.`) ? null : 'missing or wrong target (proxied?)',
     ),
   ),
-  dnsCheck('SPF on root: one record, Cloudflare + SES', 'TXT', DOMAIN, (l) => {
+  // Email Routing's own record. SES sends from mail., which has its own below.
+  dnsCheck('SPF on root: one record, Cloudflare', 'TXT', MAIL_DOMAIN, (l) => {
     const spf = l.filter((x) => x.includes('v=spf1'));
     if (spf.length !== 1) return `${spf.length} SPF records (must be exactly 1)`;
-    if (!spf[0]!.includes('include:amazonses.com')) return 'missing include:amazonses.com';
     if (!spf[0]!.includes('include:_spf.mx.cloudflare.net'))
       return 'missing include:_spf.mx.cloudflare.net';
     return null;
@@ -383,20 +388,21 @@ const checks: Check[] = [
       ? null
       : 'missing: Search Console loses the domain',
   ),
-  dnsCheck('DMARC published', 'TXT', `_dmarc.${DOMAIN}`, (l) =>
-    l.some((x) => x.includes('v=DMARC1')) ? null : 'no DMARC record',
-  ),
-  dnsCheck('MX root → Cloudflare Email Routing', 'MX', DOMAIN, (l) =>
+  dnsCheck('DMARC: one record', 'TXT', `_dmarc.${MAIL_DOMAIN}`, (l) => {
+    const dmarc = l.filter((x) => x.includes('v=DMARC1'));
+    return dmarc.length === 1 ? null : `${dmarc.length} DMARC records (must be exactly 1)`;
+  }),
+  dnsCheck('MX root → Cloudflare Email Routing', 'MX', MAIL_DOMAIN, (l) =>
     l.length === 3 && l.every((x) => /mx\.cloudflare\.net\.$/.test(x))
       ? null
       : 'expected 3 route*.mx.cloudflare.net',
   ),
-  dnsCheck('MAIL FROM MX', 'MX', `mail.${DOMAIN}`, (l) =>
+  dnsCheck('MAIL FROM MX', 'MX', `mail.${MAIL_DOMAIN}`, (l) =>
     l.some((x) => x.includes(`feedback-smtp.${REGION}.amazonses.com`))
       ? null
       : 'missing SES feedback MX',
   ),
-  dnsCheck('MAIL FROM SPF', 'TXT', `mail.${DOMAIN}`, (l) =>
+  dnsCheck('MAIL FROM SPF', 'TXT', `mail.${MAIL_DOMAIN}`, (l) =>
     l.some((x) => x.includes('include:amazonses.com')) ? null : 'missing SPF on mail.',
   ),
   // ADR-045: proxied, like the site, since the server accepts web traffic
@@ -462,7 +468,7 @@ const checks: Check[] = [
       const m = process.env.MAILER ?? '(unset → log)';
       const from = process.env.EMAIL_FROM ?? '';
       if (m === 'ses' && !/^[\x20-\x7e]*<[^>]+@ryyvex\.org>$/.test(from)) {
-        return fail(`EMAIL_FROM "${from}" — must be ASCII display name <user@${SES_DOMAIN}>`);
+        return fail(`EMAIL_FROM "${from}" — must be ASCII display name <user@${MAIL_DOMAIN}>`);
       }
       return pass(`MAILER=${m}${from ? ` · from ${from}` : ''}`);
     },

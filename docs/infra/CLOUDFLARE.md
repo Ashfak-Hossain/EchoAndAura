@@ -1,8 +1,8 @@
 # Cloudflare
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-08
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R3 sets up the ryyvex.org zone and R5 moves the rest (records, rules, R2, Pages, the relay Worker, Access) in `ops/terraform/cloudflare`.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 sets up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`). The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and Access.
 
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
 mail for `support@` (**Email Routing**), holds event cover images
@@ -12,8 +12,8 @@ Cloudflare does not run the ticketing app. Every DNS record that
 exists is in the table below — if a record is not here, it should not be
 in the zone. `pnpm infra:check` resolves each one.
 
-Sign-in: one account and one zone, owned by Raj's login (Bitwarden item
-`Cloudflare`). Since 2026-10-03 the developer is a member with their own
+Sign-in: one account, owned by Raj's login (Bitwarden item `Cloudflare`),
+holding ryyvex.org and, until it expires, the old domain. Since 2026-10-03 the developer is a member with their own
 login (Super Administrator, own 2FA): no shared password, and the audit
 log shows who changed what. Both logins have 2FA.
 
@@ -30,8 +30,8 @@ log shows who changed what. Both logins have 2FA.
 
 ## DNS — the authoritative record list
 
-**Terraform owns the records marked _TF_** (`ops/terraform/cloudflare/dns.tf`,
-ADR-062, since 2026-10-05). Change those in code, never in the dashboard;
+**Terraform owns the records marked _TF_** (`ryyvex.tf` in
+`ops/terraform/cloudflare/`, ADR-062; `dns.tf` still holds the old zone). Change those in code, never in the dashboard;
 see [TERRAFORM.md](TERRAFORM.md). The rest are read-only in Cloudflare:
 another Cloudflare product made them and edits them (Email Routing, Email
 Service, R2, the relay Worker).
@@ -46,15 +46,20 @@ Cloudflare's challenges off `deploy`'s `/api/*`, where GitHub's deploy
 call goes ([SERVER.md § 20](SERVER.md)). Traefik still renews its Let's
 Encrypt certificate: the HTTP challenge arrives through Cloudflare.
 
+**Not on ryyvex.org yet:** the `cf-bounce` rows arrive when Email Sending
+is onboarded (after R3), and the site's rows (`@` A, `www`, `deploy`,
+`media`, `relay`, `docs`) in R5. The `google-site-verification` row is the
+old domain's: Search Console gives ryyvex.org its own in R6.
+
 | Type  | Name (relative)                               | Content                                                                | Proxy    | Owner / purpose                                                                                                                               |
 | ----- | --------------------------------------------- | ---------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| CNAME | `tiqho3f6k6gqjjucwewakfvqyjmiu46q._domainkey` | `tiqho3f6k6gqjjucwewakfvqyjmiu46q.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (1 of 3) — signs outgoing mail                                                                                          |
-| CNAME | `bjtddvusgm23hci2bzarxllb7py7l7kk._domainkey` | `bjtddvusgm23hci2bzarxllb7py7l7kk.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (2 of 3)                                                                                                                |
-| CNAME | `tsrr3pkudaqmrgu7hdfft4camf656gro._domainkey` | `tsrr3pkudaqmrgu7hdfft4camf656gro.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (3 of 3)                                                                                                                |
-| TXT   | `@`                                           | `v=spf1 include:_spf.mx.cloudflare.net include:amazonses.com ~all`     | —        | **TF**. SPF for the root domain: Cloudflare Routing **and** SES. **One SPF record only** — merge, never add a second                          |
+| CNAME | `qbpx5p6wazmzz56ccdbywlokfmmemw63._domainkey` | `qbpx5p6wazmzz56ccdbywlokfmmemw63.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (1 of 3) — signs outgoing mail                                                                                          |
+| CNAME | `lapedzlayhtf2suupvhyc75utgu3boee._domainkey` | `lapedzlayhtf2suupvhyc75utgu3boee.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (2 of 3)                                                                                                                |
+| CNAME | `6dvymudmqi7wkcznefi5vdey7wbjtn42._domainkey` | `6dvymudmqi7wkcznefi5vdey7wbjtn42.dkim.amazonses.com`                  | DNS only | **TF**. SES Easy DKIM (3 of 3)                                                                                                                |
+| TXT   | `@`                                           | `v=spf1 include:_spf.mx.cloudflare.net ~all`                           | —        | SPF for the root domain, made by Email Routing. SES isn't in it: it sends from `mail`. **One SPF record only**, never add a second            |
 | TXT   | `@`                                           | `google-site-verification=S3DYisjK96_Pj68G62eYa0CZZ3q8k8pM1_e4FaRmDWU` | —        | **TF**. Google Search Console owns the domain property (ADR-042). Bing imported the site from it. **Deleting it drops Search Console access** |
 | TXT   | `_dmarc`                                      | `v=DMARC1; p=none; rua=mailto:support@ryyvex.org`                      | —        | **TF**. DMARC policy; reports to `support@`. Tighten to `p=quarantine` after a clean week (see runbook)                                       |
-| MX    | `@`                                           | `route1.mx.cloudflare.net` (51), `route2…` (65), `route3…` (78)        | —        | Cloudflare Email Routing — inbound mail                                                                                                       |
+| MX    | `@`                                           | `route1.mx.cloudflare.net` (4), `route2…` (92), `route3…` (29)         | —        | Cloudflare Email Routing — inbound mail                                                                                                       |
 | MX    | `mail`                                        | `feedback-smtp.ap-south-1.amazonses.com` (10)                          | —        | **TF**. SES custom MAIL FROM — bounces return to SES                                                                                          |
 | TXT   | `mail`                                        | `v=spf1 include:amazonses.com ~all`                                    | —        | **TF**. SPF for the MAIL FROM subdomain (aligns SPF with the From domain)                                                                     |
 | MX    | `cf-bounce`                                   | `route1.mx.cloudflare.net` (51), `route2…` (65), `route3…` (78)        | —        | Cloudflare Email Service bounces (ADR-057); added by Onboard Domain                                                                           |
@@ -86,15 +91,14 @@ flowchart LR
   dmarc["TXT _dmarc: p=none"] -->|DKIM aligned OR SPF aligned = pass| from
   subgraph in["Inbound (world → support@)"]
     mxroot["MX @ → route1/2/3.mx.cloudflare.net"] --> routing["Email Routing\nsupport@ → organizer Gmail"]
-    spfroot["TXT @: spf1 include:_spf.mx.cloudflare.net include:amazonses.com"] -.->|forwarded mail passes SPF| routing
+    spfroot["TXT @: spf1 include:_spf.mx.cloudflare.net"] -.->|forwarded mail passes SPF| routing
   end
 ```
 
 - **DKIM** is what makes DMARC pass; it is signed by SES with keys the
   three CNAMEs publish. Losing a CNAME = Gmail spam folder within hours.
-- **SPF on `@`** covers mail Cloudflare forwards _and_ SES; SES's own
-  envelope sender is on `mail.`, which is why that subdomain has its own
-  SPF and MX.
+- **SPF on `@`** covers the mail Cloudflare forwards. SES isn't in it:
+  its envelope sender is on `mail.`, which has its own SPF and MX.
 - **DMARC `p=none`** = report only. It still lets Gmail show "signed by
   ryyvex.org". `quarantine` is the goal once reports are clean.
 
@@ -349,7 +353,8 @@ Dokploy and deploy, or the web refuses every admin.
 
 ## DNSSEC
 
-**Terraform** (ADR-062): `ops/terraform/cloudflare/zone.tf → `cloudflare_zone_dnssec.this`, with `prevent_destroy``. Change it there and apply; a change made in the dashboard is undone by the next apply.
+**Terraform** (ADR-062): `cloudflare_zone_dnssec.ryyvex` in
+`ops/terraform/cloudflare/ryyvex.tf`, with `prevent_destroy`. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
 DNS → Settings → DNSSEC → **Enable**. The registrar is Cloudflare too, so
 the DS record is published for us; the status turns **Active** within
@@ -489,7 +494,8 @@ The beacon and its CSP entry go with it.
 
 ## Email Address Obfuscation: keep it off
 
-**Terraform** (ADR-062): `ops/terraform/cloudflare/zone.tf → `email_obfuscation`. A plan shows it if someone switches it back on`. Change it there and apply; a change made in the dashboard is undone by the next apply.
+**Terraform** (ADR-062): `ryyvex_email_obfuscation` in
+`ops/terraform/cloudflare/ryyvex.tf`. A plan shows it if someone switches it back on. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
 Security → Settings → Email Address Obfuscation is **off** (2026-10-04).
 When on, Cloudflare rewrites addresses in the HTML and injects a decoder
@@ -587,7 +593,8 @@ Cloudflare's account recovery with the 2FA backup codes in Bitwarden.
 ## Verify
 
 ```bash
-dig +short NS ryyvex.org                                  # <the pair R3 records>.ns.cloudflare.com
+dig +short NS ryyvex.org                                  # elisa and vicky.ns.cloudflare.com
+dig +short DS ryyvex.org                                  # one line once DNSSEC is active
 dig +short CNAME <token1>._domainkey.ryyvex.org   # …dkim.amazonses.com
 dig +short TXT ryyvex.org | grep spf1                      # exactly one line
 dig +short TXT _dmarc.ryyvex.org
@@ -653,3 +660,4 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-10-08 | D3B2 rollout verified at PR #73 merge `7b5bfcc` (ADR-067): Deploy run 37752597485 skipped images; owner-approved Publish docs run 37752597640 succeeded. Public checks confirmed docs source `7b5bfcc`, 200 pages/sitemap, real 404 and healthy web/worker at `89f0ac2`. No Cloudflare resource or credential change; [rollout evidence](DOCS_PUBLICATION.md#application-skip-and-docs-publication-confirmed-on-2026-10-08)                                                        |
 | 2026-10-12 | Email Sending daily limit raised from 200 to 2,000 on request; see [Email Sending limit](#email-sending-limit)                                                                                                                                                                                                                                                                                                                                                                     |
 | 2026-10-15 | Web Analytics site created by Terraform (ADR-077, `analytics.tf`): `auto_install = false`, 1 added. Token gained Account Settings Edit for that apply only, then back to Read; plan = No changes. Site token in Dokploy; live checks in [Web Analytics](#web-analytics-adr-077) passed                                                                                                                                                                                             |
+| 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `ryyvex.tf` adds the SES DKIM, MAIL FROM and DMARC records, email obfuscation off and DNSSEC for ryyvex.org. Before it, in the dashboard: DNSSEC enabled, `support@` forwarding checked with a test email, ryyvex.org added to the tokens `terraform` and `drift-check`. The apply follows the merge                                                                                                                                        |

@@ -192,13 +192,11 @@ instead of sending. Cost at this volume (~1,500/month) is cents; the first
    buyers who registered on the site. Bounces and complaints are handled
    by stopping sends to that address."_ Usually approved within 24 hours.
 
-**Cloudflare DNS (grey cloud / DNS-only for all of these):**
-
-| Type  | Name                  | Value                                             |
-| ----- | --------------------- | ------------------------------------------------- |
-| CNAME | `<token1>._domainkey` | `<token1>.dkim.amazonses.com` (×3 from SES)       |
-| TXT   | `@`                   | `v=spf1 include:amazonses.com ~all`               |
-| TXT   | `_dmarc`              | `v=DMARC1; p=none; rua=mailto:support@ryyvex.org` |
+**DNS:** don't add these records by hand. Terraform makes the DKIM, MAIL FROM
+and DMARC records
+([ryyvex.tf](../ops/terraform/cloudflare/ryyvex.tf)). Email Routing owns the
+SPF record on `@`; a second one would make both invalid. The full list is in
+[CLOUDFLARE.md → DNS](infra/CLOUDFLARE.md#dns--the-authoritative-record-list).
 
 The identity shows **Verified** a few minutes after the CNAMEs resolve.
 Tighten DMARC to `p=quarantine` after a week of clean reports.
