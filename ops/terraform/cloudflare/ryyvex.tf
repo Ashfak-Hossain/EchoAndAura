@@ -50,12 +50,6 @@ resource "cloudflare_zone_dnssec" "ryyvex" {
   }
 }
 
-# Delete once applied (TERRAFORM.md → What is managed).
-import {
-  to = cloudflare_zone_dnssec.ryyvex
-  id = data.cloudflare_zone.ryyvex.zone_id
-}
-
 # --- SES (outbound mail rollback, ADR-057) ---------------------------------
 # DNS only: proxying a DKIM CNAME or an MX host breaks it silently.
 
@@ -107,7 +101,8 @@ resource "cloudflare_dns_record" "ryyvex_mail_spf" {
 # --- Domain-wide mail policy ------------------------------------------------
 
 # Report only for now; tighten to p=quarantine (CLOUDFLARE.md runbook).
-# Exactly one _dmarc record: refuse the one Email Sending proposes.
+# Exactly one _dmarc record. Onboarding Email Sending proposes p=reject and
+# can't leave it out: check afterwards that it did not replace this one.
 resource "cloudflare_dns_record" "ryyvex_dmarc" {
   zone_id = local.ryyvex_zone_id
   name    = "_dmarc.${local.ryyvex_zone}"

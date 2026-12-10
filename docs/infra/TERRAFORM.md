@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10; R3 adds ryyvex.org's mail DNS (`cloudflare/ryyvex.tf`); the other Cloudflare resources keep the old names until R5.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10; R3 added ryyvex.org's mail DNS (`cloudflare/ryyvex.tf`), applied the same day; the other Cloudflare resources keep the old names until R5.
 
 Terraform keeps the Cloudflare and AWS set-up as code in
 `ops/terraform/` (ADR-062). Before Terraform, every setting was a click in
@@ -139,7 +139,7 @@ a `plan` that says no changes.
 | Folder        | File                 | Resources                                                                                                                                                        | Since               |
 | ------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
 | `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                              | 2026-10-05          |
-| `cloudflare/` | `ryyvex.tf`          | ryyvex.org: 6 mail records (3 SES DKIM, MAIL FROM MX and SPF, DMARC), email obfuscation (off), DNSSEC (on)                                                       | 2026-12-10 (code)   |
+| `cloudflare/` | `ryyvex.tf`          | ryyvex.org: 6 mail records (3 SES DKIM, MAIL FROM MX and SPF, DMARC), email obfuscation (off), DNSSEC (on)                                                       | 2026-12-10          |
 | `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.ryyvex.org`; destruction guards on both                                                  | 2026-10-08 verified |
 | `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                            | 2026-10-05          |
 | `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                             | 2026-10-05          |
@@ -328,3 +328,4 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: the AWS resources take their new names; both state backends use the AWS profile `ryyvex`; the drift role trusts the renamed repository. The apply, and the new role ARN in the `drift` environment, follow the merge                                                                                                                                        |
 | 2026-12-10 | R2 applied; plan = No changes. `AWS_DRIFT_ROLE_ARN` in the `drift` environment now names `ryyvex-drift-check`. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                      |
 | 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `cloudflare/ryyvex.tf`, 7 to add and DNSSEC to import. Both Cloudflare tokens gained the domain ryyvex.org, permissions unchanged. The apply follows the merge                                                                                                                                                                                              |
+| 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes; the `import` block deleted. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                                                     |
