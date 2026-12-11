@@ -35,7 +35,7 @@ const ALLOWED: Allowed[] = [
     until: 'kept',
     why: 'the changelog says where the old domain goes (it redirects until 2027-09-18)',
     path: /^CHANGELOG\.md$/,
-    line: /at echoandaura\.com\)|echoandaura\.com will redirect/,
+    line: /at echoandaura\.com\)|echoandaura\.com, redirects/,
   },
   {
     until: 'history',

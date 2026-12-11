@@ -9,20 +9,38 @@ detailed history.
 
 ## [Unreleased]
 
-### The brand
+## [2.0.0] - 2026-12-12
+
+The site becomes Ryyvex, at a new address and on a new server.
+
+### For buyers
 
 - **BREAKING: the site is now Ryyvex, at ryyvex.org** (formerly Echo & Aura,
   at echoandaura.com). Every page, email, ticket PDF and calendar file uses
   the new name. Tickets come from `tickets@ryyvex.org`, and questions go to
-  `support@ryyvex.org`. echoandaura.com will redirect to ryyvex.org. The
-  code, the images (`ryyvex-web`, `ryyvex-worker`) and the repository are
-  renamed too. The copy now says the shows are in Dhaka, and the share
+  `support@ryyvex.org`. The old address, echoandaura.com, redirects to
+  ryyvex.org. The copy now says the shows are in Dhaka, and the share
   image is a ticket stub.
 - A new logo for Ryyvex: a lowercase "r" with an echo of itself and the
   marigold dot, beside the "ryyvex" wordmark. It replaces the Echo & Aura
   logo on the site, the browser tab and app icons, the share image, the
   ticket emails and the ticket PDF. The colours and the rest of the look
   stay the same.
+- Visits to the public pages are counted with Cloudflare Web Analytics,
+  without cookies. It never runs on the registration form, order or ticket
+  pages, or a buyer's account, and the privacy policy says what it records.
+
+### For the organizer
+
+- **BREAKING: the admin area moves with the site**, to ryyvex.org/admin. The
+  new server starts with an empty database; there was no data to carry over
+  from the old one.
+- The off-site backup can now be restored on purpose, as a drill to run
+  monthly and before every event. It rebuilds the newest copy in a throwaway
+  database on the server and checks it against the live one, orders and
+  audit trail included. A backup that would not restore is found before it
+  is needed.
+- The site comes back by itself after the server restarts.
 
 ### The code
 
@@ -31,13 +49,6 @@ detailed history.
   this change, the unreleased code on `main` was offered under the GNU Affero
   General Public License 3.0. That offer ended for anything published later;
   copies taken in that window keep it.
-
-### Reliability
-
-- The off-site backup is now restored on purpose, monthly and before every
-  event: a drill rebuilds the newest copy in a throwaway database on the
-  server and checks it against the live one, orders and audit trail
-  included. A backup that would not restore is found before it is needed.
 
 ### Security
 
@@ -56,6 +67,20 @@ noted. None is known to have been used against the site.
   CVE-2026-105482, CVE-2026-105483, CVE-2026-111497 (high);
   CVE-2026-105481, CVE-2026-106072, CVE-2026-106074 (medium);
   CVE-2026-106070, CVE-2026-106071, CVE-2026-106073 (low).
+- **Node.js** 26.12.1 → 26.13.1, the next security release, patched on
+  2026-11-15: CVE-2026-123863, CVE-2026-123864, CVE-2026-123865,
+  CVE-2026-123866, CVE-2026-123872, CVE-2026-123874, CVE-2026-126051 (high);
+  CVE-2026-123828, CVE-2026-123867, CVE-2026-123868, CVE-2026-123871,
+  CVE-2026-123875, CVE-2026-123877 (medium); CVE-2026-123829,
+  CVE-2026-123862 (low). Most are in Node's HTTP/2 and TLS code; visitors
+  reach the site through a proxy, which handles TLS for it.
+- **Node.js** 26.13.1 → 26.15.0, the next security release, patched in
+  December 2026, again mostly HTTP/2 and TLS: CVE-2026-143941,
+  CVE-2026-143942, CVE-2026-143943, CVE-2026-143948 (high);
+  CVE-2026-143884, CVE-2026-143936, CVE-2026-143937, CVE-2026-143938,
+  CVE-2026-143940, CVE-2026-143946, CVE-2026-143947, CVE-2026-143949,
+  CVE-2026-144275, CVE-2026-144276, CVE-2026-144277, CVE-2026-144283
+  (medium); CVE-2026-123873 (low).
 - **zod** 4.6.5 → 4.6.6: oversized input could exhaust memory during
   validation (CVE-2023-54404, GHSA-mrhx-c7xc-m3w5).
 - **nodemailer** 10.0.16 → 10.1.4: three email-address parsing flaws
@@ -72,16 +97,22 @@ noted. None is known to have been used against the site.
 - Patched in November 2026, also never fed outside input: **glob**
   13.0.6 → 14.0.6 and **minimatch** 10.2.6 → 11.0.8, which come with the
   error-reporting (Sentry) and email libraries and run only at build time
-  and in the email-preview tool (GHSA-3g3m-2fjr-6pw4, GHSA-g3hv-75wg-m249).
+  and in the email-preview tool (CVE-2026-118773, CVE-2026-118764,
+  CVE-2026-144291, CVE-2026-137196, CVE-2026-140006).
+- Patched in December 2026, and never run by the site either: **engine.io**
+  6.6.11 → 6.6.13 (CVE-2026-137200, CVE-2026-144306) and **ws** 8.21 → 8.23.2
+  (CVE-2026-140009, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr), which come
+  with the email-preview and error-reporting libraries, and **minimatch**
+  11.0.8 → 11.0.12 (CVE-2026-141514).
 - **Next.js** 16.4.1 → 16.4.5 in the site and the developer docs, patched
   in November 2026. An SVG check bypass in the image optimizer
-  (GHSA-7qx7-33qx-rqx2): the optimizer fetches only from the site's own
+  (CVE-2026-119347): the optimizer fetches only from the site's own
   storage, whose only SVGs are sponsor logos the organizer uploads, cleaned
   on upload. Two flaws need features the site doesn't use: cookie exposure
-  on Edge-runtime routes (GHSA-f3mh-rxg3-f5g2) and response mix-ups when a
-  route forwards a fetched response (GHSA-pc58-hwjq-p385). So do four cache
-  leaks in `use cache` and Cache Components (GHSA-rhh4-g77r-r9qj, GHSA-vvgp-ww4w-46vf,
-  GHSA-vc7v-qv4w-wrv8, GHSA-mfr8-8qww-v76h).
+  on Edge-runtime routes (CVE-2026-119346) and response mix-ups when a
+  route forwards a fetched response (CVE-2026-119348). So do four cache
+  leaks in `use cache` and Cache Components (CVE-2026-119349, CVE-2026-119350,
+  CVE-2026-119351, CVE-2026-119790).
 
 ## [1.0.0] - 2026-10-14
 
@@ -140,5 +171,6 @@ ADR-071).
   disk alerts; private error tracking; images scanned for critical
   vulnerabilities before every deploy.
 
-[Unreleased]: https://github.com/Ashfak-Hossain/ryyvex/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Ashfak-Hossain/ryyvex/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Ashfak-Hossain/ryyvex/releases/tag/v2.0.0
 [1.0.0]: https://github.com/Ashfak-Hossain/ryyvex/releases/tag/v1.0.0
