@@ -19,7 +19,7 @@
 
 # ADR-081: literal FROM references let Dependabot update both Dockerfiles
 # together. Keep both production stages and the dev image on this digest.
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS base
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
 # Node 25+ ships without corepack. pnpm has no dependencies, so its registry
 # tarball is the whole tool: ADD checks its sha256 before anything runs it
 # (ADR-084); a global npm install cannot be pinned by hash. Keep this block the
@@ -114,7 +114,7 @@ RUN for entry in $(ls -A .next-build/standalone); do \
 
 # ---- plain Node runtime, without build tooling ----------------------------
 # Start fresh, not from base: pnpm belongs only in the build stages.
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS runtime-base
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime-base
 # The runtimes run node only. npm ships dependencies the app never uses,
 # which otherwise become findings in both runtime image scans (9.9).
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \

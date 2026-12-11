@@ -69,7 +69,7 @@ overrides:
   # October 2026 audit patches, kept within each consumer's existing major.
   # DOMPurify: template/shadow-root, hook and XHTML bypasses; body-parser:
   # compressed-body denial of service; fast-uri: scheme/host/path confusion.
-  'dompurify@3': 3.4.17
+  'dompurify@3': 3.5.1
   'body-parser@2': 2.4.0
   'fast-uri@3': 3.1.9
   # Both maintained undici majors need their own patch: replacing 6 with 7
@@ -83,5 +83,9 @@ overrides:
   # ts-morph) call only `minimatch(path, pattern)`, which 11 keeps. 11 drops
   # `makeRe` and the `AST` export, so scope the override to these parents, and
   # drop it once both ask for ^11 themselves.
-  '@typescript-eslint/typescript-estree>minimatch': 11.0.8
-  '@ts-morph/common>minimatch': 11.0.8
+  '@typescript-eslint/typescript-estree>minimatch': 11.0.12
+  '@ts-morph/common>minimatch': 11.0.12
+  # ws memory exhaustion and a frame-parsing crash (GHSA-37g9-w4hg-h9qr,
+  # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr). Miniflare pins 8.21.0 exactly
+  # and socket.io-adapter asks for ~8.21.0, so neither can reach the fix.
+  'ws@8': 8.23.2
