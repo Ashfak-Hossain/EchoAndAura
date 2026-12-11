@@ -612,6 +612,34 @@ docker exec ryyvex-app-oypxeh-web-1 node -e "fetch('http://127.0.0.1:3000/api/he
 - HSTS: Cloudflare's setting stays off; the app sends its own header
   since ADR-043 (a year, subdomains included, no preload).
 
+**The site's domain, in Dokploy.** The records are Terraform's
+(`ops/terraform/cloudflare/ryyvex.tf`: `@` → `163.128.216.30` and `www`,
+both proxied). Apply them first, then check from a laptop, because Let's
+Encrypt allows only 5 failed tries an hour:
+`curl -sI http://ryyvex.org/.well-known/acme-challenge/x` must answer
+Traefik's 404 and **not** redirect.
+
+1. Dokploy → project `ryyvex` → `ryyvex-app` → **Domains** → Add Domain:
+
+   | Field          | Value         |
+   | -------------- | ------------- |
+   | Service Name   | `web`         |
+   | Host           | `ryyvex.org`  |
+   | Path           | `/`           |
+   | Container Port | `3000`        |
+   | HTTPS          | on            |
+   | Certificate    | Let's Encrypt |
+
+   Only the bare domain: Cloudflare redirects `www` before it gets here.
+
+2. **Deploy** the app. The domain becomes labels on the `web` container, so
+   it does nothing until then. Traefik fetches the certificate by itself.
+
+**Check** (from a laptop): `curl -s https://ryyvex.org/api/health` answers
+with everything `true`. Cloudflare's error 526 means the server has no valid
+certificate yet, and 404 means Traefik has no such domain. **Undo:** delete the
+domain in Dokploy and deploy; the site is off again.
+
 **Traefik trusts Cloudflare's forwarded headers.** The app rate-limits by
 the first address in `X-Forwarded-For` (`src/lib/request-ip.ts`). By
 default Traefik trusts nobody's forwarded headers: it would replace
@@ -1342,8 +1370,8 @@ Dashed: by hand. In order:
    (`docker restart dokploy-traefik`) and run the playbook again: it must
    finish with `failed=0`, and `pnpm ansible check production` with
    **`changed=0`**.
-5. Section 9: point `deploy` at the new IP (Terraform,
-   `ops/terraform/cloudflare/ryyvex.tf`; and the IP in this
+5. Section 9: point the site and `deploy` at the new IP (Terraform,
+   `ryyvex_server_ip` in `ops/terraform/cloudflare/ryyvex.tf`; and the IP in this
    file, CLOUDFLARE.md, `scripts/infra-check.ts` and
    `.claude/hooks/guard-bash.sh`), set the Server Domain, remove the 3000
    publish. Then let the new IP send email, or **no ticket email goes
@@ -1359,7 +1387,8 @@ Dashed: by hand. In order:
    `scripts/restore-drill.ts` and its test, the `/prod-check` and
    `/event-ready` commands, and the URLs in Bitwarden.
 7. Section 11: the Compose app and its Environment, from Bitwarden. Put
-   its new compose ID in GitHub's `DOKPLOY_COMPOSE_ID` secret.
+   its new compose ID in GitHub's `DOKPLOY_COMPOSE_ID` secret. Then set the
+   site's domain in Dokploy (section 13).
 8. Deploy: GitHub → Actions → Deploy → Run workflow (branch `main`).
    Check as in section 12. If you started with no backup to restore, now
    run `app-role.sql` again (section 19, step 3), create the admin

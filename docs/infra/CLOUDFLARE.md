@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 set up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`), applied 2026-12-10. The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and the Access app `Admin`.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target. Mail, the dashboard, R2 and Turnstile are live on ryyvex.org. The rest is in code and goes live in R5: the site's records and rules, the docs site, the gate relay, Web Analytics and the Access app `Admin`.
 
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
 mail for `support@` (**Email Routing**), holds event cover images
@@ -31,15 +31,14 @@ log shows who changed what. Both logins have 2FA.
 ## DNS — the authoritative record list
 
 **Terraform owns the records marked _TF_** (`ryyvex.tf` in
-`ops/terraform/cloudflare/`, ADR-062; `dns.tf` still holds the old zone,
+`ops/terraform/cloudflare/`, ADR-062; `old_zone.tf` holds the old domain,
 its site and dashboard records parked at `192.0.2.1`). Change those in code, never in the dashboard;
 see [TERRAFORM.md](TERRAFORM.md). The rest are read-only in Cloudflare:
 another Cloudflare product made them and edits them (Email Routing, Email
 Service, R2, the relay Worker).
 
 All mail records are **DNS only** (grey cloud). Proxying a DKIM CNAME or
-an MX host breaks it silently. The app's own `A`/`AAAA` records arrive
-with deployment (Phase 6) and are proxied, like `media` (R2).
+an MX host breaks it silently. Everything a browser opens is proxied.
 `deploy`, the Dokploy dashboard, was DNS only until 2026-09-29. It is
 proxied now (ADR-045): the server answers web traffic from Cloudflare
 only, so a DNS-only record would lead nowhere. A WAF custom rule keeps
@@ -48,9 +47,9 @@ call goes ([SERVER.md § 20](SERVER.md)). Let's Encrypt's check reaches
 Traefik through Cloudflare, on a path Access leaves open
 ([ADR-093](../decisions/093-certificate-check-through-access.md)).
 
-**Not on ryyvex.org yet:** the site's rows (`@` A, `www`,
-`relay`, `docs`) arrive in R5. The `google-site-verification` row is the
-old domain's: Search Console gives ryyvex.org its own in R6.
+**Not on ryyvex.org yet:** the rows `@` A, `www` and `docs` arrive with
+R5's apply, and `relay` with the Worker's first deploy. The
+`google-site-verification` row is the old domain's: Search Console gives ryyvex.org its own in R6.
 
 | Type  | Name (relative)                               | Content                                                                | Proxy    | Owner / purpose                                                                                                                               |
 | ----- | --------------------------------------------- | ---------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -68,11 +67,11 @@ old domain's: Search Console gives ryyvex.org its own in R6.
 | TXT   | `cf-bounce._domainkey`                        | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…` (2048-bit key)            | —        | Cloudflare Email Service DKIM — signs outgoing mail as `ryyvex.org`                                                                           |
 | TXT   | `cf2024-1._domainkey`                         | `v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqh…`                           | —        | Cloudflare's own DKIM key for mail it sends or forwards as `ryyvex.org`; read-only, Cloudflare owns it                                        |
 | A     | `@`                                           | `163.128.216.30`                                                       | Proxied  | **TF**. The site. Proxied: the origin answers Cloudflare only (ADR-045)                                                                       |
-| CNAME | `www`                                         | `ryyvex.org`                                                           | Proxied  | **TF**. `www` reaches the same site                                                                                                           |
+| CNAME | `www`                                         | `ryyvex.org`                                                           | Proxied  | **TF**. Redirects to the bare domain (Redirect rules)                                                                                         |
 | A     | `deploy`                                      | `163.128.216.30`                                                       | Proxied  | **TF**. the Dokploy dashboard and its API (GitHub's Deploy workflow calls it). Added 2026-09-27; proxied 2026-09-29 (ADR-045)                 |
 | R2    | `media`                                       | the `ryyvex-media` bucket                                              | Proxied  | public covers and sponsor logos (`R2_PUBLIC_URL`). Created and managed by R2's Custom Domains; edit it there, not in DNS. Added 2026-09-27    |
 | AAAA  | `relay`                                       | `100::` (a Worker route)                                               | Proxied  | the gate relay Worker (ADR-058). Created by `wrangler`'s custom domain; read-only here                                                        |
-| CNAME | `docs`                                        | `echoandaura-docs.pages.dev`                                           | Proxied  | **TF**. Static developer docs; Pages association and CNAME owner-applied, live HTTPS verified on 2026-10-08 (ADR-065)                         |
+| CNAME | `docs`                                        | `ryyvex-docs.pages.dev`                                                | Proxied  | **TF**. The developer docs, on Pages (ADR-065)                                                                                                |
 
 Cloudflare also keeps a hidden `_cf-…` TXT for Email Routing ownership;
 leave it.
@@ -188,19 +187,16 @@ How uploads work end-to-end: [../systems/STORAGE.md](../systems/STORAGE.md)
 
 Security → WAF → Custom rules. Free plan: up to 5 rules.
 
-**Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `waf_custom`. Terraform owns the whole list: a rule added only in the dashboard is deleted`. Change it there and apply; a change made in the dashboard is undone by the next apply.
+**Terraform** (ADR-062): `ryyvex_waf_custom` in `ops/terraform/cloudflare/rules.tf`. Terraform owns the whole list: a rule added only in the dashboard is deleted by the next apply.
 
-| Rule                                        | Expression                                                                                                                | Action                                                                                     | Why                                                                                                                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `deploy API - no challenges`                | `(http.host eq "deploy.ryyvex.org" and starts_with(http.request.uri.path, "/api/"))`                                      | Skip: remaining custom rules, Browser Integrity Check, Security Level, User Agent Blocking | GitHub's deploy call is a script, not a browser; a challenge would fail every deploy. Dokploy's API key still guards it (ADR-045)                                                               |
-| `deploy - certificate check over http only` | `(http.host eq "deploy.ryyvex.org" and ssl and starts_with(lower(http.request.uri.path), "/.well-known/acme-challenge"))` | Block                                                                                      | Access leaves this path open for Let's Encrypt, which asks over plain HTTP. Over HTTPS it would reach Dokploy with no sign-in ([ADR-093](../decisions/093-certificate-check-through-access.md)) |
+In this order:
 
-Two more rules (ADR-050), in this order below the skip rule:
-
-| Rule                             | Expression                                                                                                                                                                                                               | Action            | State                                     | Why                                                                                                                                                                          |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `block scanners`                 | `(http.host eq "ryyvex.org" and (starts_with(http.request.uri.path, "/wp-") or ends_with(http.request.uri.path, ".php") or starts_with(http.request.uri.path, "/.env") or starts_with(http.request.uri.path, "/.git")))` | Block             | **on**                                    | Bots probing for WordPress, PHP and leaked files. The app has none of these; refusing them at the edge keeps them off the server and out of the logs                         |
-| `emergency - outside Bangladesh` | `(http.host eq "ryyvex.org" and ip.src.country ne "BD" and not starts_with(http.request.uri.path, "/_next/"))`                                                                                                           | Managed Challenge | **off** (switch on only during an attack) | One click during a flood from abroad: visitors outside Bangladesh get a Cloudflare check first. [RUNBOOK → The site is under attack](../RUNBOOK.md#the-site-is-under-attack) |
+| Rule                                        | Expression                                                                                                                                                                                                               | Action                                                                                     | Why                                                                                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `deploy API - no challenges`                | `(http.host eq "deploy.ryyvex.org" and starts_with(http.request.uri.path, "/api/"))`                                                                                                                                     | Skip: remaining custom rules, Browser Integrity Check, Security Level, User Agent Blocking | GitHub's deploy call is a script, not a browser; a challenge would fail every deploy. Dokploy's API key still guards it (ADR-045)                                                               |
+| `deploy - certificate check over http only` | `(http.host eq "deploy.ryyvex.org" and ssl and starts_with(lower(http.request.uri.path), "/.well-known/acme-challenge"))`                                                                                                | Block                                                                                      | Access leaves this path open for Let's Encrypt, which asks over plain HTTP. Over HTTPS it would reach Dokploy with no sign-in ([ADR-093](../decisions/093-certificate-check-through-access.md)) |
+| `block scanners`                            | `(http.host eq "ryyvex.org" and (starts_with(http.request.uri.path, "/wp-") or ends_with(http.request.uri.path, ".php") or starts_with(http.request.uri.path, "/.env") or starts_with(http.request.uri.path, "/.git")))` | Block                                                                                      | Bots probing for WordPress, PHP and leaked files. The app has none of these; refusing them at the edge keeps them off the server and out of the logs (ADR-050)                                  |
+| `emergency - outside Bangladesh`            | `(http.host eq "ryyvex.org" and ip.src.country ne "BD" and not starts_with(http.request.uri.path, "/_next/"))`                                                                                                           | Managed Challenge. **Off**: switch it on only during an attack                             | One click during a flood from abroad: visitors outside Bangladesh get a Cloudflare check first. [RUNBOOK → The site is under attack](../RUNBOOK.md#the-site-is-under-attack) (ADR-050)          |
 
 Bot Fight Mode (Security → Bots) stays **off**: on the free plan it can't
 be skipped for a path, and it would challenge the deploy call.
@@ -210,7 +206,7 @@ be skipped for a path, and it would challenge the deploy call.
 Security → WAF → Rate limiting rules. The configured rule matches host and
 URL path, is counted per IP over 10 seconds, and blocks for 10 seconds.
 
-**Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `rate_limit``. Change it there and apply; a change made in the dashboard is undone by the next apply.
+**Terraform** (ADR-062): `ryyvex_rate_limit` in `ops/terraform/cloudflare/rules.tf`. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
 | Rule                   | Expression                                                                               | Rate                        | Action         | Why                                                                                           |
 | ---------------------- | ---------------------------------------------------------------------------------------- | --------------------------- | -------------- | --------------------------------------------------------------------------------------------- |
@@ -234,15 +230,15 @@ URL path, is counted per IP over 10 seconds, and blocks for 10 seconds.
 ## Developer docs (ADR-065)
 
 `docs.ryyvex.org` serves the public learning collection from the static
-Direct Upload project `echoandaura-docs`, not the VPS. Terraform owns the
+Direct Upload project `ryyvex-docs`, not the VPS. Terraform owns the
 project, its Pages domain association and the proxied DNS CNAME. GitHub's
 separate **Publish docs** workflow uploads a checked CI export; Cloudflare
 does not build the site and has no app credentials or runtime bindings.
 
-Production hosting and live HTTPS/browser checks were confirmed on 2026-10-08.
-The owner applied both reviewed hosting stages and explicitly confirmed
-`No changes` plans. Keep `TF_VAR_docs_custom_domain_enabled=true` locally after
-attachment. PR #71's approved preview and post-merge production publication
+On the old domain, production hosting and live HTTPS/browser checks were
+confirmed on 2026-10-08. The owner applied both reviewed hosting stages and
+explicitly confirmed `No changes` plans. Until R6 removes that host, keep
+`TF_VAR_docs_custom_domain_enabled=true` locally. PR #71's approved preview and post-merge production publication
 passed live checks; older history entries precede that preview evidence.
 D3B1's first production run confirmed merge `89f0ac2`. D3B2 uses that public,
 credential-free evidence to filter known non-runtime-only changes. Its first
@@ -374,10 +370,16 @@ use the bare domain. It only works while the `www` record stays **proxied**.
 Made 2026-09-27 from Cloudflare's template; it was missing from this page
 until Terraform found it (2026-10-05).
 
-**Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `redirect``. Change it there and apply; a change made in the dashboard is undone by the next apply.
+**Terraform** (ADR-062): `ryyvex_redirect` in `ops/terraform/cloudflare/rules.tf`. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
 **Check it:** `curl -sI https://www.ryyvex.org/faq?x=1 | grep -iE '^(HTTP|location)'`
 → `301` and `location: https://ryyvex.org/faq?x=1`.
+
+**The old domain** redirects the same way until it expires on 2027-09-18:
+the bare domain and `www` to `ryyvex.org/<path>`, its `docs` host to
+`docs.ryyvex.org/<path>`. The rules are `redirect` in
+`ops/terraform/cloudflare/old_zone.tf`, and the old records must stay
+**proxied** too. `pnpm infra:check` tests every redirect.
 
 ## Cache rules (ADR-056)
 
@@ -385,7 +387,7 @@ Public pages are served from the Cloudflare edge for 30 seconds to
 visitors who are not signed in. Caching → Cache Rules →
 `public pages for anonymous visitors`.
 
-**Terraform** (ADR-062): `ops/terraform/cloudflare/rules.tf → `cache``. Change it there and apply; a change made in the dashboard is undone by the next apply.
+**Terraform** (ADR-062): `ryyvex_cache` in `ops/terraform/cloudflare/rules.tf`. Change it there and apply; a change made in the dashboard is undone by the next apply.
 
 ```
 (http.host eq "ryyvex.org"
@@ -415,7 +417,7 @@ pages go back to ~170 ms first byte.
 
 ## Gate relay (ADR-058)
 
-The Worker `echoandaura-relay` at `relay.ryyvex.org`: one Durable
+The Worker `ryyvex-relay` at `relay.ryyvex.org`: one Durable
 Object room per event that passes check-ins between door phones live, and
 keeps doing so when our server is down. Code and config in `relay/`
 (`wrangler.toml`). Needs Workers Paid (bought 2026-10-04). Deployed by
@@ -446,7 +448,7 @@ reconnect by themselves and re-send what they claimed.
 
 **Logs:** the relay's invocation logs are off (`wrangler.toml`): a door
 phone's pass rides in a request header and must not land in Cloudflare's
-logs. Errors still show in Workers → `echoandaura-relay` → Logs.
+logs. Errors still show in Workers → `ryyvex-relay` → Logs.
 
 **Rotate the secret:** new secret in Bitwarden → step 4 → step 5. Phones
 reconnect with the pass from their next list download (within a minute);
@@ -675,3 +677,4 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-12-11 | R2 key for `ryyvex-media` created and saved in Bitwarden (`Cloudflare R2 token`). The old keys for `echoandaura-media` and `echoandaura-backups`, which were on the dead server, are deleted. Reported by the owner; the app's first upload will prove the new key                                                                                                                                                                                                                 |
 | 2026-12-11 | Turnstile widget `ryyvex forms` (`ryyvex.org`, Managed, no pre-clearance) created, its keys in Bitwarden; the old widget `echoandaura forms` deleted. Reported by the owner; the live forms will prove the keys                                                                                                                                                                                                                                                                    |
 | 2026-12-11 | Email Sending: account API token `ryyvex-worker-email` (Email Sending Edit only, from `163.128.216.30` only: the containers have no IPv6; no expiry), saved in Bitwarden; the old token `echoandaura-worker-email` deleted. Reported by the owner; the first email will prove the token                                                                                                                                                                                            |
+| 2026-12-11 | R5 of the Ryyvex move (ADR-092), code: ryyvex.org gets its site, `www` and `docs` records, WAF, rate-limit, cache and redirect rules, the Pages project `ryyvex-docs` and a Web Analytics site; the Access app `Admin` moves to `ryyvex.org/admin`; the old domain redirects to the new one. The Worker becomes `ryyvex-relay`. The apply and the relay's deploy follow the merge                                                                                                  |

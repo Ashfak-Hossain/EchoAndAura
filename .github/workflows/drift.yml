@@ -74,8 +74,8 @@ jobs:
           TF_VAR_cloudflare_zone_id: ${{ secrets.TF_VAR_CLOUDFLARE_ZONE_ID }}
           TF_VAR_access_admin_emails: ${{ secrets.TF_VAR_ACCESS_ADMIN_EMAILS }}
           TF_VAR_access_developer_emails: ${{ secrets.TF_VAR_ACCESS_DEVELOPER_EMAILS }}
-          # The docs domain is live; the laptop's .env says true as well
-          # (TERRAFORM.md). If they ever differ, every week reports drift.
+          # The old docs domain stays attached until R6; the laptop's .env says
+          # true as well (TERRAFORM.md). If they differ, every week reports drift.
           TF_VAR_docs_custom_domain_enabled: 'true'
         run: ops/terraform/drift-plan.sh cloudflare
 

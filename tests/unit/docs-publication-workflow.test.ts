@@ -107,7 +107,7 @@ describe('docs publication trust boundary', () => {
     expect(steps.at(-2).id).toBe('current');
     expect(steps.at(-1).if).toContain("steps.current.outputs.publish == 'true'");
     expect(steps.at(-1).run).toContain('--branch="$DOCS_BRANCH"');
-    expect(steps.at(-1).run).toContain('--project-name=echoandaura-docs');
+    expect(steps.at(-1).run).toContain('--project-name=ryyvex-docs');
     expect(steps.at(-1).run).toContain('test -n "$CLOUDFLARE_API_TOKEN"');
     expect(steps.at(-1).run).toContain('node "$GITHUB_WORKSPACE/.github/scripts/docs-project.mjs"');
   });

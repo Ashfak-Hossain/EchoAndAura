@@ -21,7 +21,7 @@ export function validateProject(data) {
   const project = data?.result;
   if (
     data?.success !== true ||
-    project?.name !== 'echoandaura-docs' ||
+    project?.name !== 'ryyvex-docs' ||
     project.production_branch !== 'main' ||
     project.source != null ||
     project.uses_functions === true
@@ -45,7 +45,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   // GET only. Never let the uploader create a project or delegate a missing
   // Pages project to Workers. Never print the account, token or response body.
   const response = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/echoandaura-docs`,
+    `https://api.cloudflare.com/client/v4/accounts/${account}/pages/projects/ryyvex-docs`,
     {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(15000),

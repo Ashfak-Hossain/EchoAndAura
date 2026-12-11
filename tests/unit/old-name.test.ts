@@ -18,7 +18,7 @@ const OLD_JS = new RegExp(OLD.replaceAll('[:space:]', '\\s'), 'i');
 
 type Allowed = {
   /** The slice of the move that removes it (notes/PHASES.md), or why it stays. */
-  until: 'R5' | 'kept' | 'history';
+  until: 'R6' | 'kept' | 'history';
   why: string;
   path?: RegExp;
   line?: RegExp;
@@ -73,21 +73,30 @@ const ALLOWED: Allowed[] = [
     line: /or the older echoandaura/,
   },
 
-  // R5: Cloudflare.
+  // R6: what is left of the old domain.
   {
-    until: 'R5',
-    why: 'the check proves what is live: the site rows move in R5',
+    until: 'R6',
+    why: "Search Console's record, and the redirect the check proves",
     path: /^scripts\/infra-check\.ts$/,
-    line: /^const DOMAIN = /,
+    line: /^const OLD_DOMAIN = /,
   },
   {
-    until: 'R5',
-    why: 'Cloudflare Terraform: the old zone, until R5 moves the rest',
-    path: /^ops\/terraform\/cloudflare\//,
+    until: 'R6',
+    why: 'Cloudflare Terraform: the old zone',
+    path: /^ops\/terraform\/cloudflare\/old_zone\.tf$/,
   },
-  { until: 'R5', why: 'the gate relay Worker and its route', path: /^relay\/wrangler\.toml$/ },
-  { until: 'R5', why: 'the gate relay Worker', line: /echoandaura-relay/ },
-  { until: 'R5', why: 'the docs Pages project', line: /echoandaura-docs(?![\w-])/ },
+  {
+    until: 'R6',
+    why: "the old zone's id",
+    path: /^ops\/terraform\/cloudflare\/variables\.tf$/,
+    line: /Zone id of the old domain/,
+  },
+  {
+    until: 'R6',
+    why: 'the old dashboard, behind Access while its record exists',
+    path: /^ops\/terraform\/cloudflare\/access\.tf$/,
+    line: /uri = "deploy\.echoandaura\.com"/,
+  },
 ];
 
 type Hit = { path: string; line: string };

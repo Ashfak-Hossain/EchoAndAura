@@ -71,9 +71,9 @@ resource "cloudflare_zero_trust_access_application" "admin" {
   account_id = var.cloudflare_account_id
   name       = "Admin"
   type       = "self_hosted"
-  domain     = "echoandaura.com/admin"
+  domain     = "${local.ryyvex_zone}/admin"
   destinations = [
-    { type = "public", uri = "echoandaura.com/admin" },
+    { type = "public", uri = "${local.ryyvex_zone}/admin" },
   ]
   policies = [
     { id = cloudflare_zero_trust_access_policy.admins.id, precedence = 1 },
@@ -124,7 +124,7 @@ resource "cloudflare_zero_trust_access_application" "dokploy" {
 # above would answer it with the sign-in page, and the certificate could
 # never be issued or renewed. The longer path wins over the gate, for this
 # path only. It is open over plain HTTP, where Traefik answers; a WAF rule
-# in ryyvex.tf refuses it over HTTPS, where Dokploy would.
+# in rules.tf refuses it over HTTPS, where Dokploy would.
 resource "cloudflare_zero_trust_access_application" "dokploy_certificate" {
   account_id = var.cloudflare_account_id
   name       = "Dokploy certificate check"

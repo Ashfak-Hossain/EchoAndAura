@@ -1,9 +1,9 @@
 # ADR-065: Terraform owns the hosting container; CI uploads checked static
 # files. No `source` means Direct Upload, not a second build in Cloudflare.
 # Never add app credentials or Functions bindings to this project.
-resource "cloudflare_pages_project" "docs" {
+resource "cloudflare_pages_project" "ryyvex_docs" {
   account_id        = var.cloudflare_account_id
-  name              = "echoandaura-docs"
+  name              = "ryyvex-docs"
   production_branch = "main"
 
   lifecycle {
@@ -11,14 +11,12 @@ resource "cloudflare_pages_project" "docs" {
   }
 }
 
-# Attach the hostname only after the first checked production upload works
-# at the project's pages.dev address. This API does NOT create the CNAME;
-# dns.tf owns it explicitly, after this association (provider 5.26.0).
-resource "cloudflare_pages_domain" "docs" {
-  count        = var.docs_custom_domain_enabled ? 1 : 0
+# Attaching the hostname does NOT create its DNS record; ryyvex.tf owns that
+# one, after this (provider 5.26.0).
+resource "cloudflare_pages_domain" "ryyvex_docs" {
   account_id   = var.cloudflare_account_id
-  project_name = cloudflare_pages_project.docs.name
-  name         = "docs.${local.zone}"
+  project_name = cloudflare_pages_project.ryyvex_docs.name
+  name         = "docs.${local.ryyvex_zone}"
 
   lifecycle {
     prevent_destroy = true
