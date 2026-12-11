@@ -1,6 +1,6 @@
 {
   "name": "ryyvex",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Ticketing for Ryyvex, Dhaka: bKash payment with manual verification, emailed tickets and an offline-capable door scanner.",
   "keywords": [
