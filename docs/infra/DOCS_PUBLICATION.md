@@ -1,6 +1,6 @@
 # Publishing the developer docs
 
-Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-12-11
+Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-12-12
 
 > **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** `docs.ryyvex.org` has been live on the Pages project `ryyvex-docs` since 2026-12-11. A Pages project can't be renamed, so the old one and its hostname stay in `old_zone.tf` until R6; that hostname redirects here. The stages below are how that first one went live in October.
 
@@ -152,9 +152,11 @@ private even without secret resources. `sensitive = true` hides display, not
 the value from state.
 
 Set deployment protection to the default branch for both GitHub environments;
-the publisher itself runs on main. Require a reviewer for previews, and for
-initial production activation. Do not move these tokens into repository-wide
-secrets or into the unprivileged CI workflow. Confirm protection availability
+the publisher itself runs on main. Require a reviewer for production.
+Previews need none
+([ADR-095](../decisions/095-docs-previews-without-approval.md)). Do not move
+these tokens into repository-wide secrets or into the unprivileged CI
+workflow. Confirm protection availability
 in the repository's GitHub settings before enabling publication.
 
 ### Confirmed GitHub setup
@@ -162,7 +164,8 @@ in the repository's GitHub settings before enabling publication.
 Read-only GitHub checks on 2026-10-08 confirmed:
 
 - Both `docs-production` and `docs-preview` allow only the exact `main` branch,
-  require the owner as reviewer, allow self-review for this solo-owner workflow,
+  require the owner as reviewer (`docs-preview` no longer does since
+  2026-12-12, ADR-095), allow self-review for this solo-owner workflow,
   and prevent administrators from bypassing protection. The publisher runs on
   trusted main code even when selecting a PR artifact.
 - Both environments contain secret names `CLOUDFLARE_PAGES_API_TOKEN` and
@@ -390,3 +393,11 @@ R5 of the Ryyvex move created the Pages project `ryyvex-docs` and its hostname
 uploaded `6563eee`. Public checks: the home page answers 200, a missing page
 404, the custom hostname has no `noindex` header, and the old docs address
 redirects (301) to the same path here.
+
+### Previews without approval on 2026-12-12
+
+The owner removed the required reviewer from `docs-preview`
+([ADR-095](../decisions/095-docs-previews-without-approval.md)). A read-only
+check afterwards: `docs-preview` has only its branch rule (`main`),
+`docs-production` still requires the owner, and neither lets administrators
+bypass its rules.

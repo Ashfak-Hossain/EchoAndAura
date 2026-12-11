@@ -45,8 +45,9 @@ jobs:
     needs: select
     if: needs.select.outputs.publish == 'true'
     runs-on: ubuntu-24.04
-    # Configure the two environments first. Preview approval is recommended;
-    # Pages previews are public and this account token is not project-scoped.
+    # Configure the two environments first. Production needs the owner's
+    # approval; previews publish without one (ADR-095). Pages previews are
+    # public and this account token is not project-scoped.
     environment: ${{ needs.select.outputs.environment }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

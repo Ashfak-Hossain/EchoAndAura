@@ -68,8 +68,11 @@ flowchart LR
         Static learning docs`"]
         a065["`**ADR-065**
         Checked Pages uploads`"]
+        a095["`**ADR-095**
+        Previews without approval`"]
         a064 -.-> a065
         a062 -.-> a065
+        a065 -.-> a095
     end
     subgraph deployment ["Confirmed application deployment"]
         direction LR
@@ -415,6 +418,7 @@ flowchart LR
 | 088 | [Restore drill: the newest off-site backup, restored on the server in a throwaway, compared with live](088-restore-drill.md) | Accepted                                                                   | 2026-10-27 |
 | 089 | [Weekly drift check: a read-only plan in GitHub Actions, results without details](089-drift-check.md)                        | Accepted                                                                   | 2026-10-28 |
 | 094 | [A boot service starts the containers Docker could not](094-start-after-reboot.md)                                           | Accepted                                                                   | 2026-12-11 |
+| 095 | [Docs previews publish without an approval](095-docs-previews-without-approval.md)                                           | Accepted                                                                   | 2026-12-12 |
 
 ### Code structure and tooling
 
