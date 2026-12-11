@@ -2,17 +2,16 @@
 # itself from its own dashboard afterwards and this role never upgrades it,
 # so production can move ahead of this pin. When it does, the role prints
 # a reminder: bump this to match, so a rebuild comes out like production.
-dokploy_version: v0.31.9
+dokploy_version: v0.31.11
 
 # files/dokploy-install.sh is Dokploy's own install script (Apache-2.0),
 # kept here: what runs as root on a new server is what was read and
 # reviewed in a PR, and a rebuild never depends on the script upstream
 # being unchanged that night. Downloaded from https://dokploy.com/install.sh
-# on 2026-09-27 and again, identical, on 2026-10-06. One change (ADR-085,
-# marked in the file): where Docker is missing it stops instead of piping
-# get.docker.com into sh; the docker_engine role installs Docker first.
-# To move to a newer script: download it, read the diff, make that change
-# again, replace the file, update this hash
-# (tests/unit/ansible-dokploy.test.ts keeps the two equal). ADR-092 renamed
-# the brand in the marker comment, and nothing else, on 2026-12-09.
-dokploy_install_sha256: e152da6bd157c8163deaf50f1e7d6a115b182db34e223cf8b9181e58a3691d49
+# on 2026-12-11 (sha256 9793e1c3…2bf1 before our change). One change
+# (ADR-085, marked in the file): where Docker is missing it stops instead of
+# piping get.docker.com into sh; the docker_engine role installs Docker
+# first. To move to a newer script: download it, read the diff, make that
+# change again, replace the file, update this hash
+# (tests/unit/ansible-dokploy.test.ts keeps the two equal).
+dokploy_install_sha256: 1a8b6ed561a39244d5645cb38114673d250cd9c6fac25cf41854487095e93837

@@ -54,6 +54,12 @@ Open `https://ryyvex.org/api/health`. It answers with booleans only:
 2. `docker ps --format '{{.Names}} {{.Status}}'`. The web container should
    be `Up … (healthy)`. If it's missing or unhealthy, read
    `docker logs --since 15m ryyvex-app-oypxeh-web-1`.
+   **Just rebooted?** If `dokploy-traefik`, web or worker is missing from
+   the list, run `systemctl restart dokploy-traefik`, which starts what
+   Docker could not (ADR-094). `journalctl -b -u dokploy-traefik` says what
+   it did, and `journalctl -b -u docker` why Docker's own start failed. It
+   leaves alone what someone stopped: Deploy (step 3) brings the app back,
+   `docker start dokploy-traefik` Traefik.
 3. Restart: Dokploy → project `ryyvex` → the compose app →
    **Deploy**. It redeploys the same image.
 4. Still down, and it started with a deploy? [Roll back](#roll-back-a-deploy).
@@ -132,7 +138,11 @@ so first decide whether fixing forward is cheaper.
 1. **Stop writes.** Dokploy → the compose app → **Stop**. Web and worker
    go down, and Better Stack will alert: expected. This is also what lets
    step 4 work: Postgres refuses to rename a database anyone is
-   connected to ("is being accessed by other users").
+   connected to ("is being accessed by other users"). If web or worker was
+   already down because it failed to start, Stop changes nothing and it can
+   come back by itself (ADR-094): remove it with
+   `docker rm ryyvex-app-oypxeh-web-1 ryyvex-app-oypxeh-worker-1`. Step 5's
+   Deploy makes it again.
 2. **Keep what is there now.** It holds the orders placed since the
    backup. `umask 077` makes the file readable by root only, since it
    holds buyer data:
@@ -256,6 +266,7 @@ either, month by month, would publish sales.
 
 | Date       | Backup                               | Restore | Result |
 | ---------- | ------------------------------------ | ------- | ------ |
+| 2026-12-11 | S3 `2026-12-10T21-30-00-072Z.sql.gz` | 0 s     | ✓      |
 | 2026-10-27 | S3 `2026-10-25T21-30-00-480Z.sql.gz` | 0 s     | ✓      |
 
 ## A secret leaked

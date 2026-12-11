@@ -103,6 +103,8 @@ flowchart LR
         Releases carry provenance`"]
         a089["`**ADR-089**
         Weekly drift check`"]
+        a094["`**ADR-094**
+        Start after a reboot`"]
         a036 -.-> a066
         a040 -.-> a066
         a054 -.-> a066
@@ -126,6 +128,8 @@ flowchart LR
         a082 -.-> a086
         a062 -.-> a089
         a082 -.-> a089
+        a036 -.-> a094
+        a063 -.-> a094
     end
     %% Mermaid draws the last group on top, so the groups are declared bottom first.
     subgraph analytics ["Visit counts"]
@@ -410,6 +414,7 @@ flowchart LR
 | 086 | [Each GitHub Release carries its images' signed provenance](086-releases-carry-provenance.md)                                | Accepted                                                                   | 2026-10-26 |
 | 088 | [Restore drill: the newest off-site backup, restored on the server in a throwaway, compared with live](088-restore-drill.md) | Accepted                                                                   | 2026-10-27 |
 | 089 | [Weekly drift check: a read-only plan in GitHub Actions, results without details](089-drift-check.md)                        | Accepted                                                                   | 2026-10-28 |
+| 094 | [A boot service starts the containers Docker could not](094-start-after-reboot.md)                                           | Accepted                                                                   | 2026-12-11 |
 
 ### Code structure and tooling
 

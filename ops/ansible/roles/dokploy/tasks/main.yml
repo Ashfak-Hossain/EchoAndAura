@@ -65,6 +65,12 @@
         executable: /bin/bash
       environment:
         DOKPLOY_VERSION: '{{ dokploy_version }}'
+        # Plain output. Ansible gives the script a terminal, and in one it
+        # draws spinners and hides its commands' output in a log file.
+        TERM: dumb
+        # Swarm's address. Without it the script may ask ifconfig.io, and
+        # use whatever that answers.
+        ADVERTISE_ADDR: "{{ ansible_facts['default_ipv4']['address'] }}"
       changed_when: true
 
     # A task, not a handler: the message must appear right after the install,
@@ -119,6 +125,60 @@
       dokploy-postgres, docker swarm leave --force, then run the playbook again.
     quiet: true
   when: dokploy_service.rc == 0 or not ansible_check_mode
+
+# The script sets this now; before 2026-12-11 it left 777, which lets any
+# user on the server swap what Dokploy and Traefik read as root.
+- name: Let only root write in /etc/dokploy
+  ansible.builtin.file:
+    path: /etc/dokploy
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  when: dokploy_service.rc == 0 or not ansible_check_mode
+
+# ADR-094: Docker can fail to start Traefik, web and worker at boot, and
+# never tries again. The unit replaces the one Dokploy's script writes, which
+# starts Traefik only.
+- name: Install the script that starts what Docker could not
+  ansible.builtin.copy:
+    src: start-stopped-containers
+    dest: /usr/local/sbin/start-stopped-containers
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install its service
+  ansible.builtin.copy:
+    src: dokploy-traefik.service
+    dest: /etc/systemd/system/dokploy-traefik.service
+    owner: root
+    group: root
+    mode: '0644'
+  register: dokploy_boot_unit
+
+# Both tasks below are skipped only in check mode with the unit still to change.
+#
+# The links by hand: `enabled` adds none where Dokploy's script has already
+# enabled the unit, and docker.service's would be missing. Its directory is
+# there because origin_lockdown's unit is in it.
+- name: Tie it to the boot and to Docker's start
+  ansible.builtin.file:
+    src: /etc/systemd/system/dokploy-traefik.service
+    dest: /etc/systemd/system/{{ item }}.wants/dokploy-traefik.service
+    state: link
+  loop:
+    - multi-user.target
+    - docker.service
+  when: not (ansible_check_mode and dokploy_boot_unit is changed)
+
+- name: Run it now and at every boot
+  ansible.builtin.systemd_service:
+    name: dokploy-traefik.service
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not (ansible_check_mode and dokploy_boot_unit is changed)
 
 - name: Note when Dokploy has moved past the pinned version
   vars:
