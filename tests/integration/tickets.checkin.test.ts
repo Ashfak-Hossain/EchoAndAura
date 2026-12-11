@@ -53,7 +53,7 @@ describe('ticketsRepository.listForEvent (Postgres)', () => {
       id,
       eventId,
       ticketTypeId,
-      reference: `EA-${ref}${tag}`.slice(0, 9),
+      reference: `RY-${ref}${tag}`.slice(0, 9),
       quantity: 2,
       unitPricePaisa: 120_000,
       subtotalPaisa: 240_000,
@@ -121,8 +121,8 @@ describe('ticketsRepository.listForEvent (Postgres)', () => {
     // Same name → code decides: FARB… < FARH….
     expect(rows[0]!.ticket.code.startsWith('TKT-FARB')).toBe(true);
     expect(rows[0]!.ticket.status).toBe('cancelled');
-    expect(rows[0]).toMatchObject({ ticketTypeName: 'VIP', orderReference: `EA-CB${tag}` });
-    expect(rows[2]).toMatchObject({ ticketTypeName: 'General', orderReference: `EA-CA${tag}` });
+    expect(rows[0]).toMatchObject({ ticketTypeName: 'VIP', orderReference: `RY-CB${tag}` });
+    expect(rows[2]).toMatchObject({ ticketTypeName: 'General', orderReference: `RY-CA${tag}` });
     expect(rows.some((r) => r.ticket.eventId !== eventA)).toBe(false);
   });
 

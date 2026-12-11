@@ -12,7 +12,7 @@ const message = {
   text: 'Hello',
   attachments: [
     {
-      filename: 'tickets-EA-1.pdf',
+      filename: 'tickets-RY-1.pdf',
       content: Buffer.from('%PDF-1.4 fake'),
       contentType: 'application/pdf',
     },
@@ -37,7 +37,7 @@ describe('ses mailer', () => {
     expect(raw).toContain('Content-Type: text/plain');
     expect(raw).toContain('Content-Type: text/html');
     expect(raw).toContain('Content-Type: application/pdf');
-    expect(raw).toContain('filename=tickets-EA-1.pdf');
+    expect(raw).toContain('filename=tickets-RY-1.pdf');
   });
 
   it('maps throttling to a retry, permanent rejections to no retry, and passes the unknown through', async () => {

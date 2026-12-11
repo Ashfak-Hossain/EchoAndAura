@@ -141,7 +141,7 @@ describe('complimentary tickets (Postgres)', () => {
         .insert(schema.orders)
         .values({
           ...base,
-          reference: `EA-${randomUUID().slice(0, 6).toUpperCase()}`,
+          reference: `RY-${randomUUID().slice(0, 6).toUpperCase()}`,
           discountPaisa: 120_000,
           totalPaisa: 0,
           ...over,

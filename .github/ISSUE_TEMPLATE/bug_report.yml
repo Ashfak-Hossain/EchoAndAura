@@ -29,7 +29,7 @@ body:
     id: when
     attributes:
       label: When (Dhaka time) and the order reference, if any
-      placeholder: 2026-10-10 19:45, EA-7K3M9Q
+      placeholder: 2026-10-10 19:45, RY-7K3M9Q
   - type: textarea
     id: extra
     attributes:

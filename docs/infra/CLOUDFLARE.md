@@ -600,7 +600,7 @@ Turnstile → `ryyvex forms` → Settings → **Rotate secret key**
 (Cloudflare keeps the old one valid for a short while; it says how
 long) → update Bitwarden `Cloudflare Turnstile` → Dokploy → the compose
 app → Environment → `TURNSTILE_SECRET_KEY` → **Deploy** → send Find my
-order with a made-up reference (`EA-7K3M9Q`) and any valid mobile: it
+order with a made-up reference (`RY-7K3M9Q`) and any valid mobile: it
 must say no order matches, not the bot message. The site key does not change.
 
 ### Lose access to the Cloudflare account

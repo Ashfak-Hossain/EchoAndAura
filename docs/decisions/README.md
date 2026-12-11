@@ -191,8 +191,14 @@ flowchart LR
         direction LR
         a092["`**ADR-092**
         The rename to Ryyvex`"]
+        a012["`**ADR-012**
+        Order creation`"]
+        a096["`**ADR-096**
+        RY- order references`"]
         a089 -.-> a092
         a091 -.-> a092
+        a092 -.-> a096
+        a012 -.-> a096
     end
 
     subgraph access ["The dashboard's gate"]
@@ -309,6 +315,7 @@ flowchart LR
 | 027 | [Promo codes (B10): per-ticket discount, priced only on the server, refused rather than dropped](027-promo-codes.md)                  | Accepted                                                  | 2026-09-23 |
 | 028 | [Complimentary tickets (B13): a ৳0 order born `issued`, inside fulfilment; seats, not sales](028-complimentary-tickets.md)            | Accepted                                                  | 2026-09-23 |
 | 054 | [Inventory hold: 20 minutes on a visible clock, a 2-minute grace](054-inventory-hold-20-minutes.md)                                   | Accepted                                                  | 2026-10-04 |
+| 096 | [Order references start with RY- instead of EA-](096-order-reference-prefix-ry.md)                                                    | Accepted                                                  | 2026-12-12 |
 
 ### Tickets and email
 

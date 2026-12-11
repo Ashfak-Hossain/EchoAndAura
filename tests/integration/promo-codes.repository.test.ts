@@ -133,7 +133,7 @@ describe('promoCodesRepository (Postgres)', () => {
     const err = await db
       .insert(schema.orders)
       .values({
-        reference: `EA-X${tag.slice(0, 5)}`,
+        reference: `RY-X${tag.slice(0, 5)}`,
         eventId,
         ticketTypeId: general,
         quantity: 2,

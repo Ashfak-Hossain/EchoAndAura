@@ -1,3 +1,4 @@
+import { LOCALE_HEADER } from '@/i18n/locales';
 import { expect, test } from './test';
 import { publishedEvent } from './door-helpers';
 import { signInAsAdmin } from './fixtures/admin';
@@ -50,7 +51,7 @@ test('the switch keeps the page, and the choice follows English links', async ({
 });
 
 test("a visitor's own locale header cannot turn an English page Bangla", async ({ request }) => {
-  const res = await request.get('/faq', { headers: { 'x-ea-locale': 'bn' } });
+  const res = await request.get('/faq', { headers: { [LOCALE_HEADER]: 'bn' } });
   expect(await res.text()).toContain('<html lang="en"');
 });
 
@@ -137,7 +138,7 @@ test('a Bangla buyer registers and pays in Bangla, typing Bangla digits', async 
   await expect(page.getByText('পেমেন্টের অপেক্ষায়')).toBeVisible();
   await expect(page.getByText('৳১,২০০.০০').first()).toBeVisible();
   // The reference people paste into bKash stays Latin.
-  await expect(page.getByTestId('order-reference')).toHaveText(/^EA-[A-Z0-9]{6}$/);
+  await expect(page.getByTestId('order-reference')).toHaveText(/^RY-[A-Z0-9]{6}$/);
 
   // A short TrxID, typed with Bangla digits, is counted in Bangla.
   await page.getByLabel(/বিকাশ ট্রানজেকশন আইডি/).fill(bangla('9AB12'));

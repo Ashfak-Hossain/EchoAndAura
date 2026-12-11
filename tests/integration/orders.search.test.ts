@@ -79,7 +79,7 @@ describe('ordersRepository.search (Postgres)', () => {
     a1 = await order({
       eventId: eventA,
       ticketTypeId: ttA,
-      reference: `EA-S${tag
+      reference: `RY-S${tag
         .slice(0, 5)
         .toUpperCase()
         .replace(/[^A-Z2-9]/g, 'X')}`,
@@ -92,7 +92,7 @@ describe('ordersRepository.search (Postgres)', () => {
     a2 = await order({
       eventId: eventA,
       ticketTypeId: ttA,
-      reference: `EA-T${tag
+      reference: `RY-T${tag
         .slice(0, 5)
         .toUpperCase()
         .replace(/[^A-Z2-9]/g, 'X')}`,
@@ -104,7 +104,7 @@ describe('ordersRepository.search (Postgres)', () => {
     b1 = await order({
       eventId: eventB,
       ticketTypeId: ttB,
-      reference: `EA-U${tag
+      reference: `RY-U${tag
         .slice(0, 5)
         .toUpperCase()
         .replace(/[^A-Z2-9]/g, 'X')}`,
@@ -116,7 +116,7 @@ describe('ordersRepository.search (Postgres)', () => {
     b2 = await order({
       eventId: eventB,
       ticketTypeId: ttB,
-      reference: `EA-V${tag
+      reference: `RY-V${tag
         .slice(0, 5)
         .toUpperCase()
         .replace(/[^A-Z2-9]/g, 'X')}`,

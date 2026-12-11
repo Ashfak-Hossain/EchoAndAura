@@ -34,7 +34,7 @@ const { HUMAN_CHECK_FAILED } = await import('@/lib/human-check');
 function form(extra: Record<string, string> = {}): FormData {
   const f = new FormData();
   for (const [k, v] of Object.entries({
-    reference: 'ea-7k3m9q',
+    reference: 'ry-7k3m9q',
     phone: '1712345678',
     'cf-turnstile-response': 'XXXX.DUMMY.TOKEN.XXXX',
     ...extra,
@@ -56,7 +56,7 @@ describe('find my order: human check', () => {
     const state = await findOrderAction({}, form());
     expect(state).toEqual({
       error: HUMAN_CHECK_FAILED,
-      values: { reference: 'ea-7k3m9q', phone: '1712345678' },
+      values: { reference: 'ry-7k3m9q', phone: '1712345678' },
     });
     expect(passesHumanCheck).toHaveBeenCalledWith(expect.any(FormData), 'find-order');
     expect(allow).not.toHaveBeenCalled();
@@ -73,7 +73,7 @@ describe('find my order: human check', () => {
 
   it('a malformed reference keeps the English sentence on / (until L3b)', async () => {
     const state = await findOrderAction({}, form({ reference: 'XYZ' }));
-    expect(state.error).toBe('An order reference looks like EA-7K3M9Q.');
+    expect(state.error).toBe('An order reference looks like RY-7K3M9Q.');
   });
 
   it('a passed check goes on to the limiter, then the service, and redirects', async () => {
@@ -82,7 +82,7 @@ describe('find my order: human check', () => {
     expect(allow).toHaveBeenCalledWith([
       { scope: 'find-order:ip', subject: '203.0.113.7', limit: 20, windowSeconds: 60 },
     ]);
-    expect(findByReferenceAndPhone).toHaveBeenCalledWith('EA-7K3M9Q', expect.any(String));
+    expect(findByReferenceAndPhone).toHaveBeenCalledWith('RY-7K3M9Q', expect.any(String));
     expect(passesHumanCheck.mock.invocationCallOrder[0]).toBeLessThan(
       allow.mock.invocationCallOrder[0] ?? 0,
     );
@@ -99,6 +99,6 @@ describe('find my order: human check', () => {
     findByReferenceAndPhone.mockResolvedValue(null);
     const state = await findOrderAction({}, form());
     expect(state.error).toMatch(/^No order matches that reference and phone number/);
-    expect(state.values).toEqual({ reference: 'ea-7k3m9q', phone: '1712345678' });
+    expect(state.values).toEqual({ reference: 'ry-7k3m9q', phone: '1712345678' });
   });
 });

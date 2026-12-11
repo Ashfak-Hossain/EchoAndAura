@@ -30,7 +30,7 @@ describe('dashboard read models (Postgres)', () => {
     const [row] = await db
       .insert(schema.orders)
       .values({
-        reference: `EA-D${String(++n).padStart(5, '0')}`,
+        reference: `RY-D${String(++n).padStart(5, '0')}`,
         eventId,
         ticketTypeId: typeId,
         quantity: 1,

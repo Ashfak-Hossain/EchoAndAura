@@ -15,7 +15,7 @@ async function input(over: Partial<TicketPdfInput> = {}): Promise<TicketPdfInput
     endsAt: null,
     venue: 'ICCB Hall 4, Dhaka',
     ticketTypeName: 'General',
-    orderReference: 'EA-7K3M9Q',
+    orderReference: 'RY-7K3M9Q',
     registrationClosesAt: new Date('2026-09-26T17:59:00Z'),
     issuedAt: new Date('2026-09-17T05:20:00Z'),
     contactEmail: 'hello@example.com',

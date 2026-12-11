@@ -62,12 +62,12 @@ const input: CreateOrderInput = {
 describe('ordersService.createOrder', () => {
   it('holds inventory, inserts the order and the audit row in one transaction', async () => {
     const db = fakeDb({ events: [event()], ticketTypes: [ticketType()] });
-    const svc = build(db, { reference: () => 'EA-TEST01' });
+    const svc = build(db, { reference: () => 'RY-TEST01' });
 
     const order = await svc.createOrder(input);
 
     expect(order).toMatchObject({
-      reference: 'EA-TEST01',
+      reference: 'RY-TEST01',
       status: 'pending_payment',
       quantity: 3,
       unitPricePaisa: 120_000,
@@ -143,18 +143,18 @@ describe('ordersService.createOrder', () => {
 
   it('retries a reference collision with a fresh reference, then gives up', async () => {
     const db = fakeDb({ events: [event()], ticketTypes: [ticketType()] });
-    db.takenRefs.add('EA-DUP001');
-    const refs = ['EA-DUP001', 'EA-DUP001', 'EA-FRESH1'];
+    db.takenRefs.add('RY-DUP001');
+    const refs = ['RY-DUP001', 'RY-DUP001', 'RY-FRESH1'];
     let i = 0;
     const svc = build(db, { reference: () => refs[i++]! });
 
     const order = await svc.createOrder(input);
-    expect(order.reference).toBe('EA-FRESH1');
+    expect(order.reference).toBe('RY-FRESH1');
     // Each collision rolled back — including its hold — before the retry.
     expect(db.txCalls).toEqual({ started: 3, committed: 1, rolledBack: 2 });
     expect(db.state.types.get('tt-1')?.quantityReserved).toBe(3);
 
-    const stuck = build(db, { reference: () => 'EA-DUP001' });
+    const stuck = build(db, { reference: () => 'RY-DUP001' });
     await expect(stuck.createOrder(input)).rejects.toBeInstanceOf(OrderReferenceCollisionError);
   });
 

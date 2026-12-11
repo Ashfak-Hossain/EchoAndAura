@@ -313,7 +313,7 @@ const en = {
     trxIdRequired: 'Enter the transaction ID from your bKash history.',
     trxIdLength: 'A TrxID is exactly {length} letters and numbers — you have entered {entered}.',
     referenceRequired: 'Enter your order reference.',
-    reference: 'An order reference looks like EA-7K3M9Q.',
+    reference: 'An order reference looks like RY-7K3M9Q.',
   },
   register: {
     metaTitle: 'Register — {title}',

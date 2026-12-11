@@ -44,7 +44,7 @@ const at = new Date('2026-10-10T13:30:00Z'); // 7:30 PM in Dhaka
 function order(over: Partial<OrderRecord> = {}): OrderRecord {
   return {
     id: ID,
-    reference: 'EA-7K3M9Q',
+    reference: 'RY-7K3M9Q',
     eventId: 'ev-1',
     ticketTypeId: 'tt-1',
     quantity: 2,
@@ -142,7 +142,7 @@ describe('order page: every frame in both languages', () => {
     useTestLocale(locale);
     const out = text(await render());
     expect(out).not.toMatch(/\b(order|common|status|holdClock|copyField)\.[a-z]/i);
-    expect(out).toContain('EA-7K3M9Q');
+    expect(out).toContain('RY-7K3M9Q');
   });
 });
 
@@ -254,9 +254,9 @@ describe('CopyField', () => {
   it('copies the Latin value; only the button is Bangla', () => {
     useTestLocale('bn');
     const html = renderToStaticMarkup(
-      createElement(CopyField, { label: 'অর্ডার রেফারেন্স', value: 'EA-7K3M9Q' }),
+      createElement(CopyField, { label: 'অর্ডার রেফারেন্স', value: 'RY-7K3M9Q' }),
     );
-    expect(html).toContain('EA-7K3M9Q');
+    expect(html).toContain('RY-7K3M9Q');
     expect(html).toContain('>কপি<');
     expect(html).toContain('aria-label="অর্ডার রেফারেন্স কপি করুন"');
   });

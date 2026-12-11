@@ -30,19 +30,23 @@ describe('registration with one name per order', () => {
 describe('findOrderSchema / signInSchema', () => {
   it('normalises the reference (case, missing prefix) and the phone', () => {
     expect(findOrderSchema.parse({ reference: ' 7k3m9q ', phone: '01712345678' })).toEqual({
-      reference: 'EA-7K3M9Q',
+      reference: 'RY-7K3M9Q',
       phone: '+8801712345678',
     });
-    expect(findOrderSchema.parse({ reference: 'EA7K3M9Q', phone: '1712345678' }).reference).toBe(
-      'EA-7K3M9Q',
+    expect(findOrderSchema.parse({ reference: 'RY7K3M9Q', phone: '1712345678' }).reference).toBe(
+      'RY-7K3M9Q',
     );
-    expect(findOrderSchema.parse({ reference: 'ea-7K3M9Q', phone: '1712345678' }).reference).toBe(
-      'EA-7K3M9Q',
+    expect(findOrderSchema.parse({ reference: 'ry-7K3M9Q', phone: '1712345678' }).reference).toBe(
+      'RY-7K3M9Q',
     );
-    expect(findOrderSchema.safeParse({ reference: 'EA-7K3M9', phone: '01712345678' }).success).toBe(
+    expect(findOrderSchema.safeParse({ reference: 'RY-7K3M9', phone: '01712345678' }).success).toBe(
       false,
     );
-    expect(findOrderSchema.safeParse({ reference: 'EA-7K3M9Q', phone: '123' }).success).toBe(false);
+    expect(findOrderSchema.safeParse({ reference: 'RY-7K3M9Q', phone: '123' }).success).toBe(false);
+    // The prefix before the rename (ADR-096) is not a reference any more.
+    expect(
+      findOrderSchema.safeParse({ reference: 'EA-7K3M9Q', phone: '01712345678' }).success,
+    ).toBe(false);
     expect(signInSchema.parse({ email: ' Nusrat@Example.com ' })).toEqual({
       email: 'nusrat@example.com',
     });
@@ -82,7 +86,7 @@ describe('ordersService.findByReferenceAndPhone / listForBuyer', () => {
       (await orders.findByReferenceAndPhone(o.reference.toLowerCase(), '+8801712345678'))?.id,
     ).toBe(o.id);
     expect(await orders.findByReferenceAndPhone(o.reference, '+8801999999999')).toBeNull();
-    expect(await orders.findByReferenceAndPhone('EA-NOPE00', '+8801712345678')).toBeNull();
+    expect(await orders.findByReferenceAndPhone('RY-NOPE00', '+8801712345678')).toBeNull();
   });
 
   it('lists a buyer’s orders by email, case-insensitively, newest first', async () => {

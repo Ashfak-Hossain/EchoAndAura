@@ -303,7 +303,7 @@ const bn = {
     trxIdRequired: 'বিকাশের হিস্ট্রি থেকে ট্রানজেকশন আইডি লিখুন।',
     trxIdLength: 'TrxID ঠিক {length}টি অক্ষর ও সংখ্যা — আপনি লিখেছেন {entered}টি।',
     referenceRequired: 'আপনার অর্ডার রেফারেন্স লিখুন।',
-    reference: 'অর্ডার রেফারেন্স দেখতে এমন: EA-7K3M9Q',
+    reference: 'অর্ডার রেফারেন্স দেখতে এমন: RY-7K3M9Q',
   },
   register: {
     metaTitle: 'রেজিস্টার — {title}',
