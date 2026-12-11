@@ -14,7 +14,7 @@ test('uploader requires an existing static Direct Upload project with no app sec
   const data = {
     success: true,
     result: {
-      name: 'echoandaura-docs',
+      name: 'ryyvex-docs',
       production_branch: 'main',
       source: null,
       uses_functions: false,

@@ -6,9 +6,9 @@
 # Changing this needs Account Settings -> Edit on the token, granted only for
 # that apply (TERRAFORM.md -> The Cloudflare token). Destroying it would end
 # the history and change the token every page carries.
-resource "cloudflare_web_analytics_site" "site" {
+resource "cloudflare_web_analytics_site" "ryyvex" {
   account_id   = var.cloudflare_account_id
-  zone_tag     = var.cloudflare_zone_id
+  zone_tag     = local.ryyvex_zone_id
   auto_install = false
 
   lifecycle {
@@ -20,5 +20,5 @@ resource "cloudflare_web_analytics_site" "site" {
 # page carries it in its HTML.
 output "web_analytics_token" {
   description = "Site token for CF_WEB_ANALYTICS_TOKEN (public: it is in the page source)."
-  value       = cloudflare_web_analytics_site.site.site_token
+  value       = cloudflare_web_analytics_site.ryyvex.site_token
 }

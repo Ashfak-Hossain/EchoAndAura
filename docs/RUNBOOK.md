@@ -309,9 +309,9 @@ filling up, buyers saying the site won't load.
    Every visitor gets a few-second check, including Bangladesh. Door
    phones that already loaded `/door` keep scanning offline (ADR-034).
 4. **One path hammered** (e.g. a single page): a temporary custom rule
-   blocking or challenging that path. The free plan has 5 rules; we use 3.
-   Add it in `rules.tf` and apply; a rule added in the dashboard is
-   deleted by the next apply.
+   blocking or challenging that path. The free plan has 5 rules and we use 4,
+   so there is room for one. Add it in `rules.tf` and apply; a rule added
+   in the dashboard is deleted by the next apply.
 5. **When it is over:** switch the emergency rule and Under Attack Mode
    **off** again (they cost diaspora buyers a check), and write what
    happened in [infra/CLOUDFLARE.md](infra/CLOUDFLARE.md) History. Then
