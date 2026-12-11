@@ -162,7 +162,7 @@ export function SiteFooter({
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,2fr)_minmax(0,3fr)] lg:gap-x-10">
           <div className="col-span-2 flex flex-col gap-4 lg:col-span-1">
             <span className="flex text-[#fbfaf8]">
-              <BrandLogo className="h-7 w-auto lg:h-8" title="echoandaura" />
+              <BrandLogo className="h-7 w-auto lg:h-8" title="ryyvex" />
             </span>
             <p className="max-w-90 text-base leading-[1.6]">{t('blurb')}</p>
             <p className="text-sm text-[#a8a29a]">{t('trust')}</p>

@@ -1,6 +1,8 @@
 # AWS
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-28
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
+
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10. R3 added the DNS records that verify the SES identity, the same day. R4 replaced both IAM users' access keys (2026-12-10 and 11). Still to come: R6 deletes the old SES identity, which Terraform stopped managing in R2.
 
 This project uses two AWS services: **Amazon SES**, now only the
 **rollback** for outbound email (Cloudflare Email Service sends since
@@ -35,7 +37,7 @@ are inventoried in [SECRETS.md](SECRETS.md) — never here.
 | Alternate contacts  | Billing, Operations, Security → Evan (Account → Alternate contacts)                    |
 | IAM billing access  | Activated (so `ash-admin` can see Billing)                                             |
 | Console sign-in URL | `https://<account-id>.signin.aws.amazon.com/console`                                   |
-| CLI profile         | `echoandaura` in `~/.aws/config`, signed in with `aws login` as `ash-admin`            |
+| CLI profile         | `ryyvex` in `~/.aws/config`, signed in with `aws login` as `ash-admin`                 |
 
 Root is for: alternate contacts, closing the account, and nothing else.
 Day-to-day console work is `ash-admin`; the app never holds anything but
@@ -48,14 +50,14 @@ flowchart LR
   subgraph account["AWS account (id in .env)"]
     root["root\nMFA · no keys"]
     admin["IAM user ash-admin\nAdministratorAccess · MFA\nconsole + aws login only"]
-    worker["IAM user echoandaura-worker\ninline ses-send-only\n1 access key, no console"]
+    worker["IAM user ryyvex-worker\ninline ses-send-only\n1 access key, no console"]
     role["IAM role BudgetsActionsRole\ntrusted by budgets.amazonaws.com"]
-    ses["SES ap-south-1\nidentity echoandaura.com"]
+    ses["SES ap-south-1\nidentity ryyvex.org"]
     budgets["Budgets\n$1 zero-spend · $2 monthly · $2 hard stop"]
     sns["SNS topic ses-feedback\nstandard · no KMS"]
-    offsite["IAM user echoandaura-offsite-backups-dokploy\ninline upload-only\n1 access key, no console"]
-    bucket["S3 echoandaura-offsite-backups\nversioned · 35-day expiry"]
-    drift["IAM role echoandaura-drift-check\nReadOnlyAccess + deny data reads\nGitHub OIDC, 15-min sessions"]
+    offsite["IAM user ryyvex-offsite-backups-dokploy\ninline upload-only\n1 access key, no console"]
+    bucket["S3 ryyvex-offsite-backups\nversioned · 35-day expiry"]
+    drift["IAM role ryyvex-drift-check\nReadOnlyAccess + deny data reads\nGitHub OIDC, 15-min sessions"]
   end
   gha[(GitHub Actions\ndrift.yml, env drift)] -->|OIDC token, no key| drift
   drift -.->|reading objects denied| bucket
@@ -71,21 +73,21 @@ flowchart LR
   sns -->|email| dev((developer's Gmail))
 ```
 
-| Principal                             | Type     | Permissions                                                                                                                                                                                                                                                                                      | Credentials                                             | Purpose                                                                                     |
-| ------------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| root                                  | root     | everything                                                                                                                                                                                                                                                                                       | password + MFA; **0 access keys**                       | account-level settings only                                                                 |
-| `ash-admin`                           | IAM user | `AdministratorAccess`, `IAMUserChangePassword` (managed)                                                                                                                                                                                                                                         | password + MFA; **0 access keys**                       | console and `aws login` for humans                                                          |
-| `echoandaura-worker`                  | IAM user | inline `ses-send-only` (below)                                                                                                                                                                                                                                                                   | 1 access key → `AWS_SES_*` in `.env`                    | the worker process sends email                                                              |
-| `echoandaura-offsite-backups-dokploy` | IAM user | inline `upload-only` (Terraform)                                                                                                                                                                                                                                                                 | 1 access key → Dokploy `aws-offsite`                    | Dokploy uploads the off-site backup                                                         |
-| `BudgetsActionsRole`                  | IAM role | `AWSBudgetsActionsWithAWSResourceControlAccess`; trust `budgets.amazonaws.com`                                                                                                                                                                                                                   | —                                                       | lets the hard-stop budget act                                                               |
-| `echoandaura-drift-check`             | IAM role | `ReadOnlyAccess` + inline Deny `no-data-reads` (every S3 object but the state, secret/parameter values, KMS decrypt, logs, DynamoDB items, SQS messages, Athena results, SES suppression list and contacts); trust: the GitHub OIDC provider, `sub` = this repository's environment `drift` only | none stored; 15-minute session from GitHub's OIDC token | the weekly drift check's read-only plan ([TERRAFORM.md](TERRAFORM.md#drift-check), ADR-089) |
+| Principal                        | Type     | Permissions                                                                                                                                                                                                                                                                                      | Credentials                                             | Purpose                                                                                     |
+| -------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| root                             | root     | everything                                                                                                                                                                                                                                                                                       | password + MFA; **0 access keys**                       | account-level settings only                                                                 |
+| `ash-admin`                      | IAM user | `AdministratorAccess`, `IAMUserChangePassword` (managed)                                                                                                                                                                                                                                         | password + MFA; **0 access keys**                       | console and `aws login` for humans                                                          |
+| `ryyvex-worker`                  | IAM user | inline `ses-send-only` (below)                                                                                                                                                                                                                                                                   | 1 access key → `AWS_SES_*` in `.env`                    | the worker process sends email                                                              |
+| `ryyvex-offsite-backups-dokploy` | IAM user | inline `upload-only` (Terraform)                                                                                                                                                                                                                                                                 | 1 access key → Dokploy `aws-offsite`                    | Dokploy uploads the off-site backup                                                         |
+| `BudgetsActionsRole`             | IAM role | `AWSBudgetsActionsWithAWSResourceControlAccess`; trust `budgets.amazonaws.com`                                                                                                                                                                                                                   | —                                                       | lets the hard-stop budget act                                                               |
+| `ryyvex-drift-check`             | IAM role | `ReadOnlyAccess` + inline Deny `no-data-reads` (every S3 object but the state, secret/parameter values, KMS decrypt, logs, DynamoDB items, SQS messages, Athena results, SES suppression list and contacts); trust: the GitHub OIDC provider, `sub` = this repository's environment `drift` only | none stored; 15-minute session from GitHub's OIDC token | the weekly drift check's read-only plan ([TERRAFORM.md](TERRAFORM.md#drift-check), ADR-089) |
 
-**Terraform** (`iam.tf`): `echoandaura-worker` and `ses-send-only`. Not
+**Terraform** (`iam.tf`): `ryyvex-worker` and `ses-send-only`. Not
 its access key (made by hand, so the secret never reaches state), and not
 root or `ash-admin`. The offsite user is in `offsite_backups.tf`. The
 drift-check role and the GitHub OIDC provider are in `drift_check.tf`.
 
-### `ses-send-only` (inline policy on `echoandaura-worker`)
+### `ses-send-only` (inline policy on `ryyvex-worker`)
 
 ```json
 {
@@ -112,16 +114,16 @@ resource; we deliberately run without configuration sets (see SES below).
 
 **Terraform**: `ops/terraform/aws/offsite_backups.tf` (bucket, its
 settings and policy, the upload-only user). Change it there and apply;
-never in the console. Until 2026-10-06 it was the CloudFormation stack
-`echoandaura-offsite-backups`: every resource was marked Retain, the
+never in the console. The bucket it replaced, under the old name, was a
+CloudFormation stack until 2026-10-06: every resource was marked Retain, the
 stack deleted (all three `DELETE_SKIPPED`), then imported with no change.
 The template is in git history (`ops/aws/offsite-backups.yaml`).
 
 | Item       | Value                                                                                                                                                                 |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bucket     | `echoandaura-offsite-backups`: private (all four public-access blocks), SSE-S3, versioning on, HTTPS only, kept if the stack is deleted                               |
+| Bucket     | `ryyvex-offsite-backups`: private (all four public-access blocks), SSE-S3, versioning on, HTTPS only, kept if the stack is deleted                                    |
 | Lifecycle  | files and old versions expire after **35 days**; unfinished uploads after 1 day                                                                                       |
-| Writer     | IAM user `echoandaura-offsite-backups-dokploy`: `ListBucket`, `PutObject`, `GetObject`, multipart; **delete and bucket config denied**                                |
+| Writer     | IAM user `ryyvex-offsite-backups-dokploy`: `ListBucket`, `PutObject`, `GetObject`, multipart; **delete and bucket config denied**                                     |
 | Key        | made by hand (IAM → the user → Security credentials), never through Terraform or CloudFormation. Bitwarden `AWS offsite backups key (Dokploy)`; Dokploy `aws-offsite` |
 | Written by | Dokploy, daily 03:30 Dhaka ([SERVER.md § 16](SERVER.md))                                                                                                              |
 | Cost       | $0.025 / GB-month; about 15 kB per dump today, so well under a cent                                                                                                   |
@@ -144,7 +146,7 @@ one bucket Terraform can't create itself, because its own state is kept here.
 | Bucket    | `echoandaura-terraform-state`: private (all four public-access blocks), SSE-S3, versioning on, HTTPS only, kept if the stack is deleted |
 | Files     | `aws/terraform.tfstate`, `cloudflare/terraform.tfstate`, plus a `.tflock` beside each while an apply runs                               |
 | Lifecycle | old versions expire after **365 days**; the current one never does; unfinished uploads after 1 day                                      |
-| Access    | `ash-admin` only (profile `echoandaura`). No key on any server: Terraform runs from a laptop                                            |
+| Access    | `ash-admin` only (profile `ryyvex`). No key on any server: Terraform runs from a laptop                                                 |
 | Cost      | a few kB; well under a cent                                                                                                             |
 
 **A bad apply?** Every write is a new version: S3 → the bucket → the
@@ -164,11 +166,11 @@ create billable resources.
 action and its role `BudgetsActionsRole`, the anomaly monitor and its
 subscription. Change the numbers there and apply.
 
-| Budget (Billing → Budgets)          | Limit / month | Alerts                                            | Action                                                                  |
-| ----------------------------------- | ------------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
-| `Echo And Aura Zero-Spend Budget`   | $1            | actual spend > **$0.25** → email                  | —                                                                       |
-| `Echo and Aura Monthly Cost Budget` | **$5**        | 85 % actual, 100 % actual, 100 % forecast → email | —                                                                       |
-| `Echo and Aura hard stop budget`    | **$10**       | 100 % actual → email                              | attaches `AWSDenyAll` to `echoandaura-worker` (automatic, via the role) |
+| Budget (Billing → Budgets)   | Limit / month | Alerts                                            | Action                                                             |
+| ---------------------------- | ------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| `Ryyvex zero-spend budget`   | $1            | actual spend > **$0.25** → email                  | —                                                                  |
+| `Ryyvex monthly cost budget` | **$5**        | 85 % actual, 100 % actual, 100 % forecast → email | —                                                                  |
+| `Ryyvex hard stop budget`    | **$10**       | 100 % actual → email                              | attaches `AWSDenyAll` to `ryyvex-worker` (automatic, via the role) |
 
 **Why these numbers** (raised 2026-10-06 from $0.01 / $2 / $2): normal
 spend is a fraction of a cent (S3 backups and state, SNS). An alert at a
@@ -239,17 +241,17 @@ aws sesv2 put-account-suppression-attributes --region ap-south-1 \
 
 ## SES
 
-| Item               | Value                                                                                                                                                                                                                                                  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Region             | `ap-south-1`                                                                                                                                                                                                                                           |
-| Domain identity    | `echoandaura.com` — **Verified**, Easy DKIM (RSA 2048, 3 CNAME tokens), MAIL FROM `mail.echoandaura.com`                                                                                                                                               |
-| Email identities   | the organizer's Gmail, and the developer's Gmail (added 2026-09-28, for the admin email-change tests) — verified so they can _receive_ while the account is in the sandbox. Any `@echoandaura.com` address can receive too: the domain identity counts |
-| Configuration sets | **none.** The identities have no default set. (The wizard's `my-first-configuration-set` was deleted; a dangling default breaks every send with `NotFoundException`.)                                                                                  |
-| Suppression list   | account-level, BOUNCE + COMPLAINT (default). Auto Validation **off** (see Budgets and cost)                                                                                                                                                            |
-| Feedback           | Identity `echoandaura.com` → Bounce and Complaint → SNS topic `ses-feedback` (original headers included); Delivery → none; email feedback forwarding **off**. Topic has one email subscription, the developer's Gmail. See below                       |
-| Mail type          | Transactional                                                                                                                                                                                                                                          |
-| Production access  | **Denied 2026-09-21**, **reopened 2026-09-28** on the same case (case id in Bitwarden `AWS ash-admin`). Sandbox until re-granted — 200 msgs/day, 1/s, verified recipients only. Reopen after the domain is live: see the runbook below                 |
-| Sending in the app | `MAILER=ses`, `EMAIL_FROM="echoandaura <tickets@echoandaura.com>"`, `EMAIL_REPLY_TO=hello@echoandaura.com` — see [../ENVIRONMENT.md](../ENVIRONMENT.md)                                                                                                |
+| Item               | Value                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Region             | `ap-south-1`                                                                                                                                                                                                                                      |
+| Domain identity    | `ryyvex.org` — **Verified**, Easy DKIM (RSA 2048, 3 CNAME tokens), MAIL FROM `mail.ryyvex.org`                                                                                                                                                    |
+| Email identities   | the organizer's Gmail, and the developer's Gmail (added 2026-09-28, for the admin email-change tests) — verified so they can _receive_ while the account is in the sandbox. Any `@ryyvex.org` address can receive too: the domain identity counts |
+| Configuration sets | **none.** The identities have no default set. (The wizard's `my-first-configuration-set` was deleted; a dangling default breaks every send with `NotFoundException`.)                                                                             |
+| Suppression list   | account-level, BOUNCE + COMPLAINT (default). Auto Validation **off** (see Budgets and cost)                                                                                                                                                       |
+| Feedback           | Identity `ryyvex.org` → Bounce and Complaint → SNS topic `ses-feedback` (original headers included); Delivery → none; email feedback forwarding **off**. Topic has one email subscription, the developer's Gmail. See below                       |
+| Mail type          | Transactional                                                                                                                                                                                                                                     |
+| Production access  | **Denied 2026-09-21**, **reopened 2026-09-28** on the same case (case id in Bitwarden `AWS ash-admin`). Sandbox until re-granted — 200 msgs/day, 1/s, verified recipients only. Reopen after the domain is live: see the runbook below            |
+| Sending in the app | `MAILER=ses`, `EMAIL_FROM="ryyvex <tickets@ryyvex.org>"`, `EMAIL_REPLY_TO=support@ryyvex.org` — see [../ENVIRONMENT.md](../ENVIRONMENT.md)                                                                                                        |
 
 **Terraform** (`ses.tf`): the domain identity (Easy DKIM), MAIL FROM,
 feedback forwarding off, the Bounce and Complaint topics with headers,
@@ -268,7 +270,7 @@ SESv2 `SendEmail` API at ≤ 5/s; SES's default production rate is 14/s.
 
 ```mermaid
 flowchart LR
-  worker[worker] -->|SendEmail from tickets@| ses[SES identity\nechoandaura.com]
+  worker[worker] -->|SendEmail from tickets@| ses[SES identity\nryyvex.org]
   ses -->|hard bounce / complaint| sup[(account suppression list)]
   ses -->|Bounce + Complaint JSON| topic[SNS ses-feedback]
   topic -->|email subscription| gmail((developer's Gmail))
@@ -277,16 +279,16 @@ flowchart LR
 
 Set on the **identity**, not through a configuration set, because we run
 without configuration sets (ADR-039). The domain's settings cover every
-`@echoandaura.com` sender; a verified _email_ identity would have its own
+`@ryyvex.org` sender; a verified _email_ identity would have its own
 settings, and we send from none.
 
-| Piece               | Setting                                                                                                                                                                                  |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Topic               | `ses-feedback`, Standard (SES cannot publish to FIFO), `ap-south-1` (must match SES), no encryption                                                                                      |
-| Access policy       | one statement: `ses.amazonaws.com` may `sns:Publish` to this topic when `AWS:SourceAccount` = our account and `AWS:SourceArn` = `arn:aws:ses:ap-south-1:<acct>:identity/echoandaura.com` |
-| Subscription        | email → the developer's Gmail (confirmed). The organizer is not subscribed: the messages are raw JSON and a bounce is a developer's problem                                              |
-| Identity            | Bounce + Complaint → topic, _Include original email headers_ on both; Delivery → no topic (one email per ticket would bury the rest)                                                     |
-| Feedback forwarding | off — SNS carries both kinds. SES turns it back on by itself if a publish fails (topic deleted, policy broken) and emails the account about it                                           |
+| Piece               | Setting                                                                                                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Topic               | `ses-feedback`, Standard (SES cannot publish to FIFO), `ap-south-1` (must match SES), no encryption                                                                                 |
+| Access policy       | one statement: `ses.amazonaws.com` may `sns:Publish` to this topic when `AWS:SourceAccount` = our account and `AWS:SourceArn` = `arn:aws:ses:ap-south-1:<acct>:identity/ryyvex.org` |
+| Subscription        | email → the developer's Gmail (confirmed). The organizer is not subscribed: the messages are raw JSON and a bounce is a developer's problem                                         |
+| Identity            | Bounce + Complaint → topic, _Include original email headers_ on both; Delivery → no topic (one email per ticket would bury the rest)                                                |
+| Feedback forwarding | off — SNS carries both kinds. SES turns it back on by itself if a publish fails (topic deleted, policy broken) and emails the account about it                                      |
 
 **Why no encryption:** SES can publish to an encrypted topic only if the
 KMS key policy lets it, and the AWS-managed `alias/aws/sns` key's policy
@@ -330,7 +332,7 @@ page after production access lands. Test with the verified Gmail only.
 
 Two keys may be active at once, so this is zero-downtime.
 
-1. IAM → Users → `echoandaura-worker` → Security credentials → **Create
+1. IAM → Users → `ryyvex-worker` → Security credentials → **Create
    access key** → "Application running outside AWS" → copy both values into
    Bitwarden item `AWS worker key (SES)` (replace the old values there).
 2. Put the new pair into `.env` on every host that runs the worker
@@ -355,7 +357,7 @@ budget → Edit → notification recipients. Update all three budgets.
 
 1. Billing → **Bills** → current month → expand the service. Expected:
    _Simple Email Service_, and cents of _S3_ (backups, Terraform state).
-   S3 far above cents: list `echoandaura-offsite-backups` for files
+   S3 far above cents: list `ryyvex-offsite-backups` for files
    Dokploy didn't write; if found, the backup key leaked → rotate it
    ([S3 off-site backups](#s3-off-site-backups)). Anything else means a
    resource exists that this document does not know about: Console → Resource Explorer (or the
@@ -366,7 +368,7 @@ budget → Edit → notification recipients. Update all three budgets.
    (above).
 3. If the hard-stop action ran, the worker now carries `AWSDenyAll` and
    every send fails with `AccessDenied`. Once the cause is fixed: IAM →
-   `echoandaura-worker` → Permissions → detach `AWSDenyAll`; Budgets →
+   `ryyvex-worker` → Permissions → detach `AWSDenyAll`; Budgets →
    the hard-stop budget → Actions → reset the action to _Standby_.
 
 ### Add a second admin (human)
@@ -382,7 +384,7 @@ account was 8 days old; condition 4's "couple of weeks" is our own guess,
 not an AWS rule, and was waived). **2026-09-21: denied** with AWS's generic "unable to approve a
 sending limit increase at this time" (no criteria given). Probable causes,
 from experience rather than anything AWS states: the account was one day
-old, `https://echoandaura.com` had nothing behind it when the reviewer
+old, `https://ryyvex.org` had nothing behind it when the reviewer
 looked, and the reply said bounce/complaint notifications "will be added".
 The use-case text itself (transactional only, ~1,000–2,000/month, no lists,
 account-level suppression, verified domain with DKIM/SPF/DMARC) was fine
@@ -391,8 +393,8 @@ and can be reused.
 Do **not** reopen with the same facts — repeated identical requests hurt
 the account's standing. Reopen once all of these are true:
 
-1. **Something is live at `echoandaura.com`** — at minimum a landing page
-   (organizer, what the site is, `hello@` contact); ideally the staging
+1. **Something is live at `ryyvex.org`** — at minimum a landing page
+   (organizer, what the site is, `support@` contact); ideally the staging
    deployment with a published event. The reviewer visits the URL.
 2. **Bounce and complaint notifications exist** — done 2026-09-28: see
    _Bounce and complaint notifications_ above. Say "configured", not
@@ -415,7 +417,7 @@ cases → _SES: Production Access_), not a new one, with:
 - bounces/complaints: SNS notifications to a monitored inbox + the
   account-level suppression list; permanent rejections are not retried;
 - authentication: domain verified in `ap-south-1`, Easy DKIM, SPF, DMARC
-  policy published, `hello@` monitored for replies;
+  policy published, `support@` monitored for replies;
 - the first event date and that the earlier request was submitted before
   the site was live.
 
@@ -437,25 +439,25 @@ one adapter file plus env — Postmark or Resend both cover the volume for
 
 ## Verify
 
-`pnpm infra:check` runs all of this. By hand, with `AWS_PROFILE=echoandaura`:
+`pnpm infra:check` runs all of this. By hand, with `AWS_PROFILE=ryyvex`:
 
 ```bash
 aws sts get-caller-identity --query Arn                       # …:user/ash-admin, never :root
 aws iam list-access-keys --user-name ash-admin                # []
-aws iam list-access-keys --user-name echoandaura-worker       # exactly one Active
-aws iam get-user-policy --user-name echoandaura-worker --policy-name ses-send-only
-aws sesv2 get-email-identity --email-identity echoandaura.com \
+aws iam list-access-keys --user-name ryyvex-worker       # exactly one Active
+aws iam get-user-policy --user-name ryyvex-worker --policy-name ses-send-only
+aws sesv2 get-email-identity --email-identity ryyvex.org \
   --query '{Verified:VerifiedForSendingStatus,Dkim:DkimAttributes.Status,MailFrom:MailFromAttributes.MailFromDomainStatus,ConfigSet:ConfigurationSetName}'
                                                               # true, SUCCESS, SUCCESS, null
 aws sesv2 get-account --query '{Production:ProductionAccessEnabled,Max24h:SendQuota.Max24HourSend,Vdm:VdmAttributes.VdmEnabled,AutoValidation:SuppressionAttributes.ValidationAttributes.ConditionThreshold.ConditionThresholdEnabled}'
                                                               # …, DISABLED, DISABLED
-aws ses get-identity-notification-attributes --identities echoandaura.com
+aws ses get-identity-notification-attributes --identities ryyvex.org
                                                               # Bounce/ComplaintTopic …:ses-feedback, ForwardingEnabled false
 aws sns get-topic-attributes --topic-arn "arn:aws:sns:ap-south-1:${AWS_ACCOUNT_ID}:ses-feedback" \
   --query 'Attributes.SubscriptionsConfirmed'                 # "1"
 aws budgets describe-budgets --account-id "$AWS_ACCOUNT_ID" --query 'Budgets[].BudgetName'
-aws s3api get-bucket-versioning --bucket echoandaura-offsite-backups      # Enabled
-aws iam list-access-keys --user-name echoandaura-offsite-backups-dokploy  # exactly one Active
+aws s3api get-bucket-versioning --bucket ryyvex-offsite-backups      # Enabled
+aws iam list-access-keys --user-name ryyvex-offsite-backups-dokploy  # exactly one Active
 aws s3api get-bucket-versioning --bucket echoandaura-terraform-state      # Enabled
 aws s3api get-public-access-block --bucket echoandaura-terraform-state    # all four true
 pnpm email:test <verified address>                            # "SES accepted the message: …"
@@ -476,3 +478,8 @@ pnpm email:test <verified address>                            # "SES accepted th
 | 2026-10-06 | Limits raised: zero-spend alert > $0.25, monthly $5, hard stop $10 (see Budgets and cost). AWS Budgets email verification: both alert addresses verified. Action status Standby                                                                                                                                                                                          |
 | 2026-10-06 | Off-site backups moved from CloudFormation to Terraform (ADR-062): Retain on the bucket policy and user, stack updated, then deleted (bucket, policy, user `DELETE_SKIPPED`); before/after snapshots identical apart from CloudFormation's own `aws:cloudformation:*` bucket tags, which it removed. 9 imported, 0 changed; plan = No changes. Key and Dokploy untouched |
 | 2026-10-28 | Drift check (ADR-089, `drift_check.tf`): GitHub OIDC provider and role `echoandaura-drift-check` in code. Not yet applied; the owner applies after merge ([TERRAFORM.md → Drift check](TERRAFORM.md#drift-check))                                                                                                                                                        |
+| 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: SES identity `ryyvex.org`, bucket `ryyvex-offsite-backups`, new names for the two users, the drift role and the budgets; the CLI profile is now `ryyvex`. The old identity and bucket leave Terraform but stay in AWS until R6. Both users' old access keys deactivated; R4 makes new ones. The apply follows the merge           |
+| 2026-12-10 | R2 applied; plan = No changes. Checked: budget action Standby, public access blocked on both off-site buckets. The SES identity `ryyvex.org` is pending (verification, DKIM, MAIL FROM) until R3 adds its DNS                                                                                                                                                            |
+| 2026-12-10 | R4: `ryyvex-offsite-backups-dokploy` has a new access key and the old one is deleted: one active key. First backup in `ryyvex-offsite-backups`: encrypted (SSE-S3), expires after 35 days                                                                                                                                                                                |
+| 2026-12-10 | The old bucket `echoandaura-offsite-backups` emptied (all versions) and deleted by hand, earlier than R6: nothing used it, and its backups held only old data. Checked: gone, and the state bucket is still there                                                                                                                                                        |
+| 2026-12-11 | R4: `ryyvex-worker` has a new access key and the old one is deleted: one active key on each user. Leftover description tags of deleted keys removed from both users. SES identity `ryyvex.org`: verification, DKIM and MAIL FROM all `SUCCESS`                                                                                                                           |

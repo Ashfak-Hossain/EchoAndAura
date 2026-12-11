@@ -2,9 +2,10 @@
  * `pnpm infra:check` — proves docs/infra/*.md are still true. Read-only.
  *
  * Each row is one claim from AWS.md / CLOUDFLARE.md / EMAIL.md: the CLI
- * identity, IAM keys and policy, budgets, SES identity state, every DNS
- * record, and that Postgres and Redis answer. Needs the `aws` CLI signed
- * in (`aws login --profile echoandaura`) and `dig`; AWS rows are skipped,
+ * identity, IAM keys and policy, budgets, SES identity state, the DNS
+ * records, that the site's hosts answer and the old domain redirects,
+ * and that Postgres and Redis answer. Needs the `aws` CLI signed
+ * in (`aws login --profile ryyvex`) and `dig`; AWS rows are skipped,
  * not failed, when the CLI is absent or signed out. Exits 1 on any ✗.
  */
 import { execFile } from 'node:child_process';
@@ -17,18 +18,22 @@ const exec = promisify(execFile);
 // The account id stays out of this public repo: `.env` → AWS_ACCOUNT_ID.
 const ACCOUNT = process.env.AWS_ACCOUNT_ID?.trim() ?? '';
 const REGION = 'ap-south-1';
-const DOMAIN = 'echoandaura.com';
+/** The site, our mail's DNS zone and SES identity, and the dashboard. */
+const DOMAIN = 'ryyvex.org';
+/** It only redirects to ryyvex.org now (ADR-092). Until R6 gives ryyvex.org
+ * its own, it also holds Search Console's verification record. */
+const OLD_DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
 /** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). */
-const OFFSITE_BUCKET = 'echoandaura-offsite-backups';
-const OFFSITE_USER = 'echoandaura-offsite-backups-dokploy';
+const OFFSITE_BUCKET = 'ryyvex-offsite-backups';
+const OFFSITE_USER = 'ryyvex-offsite-backups-dokploy';
 /** The production VPS (docs/infra/SERVER.md). */
-const SERVER_IPV4 = '160.25.226.166';
+const SERVER_IPV4 = '163.128.216.30';
 const DKIM_TOKENS = [
-  'tiqho3f6k6gqjjucwewakfvqyjmiu46q',
-  'bjtddvusgm23hci2bzarxllb7py7l7kk',
-  'tsrr3pkudaqmrgu7hdfft4camf656gro',
+  'qbpx5p6wazmzz56ccdbywlokfmmemw63',
+  'lapedzlayhtf2suupvhyc75utgu3boee',
+  '6dvymudmqi7wkcznefi5vdey7wbjtn42',
 ];
 
 type Result = { ok: boolean | null; detail: string };
@@ -39,7 +44,7 @@ const fail = (detail: string): Result => ({ ok: false, detail });
 const skip = (detail: string): Result => ({ ok: null, detail });
 
 async function aws(args: string[]): Promise<unknown> {
-  const env = { ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'echoandaura' };
+  const env = { ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'ryyvex' };
   const { stdout } = await exec('aws', [...args, '--output', 'json'], { env });
   return stdout.trim() ? (JSON.parse(stdout) as unknown) : null;
 }
@@ -55,7 +60,7 @@ function awsCheck(name: string, run: () => Promise<Result>): Check {
         const msg = err instanceof Error ? err.message : String(err);
         if (/ENOENT/.test(msg)) return skip('aws CLI not installed');
         if (/login session|NoCredentials|ExpiredToken|reauthenticate/i.test(msg)) {
-          return skip('not signed in — run: aws login --profile echoandaura');
+          return skip('not signed in — run: aws login --profile ryyvex');
         }
         return fail(msg.split('\n').find((l) => l.trim()) ?? msg);
       }
@@ -125,6 +130,50 @@ function dnsCheck(
   };
 }
 
+/** ADR-045: behind Cloudflare, since the server accepts web traffic from
+ * nowhere else. */
+function proxiedCheck(name: string, host: string): Check {
+  return dnsCheck(name, 'A', host, (l) =>
+    l.length > 0 && l.every(isCloudflare) ? null : 'expected Cloudflare addresses',
+  );
+}
+
+/** A GET that follows no redirect, judged by `expect` (null = fine). */
+function httpCheck(
+  name: string,
+  url: string,
+  expect: (res: Response) => string | null | Promise<string | null>,
+): Check {
+  return {
+    name,
+    run: async () => {
+      try {
+        const res = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(10_000) });
+        const problem = await expect(res);
+        return problem ? fail(`${problem} (got: ${res.status})`) : pass(`${res.status} ${url}`);
+      } catch (err: unknown) {
+        // fetch's own message is only "fetch failed"; the reason is its cause.
+        const cause = err instanceof Error && err.cause instanceof Error ? err.cause : err;
+        // A refused connection has an empty message, only a code.
+        const code = cause instanceof Error && 'code' in cause ? String(cause.code) : '';
+        const reason = cause instanceof Error ? cause.message || code || cause.name : String(cause);
+        return fail(`${url}: ${reason}`);
+      }
+    },
+  };
+}
+
+/** A permanent redirect that keeps the path and the query. */
+function redirectCheck(name: string, from: string, to: string): Check {
+  const path = '/faq?x=1';
+  return httpCheck(name, `https://${from}${path}`, (res) => {
+    const location = res.headers.get('location');
+    return res.status === 301 && location === `https://${to}${path}`
+      ? null
+      : `expected 301 to https://${to}${path}, location: ${location ?? 'none'}`;
+  });
+}
+
 const checks: Check[] = [
   // ---- AWS: identity and IAM (docs/infra/AWS.md) ----
   awsCheck('AWS CLI signed in as ash-admin (never root)', async () => {
@@ -142,8 +191,8 @@ const checks: Check[] = [
       ? pass('0 keys')
       : fail(`${r.AccessKeyMetadata.length} key(s) — delete them`);
   }),
-  awsCheck('echoandaura-worker has exactly one active key', async () => {
-    const r = (await aws(['iam', 'list-access-keys', '--user-name', 'echoandaura-worker'])) as {
+  awsCheck('ryyvex-worker has exactly one active key', async () => {
+    const r = (await aws(['iam', 'list-access-keys', '--user-name', 'ryyvex-worker'])) as {
       AccessKeyMetadata: { AccessKeyId: string; Status: string }[];
     };
     const active = r.AccessKeyMetadata.filter((k) => k.Status === 'Active');
@@ -158,7 +207,7 @@ const checks: Check[] = [
       'iam',
       'get-user-policy',
       '--user-name',
-      'echoandaura-worker',
+      'ryyvex-worker',
       '--policy-name',
       'ses-send-only',
     ])) as { PolicyDocument: { Statement: { Action: string[]; Resource: string | string[] }[] } };
@@ -178,7 +227,7 @@ const checks: Check[] = [
       'iam',
       'list-attached-user-policies',
       '--user-name',
-      'echoandaura-worker',
+      'ryyvex-worker',
     ])) as {
       AttachedPolicies: { PolicyName: string }[];
     };
@@ -362,28 +411,33 @@ const checks: Check[] = [
   dnsCheck('NS at Cloudflare', 'NS', DOMAIN, (l) =>
     l.every((x) => /ns\.cloudflare\.com\.$/.test(x)) && l.length ? null : 'not Cloudflare',
   ),
+  // Cloudflare is the registrar too: it publishes DS once DNSSEC is switched on.
+  dnsCheck('DNSSEC: DS published', 'DS', DOMAIN, (l) =>
+    l.length ? null : 'no DS record: DNSSEC is off or still pending',
+  ),
   ...DKIM_TOKENS.map((t, i) =>
     dnsCheck(`DKIM CNAME ${i + 1}/3`, 'CNAME', `${t}._domainkey.${DOMAIN}`, (l) =>
       l.includes(`${t}.dkim.amazonses.com.`) ? null : 'missing or wrong target (proxied?)',
     ),
   ),
-  dnsCheck('SPF on root: one record, Cloudflare + SES', 'TXT', DOMAIN, (l) => {
+  // Email Routing's own record. SES sends from mail., which has its own below.
+  dnsCheck('SPF on root: one record, Cloudflare', 'TXT', DOMAIN, (l) => {
     const spf = l.filter((x) => x.includes('v=spf1'));
     if (spf.length !== 1) return `${spf.length} SPF records (must be exactly 1)`;
-    if (!spf[0]!.includes('include:amazonses.com')) return 'missing include:amazonses.com';
     if (!spf[0]!.includes('include:_spf.mx.cloudflare.net'))
       return 'missing include:_spf.mx.cloudflare.net';
     return null;
   }),
   // ADR-042: Search Console's domain property hangs on this record.
-  dnsCheck('Google Search Console verification TXT', 'TXT', DOMAIN, (l) =>
+  dnsCheck('Google Search Console verification TXT', 'TXT', OLD_DOMAIN, (l) =>
     l.some((x) => x.includes('google-site-verification='))
       ? null
       : 'missing: Search Console loses the domain',
   ),
-  dnsCheck('DMARC published', 'TXT', `_dmarc.${DOMAIN}`, (l) =>
-    l.some((x) => x.includes('v=DMARC1')) ? null : 'no DMARC record',
-  ),
+  dnsCheck('DMARC: one record', 'TXT', `_dmarc.${DOMAIN}`, (l) => {
+    const dmarc = l.filter((x) => x.includes('v=DMARC1'));
+    return dmarc.length === 1 ? null : `${dmarc.length} DMARC records (must be exactly 1)`;
+  }),
   dnsCheck('MX root → Cloudflare Email Routing', 'MX', DOMAIN, (l) =>
     l.length === 3 && l.every((x) => /mx\.cloudflare\.net\.$/.test(x))
       ? null
@@ -397,14 +451,26 @@ const checks: Check[] = [
   dnsCheck('MAIL FROM SPF', 'TXT', `mail.${DOMAIN}`, (l) =>
     l.some((x) => x.includes('include:amazonses.com')) ? null : 'missing SPF on mail.',
   ),
-  // ADR-045: proxied, like the site, since the server accepts web traffic
-  // from Cloudflare only. A WAF skip rule keeps Cloudflare's bot checks off
-  // /api/*, where GitHub's deploy call goes (CLOUDFLARE.md).
-  dnsCheck('deploy → proxied through Cloudflare', 'A', `deploy.${DOMAIN}`, (l) =>
-    l.length > 0 && l.every(isCloudflare)
-      ? null
-      : `expected Cloudflare addresses, got ${l.join(' ')}`,
+  proxiedCheck('site → proxied through Cloudflare', DOMAIN),
+  // Proxied says nothing about the server behind it: no certificate (526) or
+  // no domain in Dokploy (404) only shows here.
+  httpCheck('site answers', `https://${DOMAIN}/api/health`, (res) =>
+    res.status === 200 ? null : 'expected 200',
   ),
+  // A WAF skip rule keeps Cloudflare's bot checks off /api/*, where GitHub's
+  // deploy call goes (CLOUDFLARE.md).
+  proxiedCheck('deploy → proxied through Cloudflare', `deploy.${DOMAIN}`),
+  redirectCheck('www redirects to the site', `www.${DOMAIN}`, DOMAIN),
+  httpCheck('docs site answers', `https://docs.${DOMAIN}/`, (res) =>
+    res.status === 200 ? null : 'expected 200',
+  ),
+  httpCheck('gate relay answers', `https://relay.${DOMAIN}/health`, async (res) =>
+    res.status === 200 && (await res.text()).trim() === 'ok' ? null : 'expected 200 "ok"',
+  ),
+  // ADR-092: until it expires on 2027-09-18.
+  redirectCheck('old domain redirects to the site', OLD_DOMAIN, DOMAIN),
+  redirectCheck('old www redirects to the site', `www.${OLD_DOMAIN}`, DOMAIN),
+  redirectCheck('old docs redirect to the docs site', `docs.${OLD_DOMAIN}`, `docs.${DOMAIN}`),
   {
     name: 'origin refuses direct 80/443 (lockdown)',
     run: async () => {
@@ -459,7 +525,7 @@ const checks: Check[] = [
     run: async () => {
       const m = process.env.MAILER ?? '(unset → log)';
       const from = process.env.EMAIL_FROM ?? '';
-      if (m === 'ses' && !/^[\x20-\x7e]*<[^>]+@echoandaura\.com>$/.test(from)) {
+      if (m === 'ses' && !/^[\x20-\x7e]*<[^>]+@ryyvex\.org>$/.test(from)) {
         return fail(`EMAIL_FROM "${from}" — must be ASCII display name <user@${DOMAIN}>`);
       }
       return pass(`MAILER=${m}${from ? ` · from ${from}` : ''}`);

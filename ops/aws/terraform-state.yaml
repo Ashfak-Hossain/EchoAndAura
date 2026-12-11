@@ -1,11 +1,11 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  Terraform state for echoandaura (ADR-062). The one piece of infrastructure
+  Terraform state for Ryyvex (ADR-062). The one piece of infrastructure
   Terraform can't create for itself: the bucket its own state lives in.
   Everything else in AWS and Cloudflare is in ops/terraform/.
 
 # Deploy (ap-south-1, from the repo root, signed in as ash-admin):
-#   aws cloudformation deploy --profile echoandaura --region ap-south-1 \
+#   aws cloudformation deploy --profile ryyvex --region ap-south-1 \
 #     --stack-name echoandaura-terraform-state \
 #     --template-file ops/aws/terraform-state.yaml
 

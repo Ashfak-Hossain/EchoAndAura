@@ -22,14 +22,14 @@ export function AuthScreen({
     <main className="flex min-h-screen flex-col lg:flex-row">
       <aside className="flex flex-col justify-between gap-10 bg-foreground px-6 py-8 text-background lg:w-105 lg:shrink-0 lg:px-10 lg:py-10">
         <span className="flex">
-          <BrandLogo className="h-8 w-auto" title="echoandaura" />
+          <BrandLogo className="h-8 w-auto" title="ryyvex" />
         </span>
         <div className="flex flex-col gap-3">
           <p className="text-3xl leading-[1.15] tracking-[-0.02em] text-background">
             Organizer console
           </p>
           <p className="text-[15px] leading-relaxed text-border-strong">
-            Payments, tickets and the door list for Echo &amp; Aura events.
+            Payments, tickets and the door list for Ryyvex events.
           </p>
         </div>
         <p className="hidden font-mono text-xs leading-relaxed text-muted-foreground lg:block">

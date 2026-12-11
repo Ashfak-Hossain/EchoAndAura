@@ -25,7 +25,7 @@ const privateValues = [
   'Bearer private-auth',
 ];
 const secret = privateValues.join(' ');
-const asset = 'https://echoandaura.com/_next/static/chunks/3n3-t71sg89d-.js';
+const asset = 'https://ryyvex.org/_next/static/chunks/3n3-t71sg89d-.js';
 
 function event(): Event {
   return {
@@ -36,7 +36,7 @@ function event(): Event {
     logentry: { message: secret, params: [secret] },
     user: { email: privateValues[1], username: privateValues[0], ip_address: '203.0.113.1' },
     request: {
-      url: `https://echoandaura.com/tickets/pass-secret?token=magic-secret`,
+      url: `https://ryyvex.org/tickets/pass-secret?token=magic-secret`,
       headers: { Authorization: secret },
       cookies: { pass: secret },
       data: secret,
@@ -108,7 +108,7 @@ describe('outbound privacy policy', () => {
     expect(typeof wire).toBe('string');
     for (const value of privateValues) expect(wire).not.toContain(value);
     expect(wire).not.toContain('203.0.113.1');
-    expect(wire).not.toContain('echoandaura.com');
+    expect(wire).not.toContain('ryyvex.org');
     expect(wire).not.toContain('attachment');
     const payload = safe?.[1][0]?.[1] as Event;
     expect(payload.release).toBe(revision);
@@ -144,6 +144,16 @@ describe('outbound privacy policy', () => {
     expect(
       privateErrorEvent(payload)?.exception?.values?.[0]?.stacktrace?.frames?.[0]?.filename,
     ).toBe('app:///dist/worker.mjs');
+    const frames = (filename: string) => {
+      const other = event();
+      other.exception!.values![0]!.stacktrace!.frames = [{ filename, lineno: 5 }];
+      return JSON.stringify(privateErrorEvent(other)?.exception?.values?.[0]?.stacktrace ?? null);
+    };
+    // Any checkout's folder: the constant, with nothing of the path.
+    expect(frames('/Users/someone/x/dist/worker.mjs')).toContain('app:///dist/worker.mjs');
+    expect(frames('/Users/someone/x/dist/worker.mjs')).not.toContain('someone');
+    for (const path of ['/x/notdist/worker.mjs', '/x/dist/worker.mjs.map'])
+      expect(frames(path), path).not.toContain('worker.mjs');
     payload.debug_meta = undefined;
     payload.exception!.values![0]!.stacktrace!.frames = [{ filename: asset, lineno: 5 }];
     expect(

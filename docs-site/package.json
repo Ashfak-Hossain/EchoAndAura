@@ -1,8 +1,8 @@
 {
-  "name": "@echoandaura/docs",
+  "name": "@ryyvex/docs",
   "version": "0.1.0",
   "private": true,
-  "license": "AGPL-3.0-only",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "next dev --webpack --port 3001",

@@ -4,7 +4,7 @@ import { signInAsAdmin } from './fixtures/admin';
 
 // Requires MinIO (docker compose).
 const COVER = path.join(__dirname, 'fixtures', 'cover.png');
-const HOME_TITLE = 'echoandaura · Live events and tickets in Dhaka';
+const HOME_TITLE = 'ryyvex · Live events and tickets in Dhaka';
 const SITE = (
   process.env.SITE_URL ??
   process.env.BETTER_AUTH_URL ??

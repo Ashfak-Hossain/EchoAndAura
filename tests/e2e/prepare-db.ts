@@ -31,8 +31,8 @@ export function e2eDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string {
  * Postgres; the integration test uses the same one, so the two suites
  * can't lock each other out.
  */
-export const APP_ROLE = 'echoandaura_app';
-export const LOCAL_APP_ROLE_PASSWORD = 'echoandaura-app-local-only';
+export const APP_ROLE = 'ryyvex_app';
+export const LOCAL_APP_ROLE_PASSWORD = 'ryyvex-app-local-only';
 
 export function e2eAppDatabaseUrl(env: NodeJS.ProcessEnv = process.env): string {
   const url = new URL(e2eDatabaseUrl(env));

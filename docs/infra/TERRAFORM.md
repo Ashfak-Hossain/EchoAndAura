@@ -1,6 +1,8 @@
 # Terraform
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-28
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
+
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** Everything live is on ryyvex.org and the new names since 2026-12-11. Still to come: R6 removes what is left in `cloudflare/old_zone.tf`.
 
 Terraform keeps the Cloudflare and AWS set-up as code in
 `ops/terraform/` (ADR-062). Before Terraform, every setting was a click in
@@ -16,12 +18,12 @@ addendum). **Never** anything
 whose creation produces a secret (access keys, API tokens, the Turnstile
 widget). Those stay hand-made and listed in [SECRETS.md](SECRETS.md).
 
-**D3A production hosting is live:** the owner applied the Pages project and
-narrow rate-limit exception, then the Pages hostname association and DNS CNAME.
-Both final plans were explicitly confirmed as `No changes`. Live HTTPS and
-browser checks passed at `docs.echoandaura.com`. Keep
-`TF_VAR_docs_custom_domain_enabled=true` in ignored local configuration; setting
-it false is not rollback. See [Publishing the developer docs](DOCS_PUBLICATION.md)
+**D3A production hosting went live on the old domain:** the owner applied the
+Pages project and narrow rate-limit exception, then the Pages hostname
+association and DNS CNAME. Both final plans were explicitly confirmed as
+`No changes`, and live HTTPS and browser checks passed. Until R6 removes that
+host, keep `TF_VAR_docs_custom_domain_enabled=true` in ignored local
+configuration; setting it false is not rollback. See [Publishing the developer docs](DOCS_PUBLICATION.md)
 for the Terraform walkthrough, owner-confirmed plan summaries, protected CI
 credentials and the verified PR-preview check. Upload tokens remain
 manually managed outside Terraform, separate from the laptop's broad token.
@@ -36,16 +38,17 @@ Neither requires a Terraform apply.
 
 ## Words you need
 
-| Word           | Meaning                                                                                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Provider**   | A plug-in that talks to one service. `aws` talks to AWS, `cloudflare` to Cloudflare.                                                                            |
-| **Resource**   | One thing Terraform looks after: a DNS record, a bucket, an IAM user.                                                                                           |
-| **State**      | Terraform's notebook: which real things belong to which resource in the code. Kept in S3 ([AWS.md](AWS.md#terraform-state)), never in this repo or on a laptop. |
-| **Plan**       | A preview. Reads live resources and lists proposed changes without applying them. Its output can contain private identifiers: share only reviewed summaries.    |
-| **Apply**      | Makes the changes. Shows the plan again and waits for you to type `yes`.                                                                                        |
-| **Import**     | "This thing already exists; it is yours now." How the hand-made set-up came under Terraform without being rebuilt.                                              |
-| **No changes** | The plan's best answer: code and reality match.                                                                                                                 |
-| **Drift**      | Someone changed a setting in a dashboard, so reality no longer matches the code. The next plan shows it.                                                        |
+| Word           | Meaning                                                                                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Provider**   | A plug-in that talks to one service. `aws` talks to AWS, `cloudflare` to Cloudflare.                                                                                 |
+| **Resource**   | One thing Terraform looks after: a DNS record, a bucket, an IAM user.                                                                                                |
+| **State**      | Terraform's notebook: which real things belong to which resource in the code. Kept in S3 ([AWS.md](AWS.md#terraform-state)), never in this repo or on a laptop.      |
+| **Plan**       | A preview. Reads live resources and lists proposed changes without applying them. Its output can contain private identifiers: share only reviewed summaries.         |
+| **Apply**      | Makes the changes. Shows the plan again and waits for you to type `yes`.                                                                                             |
+| **Import**     | "This thing already exists; it is yours now." How the hand-made set-up came under Terraform without being rebuilt.                                                   |
+| **Forget**     | "Stop looking after this, but leave it alone." A `removed` block with `destroy = false` does it: the thing stays in AWS or Cloudflare, only the notebook entry goes. |
+| **No changes** | The plan's best answer: code and reality match.                                                                                                                      |
+| **Drift**      | Someone changed a setting in a dashboard, so reality no longer matches the code. The next plan shows it.                                                             |
 
 ## Layout
 
@@ -82,7 +85,7 @@ apply still happen on a laptop.
 
 1. Terraform **1.15.6** exactly (`terraform version`). Another version is
    refused by `required_version`; upgrading is its own PR.
-2. AWS sign-in: profile `echoandaura` in `~/.aws/config` (see
+2. AWS sign-in: profile `ryyvex` in `~/.aws/config` (see
    [AWS.md](AWS.md#account)). Both folders need it, because the state is in S3.
 3. Cloudflare: in `.env`, `CLOUDFLARE_API_TOKEN`,
    `TF_VAR_cloudflare_account_id`, `TF_VAR_cloudflare_zone_id`. The token
@@ -91,7 +94,7 @@ apply still happen on a laptop.
    `Cloudflare Access`):
    ```
    TF_VAR_access_admin_emails='["<developer>","<Raj>"]'
-   TF_VAR_access_developer_emails='["<developer>"]'
+   TF_VAR_access_developer_emails='["<developer>","<Raj>"]'
    ```
 4. AWS: in `.env`, `TF_VAR_ses_feedback_email` (the developer's Gmail,
    which receives SES bounces and complaints), and the budget alert
@@ -109,42 +112,46 @@ Tokens), not a personal one: it keeps working when a person's membership
 changes. Bitwarden `Cloudflare Terraform token`; only in the laptop's
 `.env`. It gets the permissions the code needs and no more. Add a row
 here when a new area comes under Terraform. Editing a token's
-permissions keeps its value, so `.env` does not change.
+permissions keeps its value, so `.env` does not change. Until R6 its
+specified domains are `ryyvex.org` and the old domain (`old_zone.tf`),
+with the same permissions.
 
-| Scope                              | Permission                                         | Needed for                             |
-| ---------------------------------- | -------------------------------------------------- | -------------------------------------- |
-| Specified domain `echoandaura.com` | Zone → Read                                        | everything in the zone                 |
-| Specified domain `echoandaura.com` | DNS → Edit                                         | `dns.tf`                               |
-| Specified domain `echoandaura.com` | Zone WAF → Edit                                    | `rules.tf`: `waf_custom`, `rate_limit` |
-| Specified domain `echoandaura.com` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: `cache`                    |
-| Specified domain `echoandaura.com` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: `redirect`                 |
-| Specified domain `echoandaura.com` | Zone Settings → Edit                               | `zone.tf`: email obfuscation, DNSSEC   |
-| Entire account                     | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies         |
-| Intended account                   | Pages → Edit                                       | `pages.tf`: project and domain         |
-| Intended account                   | Account Settings → Read                            | `analytics.tf`: reading the site       |
+| Scope                         | Permission                                         | Needed for                                         |
+| ----------------------------- | -------------------------------------------------- | -------------------------------------------------- |
+| Specified domain `ryyvex.org` | Zone → Read                                        | everything in the zone                             |
+| Specified domain `ryyvex.org` | DNS → Edit                                         | `ryyvex.tf`: the records                           |
+| Specified domain `ryyvex.org` | Zone WAF → Edit                                    | `rules.tf`: WAF custom, rate limit                 |
+| Specified domain `ryyvex.org` | Cache Settings → Edit (was Cache Rules)            | `rules.tf`: cache                                  |
+| Specified domain `ryyvex.org` | Dynamic URL Redirects → Edit (was Single Redirect) | `rules.tf`: redirect                               |
+| Specified domain `ryyvex.org` | Zone Settings → Edit                               | `ryyvex.tf`: email obfuscation, SSL, HTTPS, DNSSEC |
+| Entire account                | Access: Apps and Policies → Edit                   | `access.tf`: apps and policies                     |
+| Intended account              | Pages → Edit                                       | `pages.tf`: project and domain                     |
+| Intended account              | Account Settings → Read                            | `analytics.tf`: reading the site                   |
 
 **Account Settings → Edit, only for the apply that changes `analytics.tf`.**
 Cloudflare accepts no narrower permission for creating, changing or
 deleting a Web Analytics site, and it reaches across the whole account.
 So the token keeps Read (every `plan` reads the site) and gets Edit just
-before that apply; set it back to Read straight after, then confirm with
-a `plan` that says no changes.
+before that apply. The token page has a box for each, and Edit doesn't
+include Read: with Edit alone, Terraform gets a 403 on `rum/site_info`. **Tick
+both.** Straight after the apply, untick Edit, then confirm with a `plan` that
+says no changes.
 
 ## What is managed
 
-| Folder        | File                 | Resources                                                                                                                                                            | Since               |
-| ------------- | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| `cloudflare/` | `dns.tf`             | 12 owned DNS records: the original 11 plus the docs CNAME ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list))                                  | 2026-10-05          |
-| `cloudflare/` | `pages.tf`           | Static Direct Upload project `echoandaura-docs` and custom domain `docs.echoandaura.com`; destruction guards on both                                                 | 2026-10-08 verified |
-| `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (3 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                                | 2026-10-05          |
-| `cloudflare/` | `zone.tf`            | email obfuscation (off), DNSSEC (on)                                                                                                                                 | 2026-10-05          |
-| `cloudflare/` | `analytics.tf`       | Web Analytics site for the zone, `auto_install = false`, destruction guard; output `web_analytics_token` (public) ([ADR-077](../decisions/077-web-analytics.md))     | 2026-10-15          |
-| `cloudflare/` | `access.tf`          | Access apps `Admin`, `Dokploy`; policies `admins`, `developer`, `github deploy`. Emails from `.env` (sensitive)                                                      | 2026-10-05          |
-| `aws/`        | `ses.tf`             | SES domain identity, MAIL FROM, feedback forwarding, Bounce/Complaint topics; SNS `ses-feedback`, its policy, the email subscription                                 | 2026-10-05          |
-| `aws/`        | `iam.tf`             | user `echoandaura-worker` and its `ses-send-only` policy (never its key)                                                                                             | 2026-10-05          |
-| `aws/`        | `budgets.tf`         | 3 budgets, the hard-stop action and `BudgetsActionsRole`, the cost-anomaly monitor and subscription                                                                  | 2026-10-05          |
-| `aws/`        | `drift_check.tf`     | the GitHub OIDC provider and role `echoandaura-drift-check` (ReadOnlyAccess + a Deny on data reads) for the drift check ([ADR-089](../decisions/089-drift-check.md)) | 2026-10-28 (code)   |
-| `aws/`        | `offsite_backups.tf` | the off-site backup bucket (versioning, lifecycle, encryption, policy) and its upload-only user (never its key). Moved from CloudFormation                           | 2026-10-06          |
+| Folder        | File                 | Resources                                                                                                                                                                                                                                                                             | Since                             |
+| ------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| `cloudflare/` | `ryyvex.tf`          | ryyvex.org: the records for the site, `www`, `docs` and `deploy`, and 6 for mail (3 SES DKIM, MAIL FROM MX and SPF, DMARC); email obfuscation (off), SSL (Full strict), Always Use HTTPS (off), DNSSEC (on) ([CLOUDFLARE.md → DNS](CLOUDFLARE.md#dns--the-authoritative-record-list)) | 2026-12-10                        |
+| `cloudflare/` | `pages.tf`           | Static Direct Upload project `ryyvex-docs` and custom domain `docs.ryyvex.org`; destruction guards on both                                                                                                                                                                            | 2026-12-11                        |
+| `cloudflare/` | `rules.tf`           | the 4 zone rule lists: WAF custom (4 rules), rate limit, cache, www→root redirect. Terraform owns each **whole** list                                                                                                                                                                 | 2026-12-10 (WAF), rest 2026-12-11 |
+| `cloudflare/` | `old_zone.tf`        | the old domain: its redirect to ryyvex.org, and everything left over that R6 removes (DNS records, rule lists, zone settings, Pages project, Web Analytics site)                                                                                                                      | 2026-10-05                        |
+| `cloudflare/` | `analytics.tf`       | Web Analytics site for the zone, `auto_install = false`, destruction guard; output `web_analytics_token` (public) ([ADR-077](../decisions/077-web-analytics.md))                                                                                                                      | 2026-12-11                        |
+| `cloudflare/` | `access.tf`          | Access apps `Admin`, `Dokploy`, `Dokploy certificate check`; policies `admins`, `developer`, `github deploy`, `public`. Emails from `.env` (sensitive)                                                                                                                                | 2026-10-05                        |
+| `aws/`        | `ses.tf`             | SES domain identity, MAIL FROM, feedback forwarding, Bounce/Complaint topics; SNS `ses-feedback`, its policy, the email subscription                                                                                                                                                  | 2026-10-05                        |
+| `aws/`        | `iam.tf`             | user `ryyvex-worker` and its `ses-send-only` policy (never its key)                                                                                                                                                                                                                   | 2026-10-05                        |
+| `aws/`        | `budgets.tf`         | 3 budgets, the hard-stop action and `BudgetsActionsRole`, the cost-anomaly monitor and subscription                                                                                                                                                                                   | 2026-10-05                        |
+| `aws/`        | `drift_check.tf`     | the GitHub OIDC provider and role `ryyvex-drift-check` (ReadOnlyAccess + a Deny on data reads) for the drift check ([ADR-089](../decisions/089-drift-check.md))                                                                                                                       | 2026-10-28 (code)                 |
+| `aws/`        | `offsite_backups.tf` | the off-site backup bucket (versioning, lifecycle, encryption, policy) and its upload-only user (never its key). Moved from CloudFormation                                                                                                                                            | 2026-10-06                        |
 
 Adopting something that already exists: write the resource in code, add
 an `import { to = …, id = "…" }` block, run `plan`. It must say
@@ -154,7 +161,7 @@ import block and plan again: **No changes**.
 ## Making a change
 
 ```bash
-aws login --profile echoandaura     # only when the session has expired
+aws login --profile ryyvex     # only when the session has expired
 pnpm tf:aws plan                    # or: pnpm tf:cloudflare plan
 ```
 
@@ -224,7 +231,7 @@ confirm a fix.
 How it stays harmless:
 
 - **AWS without a stored key.** GitHub hands the job a short-lived
-  identity token, and AWS swaps it for the role `echoandaura-drift-check`
+  identity token, and AWS swaps it for the role `ryyvex-drift-check`
   (`aws/drift_check.tf`) for 15 minutes. The role trusts only this
   repository's `drift` environment, and that environment allows only
   `main`. The role reads configuration (AWS's `ReadOnlyAccess`) but is
@@ -244,27 +251,28 @@ How it stays harmless:
 An **account** API token named `drift-check`, made by hand like
 `terraform`. Bitwarden `Cloudflare drift check token`; only in the GitHub
 environment `drift`, never in `.env`. It has **Read** on each permission
-group the `terraform` token has Edit or Read on, and nothing else:
+group the `terraform` token has Edit or Read on, for the same domains,
+and nothing else:
 
-| Scope                              | Permission                                         |
-| ---------------------------------- | -------------------------------------------------- |
-| Specified domain `echoandaura.com` | Zone → Read                                        |
-| Specified domain `echoandaura.com` | DNS → Read                                         |
-| Specified domain `echoandaura.com` | Zone WAF → Read                                    |
-| Specified domain `echoandaura.com` | Cache Settings → Read (was Cache Rules)            |
-| Specified domain `echoandaura.com` | Dynamic URL Redirects → Read (was Single Redirect) |
-| Specified domain `echoandaura.com` | Zone Settings → Read                               |
-| Entire account                     | Access: Apps and Policies → Read                   |
-| Entire account                     | Pages → Read                                       |
-| Entire account                     | Account Settings → Read                            |
+| Scope                         | Permission                                         |
+| ----------------------------- | -------------------------------------------------- |
+| Specified domain `ryyvex.org` | Zone → Read                                        |
+| Specified domain `ryyvex.org` | DNS → Read                                         |
+| Specified domain `ryyvex.org` | Zone WAF → Read                                    |
+| Specified domain `ryyvex.org` | Cache Settings → Read (was Cache Rules)            |
+| Specified domain `ryyvex.org` | Dynamic URL Redirects → Read (was Single Redirect) |
+| Specified domain `ryyvex.org` | Zone Settings → Read                               |
+| Entire account                | Access: Apps and Policies → Read                   |
+| Entire account                | Pages → Read                                       |
+| Entire account                | Account Settings → Read                            |
 
 **When the `terraform` token gains a permission, this one gains Read on
 it in the same change.** Otherwise the next check comes back `failed`.
 
 ### Setting it up (once, after the PR merges)
 
-1. `aws login --profile echoandaura`, then
-   `aws iam list-open-id-connect-providers --profile echoandaura`. If one
+1. `aws login --profile ryyvex`, then
+   `aws iam list-open-id-connect-providers --profile ryyvex`. If one
    for `token.actions.githubusercontent.com` already exists, add an
    `import` block for it first (What is managed → Adopting).
 2. `pnpm tf:aws plan`: **4 to add, 0 to change, 0 to destroy** (the OIDC
@@ -275,8 +283,8 @@ it in the same change.** Otherwise the next check comes back `failed`.
 4. GitHub → Settings → Environments → **New environment** `drift`.
    Deployment branches: **Selected branches**, `main` only. Add its
    secrets ([SECRETS.md](SECRETS.md#github-environment-drift)): the role's
-   ARN (`aws iam get-role --role-name echoandaura-drift-check --profile
-echoandaura`), the token, and the same `TF_VAR_*` values as the
+   ARN (`aws iam get-role --role-name ryyvex-drift-check --profile
+ryyvex`), the token, and the same `TF_VAR_*` values as the
    laptop's `.env`.
 5. Actions → Drift check → Run workflow. Both folders should come back
    **clean**, and no issue should open.
@@ -286,7 +294,13 @@ echoandaura`), the token, and the same `TF_VAR_*` values as the
 - **`Error acquiring the state lock`**: another plan/apply is running, or
   one was killed. If you are sure nothing is running:
   `pnpm tf:aws force-unlock <LOCK_ID>` (the id is in the error).
-- **`ExpiredToken` / `session has expired`**: `aws login --profile echoandaura`.
+- **`ExpiredToken` / `session has expired`**: `aws login --profile ryyvex`.
+- **`Backend configuration changed`**: the AWS profile in `versions.tf` was
+  renamed (R2, 2026-12-10), and the laptop remembers the old one. With the
+  profile `ryyvex` set up: `pnpm tf:aws init -reconfigure`, then
+  `pnpm tf:cloudflare init -reconfigure`. The error also offers
+  `-migrate-state`: **never use it here**. The state stays in the same
+  bucket, so there is nothing to move.
 - **Plan wants to change something nobody touched**: drift. Find out who
   changed it and why (Cloudflare audit log, AWS CloudTrail), then either
   apply (the code wins) or update the code (reality wins). The weekly
@@ -313,3 +327,14 @@ echoandaura`), the token, and the same `TF_VAR_*` values as the
 | 2026-10-28 | Weekly drift check (ADR-089, Phase 9.8): `aws/drift_check.tf` (GitHub OIDC provider, read-only role), `drift-plan.sh`, `drift.yml`. Code only; the apply, the `drift-check` token and the `drift` environment follow the merge (Drift check → Setting it up)                                                                                                                                       |
 | 2026-10-28 | Drift check set up: OIDC provider + role applied (4 add), `drift-check` token (Cloudflare's current names: Cache Settings, Dynamic URL Redirects, Access: Apps and Policies, Pages), environment `drift` with 9 secrets. First run refused by AWS: the repository's tokens carry GitHub's immutable subject (numeric ids), so the trust now names that. Then: plan 1 to change, apply, run by hand |
 | 2026-10-28 | Trust fix applied (1 change). Drift check run by hand on `main`: aws clean, cloudflare clean (the Cloudflare half's first run); the open "Drift check needs attention" issue closed itself. Phase 9.8 done                                                                                                                                                                                         |
+| 2026-12-10 | R2 of the Ryyvex move (ADR-092), code: the AWS resources take their new names; both state backends use the AWS profile `ryyvex`; the drift role trusts the renamed repository. The apply, and the new role ARN in the `drift` environment, follow the merge                                                                                                                                        |
+| 2026-12-10 | R2 applied; plan = No changes. `AWS_DRIFT_ROLE_ARN` in the `drift` environment now names `ryyvex-drift-check`. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                      |
+| 2026-12-10 | R3 of the Ryyvex move (ADR-092), code: `cloudflare/ryyvex.tf`, 7 to add and DNSSEC to import. Both Cloudflare tokens gained the domain ryyvex.org, permissions unchanged. The apply follows the merge                                                                                                                                                                                              |
+| 2026-12-10 | R3 applied: 1 imported, 7 added; plan = No changes; the `import` block deleted. Drift check run by hand on `main`: aws clean, cloudflare clean                                                                                                                                                                                                                                                     |
+| 2026-12-10 | R4 of the Ryyvex move (ADR-092), code: the dashboard's address `deploy.ryyvex.org`, 6 to add and 1 to change (the Access app `Dokploy`). No new token permissions. The apply follows the merge                                                                                                                                                                                                     |
+| 2026-12-10 | R4 step 8 applied: 6 added, 1 changed; plan = No changes. Then `access_developer_emails` changed: 1 changed; plan = No changes; `TF_VAR_ACCESS_DEVELOPER_EMAILS` in the `drift` environment updated to match                                                                                                                                                                                       |
+| 2026-12-10 | The old domain leaves the dead server's IP, code: `a_root` and `a_deploy` in `cloudflare/dns.tf`, 2 to change. The apply follows the merge                                                                                                                                                                                                                                                         |
+| 2026-12-10 | The old domain leaves the dead server's IP, applied: 2 changed                                                                                                                                                                                                                                                                                                                                     |
+| 2026-12-11 | `aws/`: the 12 `removed` blocks deleted from the code, applied since 2026-12-10. Plan: No changes, nothing to apply                                                                                                                                                                                                                                                                                |
+| 2026-12-11 | R5 of the Ryyvex move (ADR-092), code: ryyvex.org goes live. Plan: 9 to add, 3 to change, 0 to destroy. The old domain's blocks move to `cloudflare/old_zone.tf` (`dns.tf` and `zone.tf` are gone), which changes nothing live. The `terraform` token needs Account Settings Edit for the apply (Web Analytics). The apply follows the merge                                                       |
+| 2026-12-11 | R5 applied (9 to add, 3 to change); plan afterwards = No changes. The first try got a 403: the token page has separate Read and Edit boxes for Account Settings, and the apply needs both (The Cloudflare token)                                                                                                                                                                                   |

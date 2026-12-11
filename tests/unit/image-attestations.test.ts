@@ -178,7 +178,7 @@ describe('the release workflow', () => {
   });
 
   it('verifies and resolves both images before naming either', () => {
-    const loops = [...run.matchAll(/for image in echoandaura-web echoandaura-worker; do/g)];
+    const loops = [...run.matchAll(/for image in ryyvex-web ryyvex-worker; do/g)];
     expect(loops).toHaveLength(2);
     const naming = loops[1]!.index;
     expect(run.lastIndexOf('gh attestation download')).toBeLessThan(naming);
@@ -225,7 +225,7 @@ describe('the release workflow', () => {
     expect(steps[at(steps, 'Verify and name the images')]?.env?.ASSETS).toBe(
       '${{ runner.temp }}/assets',
     );
-    for (const image of ['echoandaura-web', 'echoandaura-worker']) {
+    for (const image of ['ryyvex-web', 'ryyvex-worker']) {
       expect(create).toContain(`"$RUNNER_TEMP/assets/${image}-$GITHUB_REF_NAME.intoto.jsonl"`);
     }
     // Nothing is added to the Release after it is published.

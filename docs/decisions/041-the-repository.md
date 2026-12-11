@@ -12,10 +12,11 @@ extends: []
 
 **Date:** 2026-09-29 · **Status:** Partly superseded
 
-The licence part of "Public, proprietary" below is replaced by
-[ADR-087](087-open-source-agpl.md): the code is now AGPL-3.0, with the name,
-the logo and event content left out. The repository stays public, and the
-other decisions remain in force.
+The licence part of "Public, proprietary" below was replaced by
+[ADR-087](087-open-source-agpl.md) (AGPL-3.0) on 2026-10-26, and restored by
+[ADR-091](091-rights-reserved.md) on 2026-12-09: the code is all rights
+reserved again, and the repository stays public. The other decisions remain
+in force.
 
 The merge method ("One merge method: merge commits" below) is replaced by
 [ADR-090](090-squash-merges.md): squash merges only, from 2026-11-08.

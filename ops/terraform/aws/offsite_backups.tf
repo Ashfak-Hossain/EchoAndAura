@@ -6,13 +6,13 @@
 # Never public: it holds buyer names, emails and phone numbers.
 
 locals {
-  offsite_bucket = "echoandaura-offsite-backups"
+  offsite_bucket = "ryyvex-offsite-backups"
 
   # Days a backup (and any overwritten version) is kept before S3 deletes it.
   offsite_retention_days = 35
 }
 
-resource "aws_s3_bucket" "offsite_backups" {
+resource "aws_s3_bucket" "offsite" {
   bucket = local.offsite_bucket
 
   lifecycle {
@@ -20,24 +20,24 @@ resource "aws_s3_bucket" "offsite_backups" {
   }
 }
 
-resource "aws_s3_bucket_public_access_block" "offsite_backups" {
-  bucket                  = aws_s3_bucket.offsite_backups.id
+resource "aws_s3_bucket_public_access_block" "offsite" {
+  bucket                  = aws_s3_bucket.offsite.id
   block_public_acls       = true
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
 }
 
-resource "aws_s3_bucket_ownership_controls" "offsite_backups" {
-  bucket = aws_s3_bucket.offsite_backups.id
+resource "aws_s3_bucket_ownership_controls" "offsite" {
+  bucket = aws_s3_bucket.offsite.id
 
   rule {
     object_ownership = "BucketOwnerEnforced"
   }
 }
 
-resource "aws_s3_bucket_server_side_encryption_configuration" "offsite_backups" {
-  bucket = aws_s3_bucket.offsite_backups.id
+resource "aws_s3_bucket_server_side_encryption_configuration" "offsite" {
+  bucket = aws_s3_bucket.offsite.id
 
   rule {
     apply_server_side_encryption_by_default {
@@ -50,8 +50,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "offsite_backups" 
 }
 
 # Versioning keeps the original if a stolen key overwrites a file.
-resource "aws_s3_bucket_versioning" "offsite_backups" {
-  bucket = aws_s3_bucket.offsite_backups.id
+resource "aws_s3_bucket_versioning" "offsite" {
+  bucket = aws_s3_bucket.offsite.id
 
   versioning_configuration {
     status = "Enabled"
@@ -60,8 +60,8 @@ resource "aws_s3_bucket_versioning" "offsite_backups" {
 
 # Expiry is lifecycle, not Dokploy's keep-latest, which would need delete
 # rights the upload key must never have.
-resource "aws_s3_bucket_lifecycle_configuration" "offsite_backups" {
-  bucket = aws_s3_bucket.offsite_backups.id
+resource "aws_s3_bucket_lifecycle_configuration" "offsite" {
+  bucket = aws_s3_bucket.offsite.id
 
   rule {
     id     = "expire-old-backups"
@@ -92,8 +92,8 @@ resource "aws_s3_bucket_lifecycle_configuration" "offsite_backups" {
   }
 }
 
-resource "aws_s3_bucket_policy" "offsite_backups" {
-  bucket = aws_s3_bucket.offsite_backups.id
+resource "aws_s3_bucket_policy" "offsite" {
+  bucket = aws_s3_bucket.offsite.id
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
@@ -101,7 +101,7 @@ resource "aws_s3_bucket_policy" "offsite_backups" {
       Effect    = "Deny"
       Principal = "*"
       Action    = "s3:*"
-      Resource  = [aws_s3_bucket.offsite_backups.arn, "${aws_s3_bucket.offsite_backups.arn}/*"]
+      Resource  = [aws_s3_bucket.offsite.arn, "${aws_s3_bucket.offsite.arn}/*"]
       Condition = { Bool = { "aws:SecureTransport" = "false" } }
     }]
   })
@@ -132,7 +132,7 @@ resource "aws_iam_user_policy" "offsite_dokploy_upload_only" {
         Sid      = "ListBucket"
         Effect   = "Allow"
         Action   = "s3:ListBucket"
-        Resource = aws_s3_bucket.offsite_backups.arn
+        Resource = aws_s3_bucket.offsite.arn
       },
       {
         # rclone rcat streams the dump; larger ones go up in parts.
@@ -144,7 +144,7 @@ resource "aws_iam_user_policy" "offsite_dokploy_upload_only" {
           "s3:AbortMultipartUpload",
           "s3:ListMultipartUploadParts",
         ]
-        Resource = "${aws_s3_bucket.offsite_backups.arn}/*"
+        Resource = "${aws_s3_bucket.offsite.arn}/*"
       },
       {
         # Explicit, so a broader policy attached later can't undo it.
@@ -161,7 +161,7 @@ resource "aws_iam_user_policy" "offsite_dokploy_upload_only" {
           "s3:PutObjectRetention",
           "s3:BypassGovernanceRetention",
         ]
-        Resource = [aws_s3_bucket.offsite_backups.arn, "${aws_s3_bucket.offsite_backups.arn}/*"]
+        Resource = [aws_s3_bucket.offsite.arn, "${aws_s3_bucket.offsite.arn}/*"]
       },
     ]
   })

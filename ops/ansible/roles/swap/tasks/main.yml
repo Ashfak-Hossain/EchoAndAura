@@ -6,8 +6,19 @@
     path: /swapfile
   register: swap_file
 
-# Only on a server without one. Changing the size later is a manual step
-# (swapoff, delete, run again): resizing live swap is not worth automating.
+# The provider's image brings a 128 MB one of its own (SERVER.md § 3).
+# Resizing live swap is not worth automating, but it must not pass unseen.
+- name: Check the swap file is the right size
+  ansible.builtin.assert:
+    that: swap_file.stat.size == swap_size_mb * 1024 * 1024
+    fail_msg: >-
+      /swapfile is {{ (swap_file.stat.size / 1024 / 1024) | round | int }} MB,
+      not {{ swap_size_mb }} MB. On the server:
+      swapoff /swapfile && rm /swapfile, then run the playbook again.
+    quiet: true
+  when: swap_file.stat.exists
+
+# Only on a server without one.
 - name: Create the swap file
   when: not swap_file.stat.exists
   block:

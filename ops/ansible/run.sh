@@ -39,8 +39,8 @@ case "$mode" in
       if [[ $target == production ]]; then
         # A deliberate pause: check first, read it, then type the name.
         echo "This CHANGES the production server. Run 'pnpm ansible check production' first."
-        read -r -p "Type echoandaura to continue: " answer
-        [[ $answer == echoandaura ]] || { echo "Stopped."; exit 1; }
+        read -r -p "Type ryyvex to continue: " answer
+        [[ $answer == ryyvex ]] || { echo "Stopped."; exit 1; }
       fi
       uv run --frozen ansible-playbook -i "$inventory" site.yml --diff "$@"
     fi

@@ -113,7 +113,7 @@ export function SettingsForm({ action, defaultValues, saved }: Props) {
             id="supportEmail"
             name="supportEmail"
             type="email"
-            placeholder="hello@echoandaura.com"
+            placeholder="support@ryyvex.org"
             defaultValue={values.supportEmail}
             className={invalid('supportEmail')}
           />
@@ -141,7 +141,7 @@ export function SettingsForm({ action, defaultValues, saved }: Props) {
             id="facebookPageUrl"
             name="facebookPageUrl"
             type="url"
-            placeholder="https://facebook.com/echoandaura"
+            placeholder="https://facebook.com/ryyvex"
             defaultValue={values.facebookPageUrl}
             className={invalid('facebookPageUrl')}
           />

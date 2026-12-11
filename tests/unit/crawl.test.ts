@@ -7,7 +7,7 @@ import {
   buildSitemap,
 } from '@/lib/crawl';
 
-const site = 'https://echoandaura.com';
+const site = 'https://ryyvex.org';
 
 describe('robots.txt (ADR-042)', () => {
   const robots = buildRobots(site);
@@ -40,10 +40,10 @@ describe('robots.txt (ADR-042)', () => {
 describe('sitemap.xml (ADR-042)', () => {
   it('lists the static pages and each event with when it last changed', () => {
     const updatedAt = new Date('2026-09-20T08:00:00Z');
-    const map = buildSitemap(site, [{ slug: 'echo-aura-live', updatedAt }]);
+    const map = buildSitemap(site, [{ slug: 'ryyvex-live', updatedAt }]);
     expect(map[0]).toEqual({ url: site });
     expect(map.map((e) => e.url)).toContain(`${site}/faq`);
-    expect(map.at(-1)).toEqual({ url: `${site}/events/echo-aura-live`, lastModified: updatedAt });
+    expect(map.at(-1)).toEqual({ url: `${site}/events/ryyvex-live`, lastModified: updatedAt });
     expect(map).toHaveLength(STATIC_PUBLIC_PATHS.length + 1);
   });
 
@@ -58,8 +58,8 @@ describe('security.txt (RFC 9116)', () => {
 
   it('has the required fields and a private way to report', () => {
     expect(txt).toMatch(/^Contact: https:\/\/github\.com\/.+\/security\/advisories\/new$/m);
-    expect(txt).toMatch(/^Contact: mailto:hello@echoandaura\.com$/m);
-    expect(txt).toMatch(/^Canonical: https:\/\/echoandaura\.com\/\.well-known\/security\.txt$/m);
+    expect(txt).toMatch(/^Contact: mailto:support@ryyvex\.org$/m);
+    expect(txt).toMatch(/^Canonical: https:\/\/ryyvex\.org\/\.well-known\/security\.txt$/m);
   });
 
   it('expires in the future but less than a year ahead, in the RFC format', () => {

@@ -1,15 +1,15 @@
-# ADR-058: the gate relay (relay.echoandaura.com). Deployed by hand:
-# `pnpm relay:deploy` (docs/infra/CLOUDFLARE.md § Gate relay). The shared
-# secret is set once with `pnpm exec wrangler secret put RELAY_SECRET -c relay/wrangler.toml`.
-name = "echoandaura-relay"
+# ADR-058: the gate relay (relay.ryyvex.org). Deployed by hand; the commands,
+# for the shared secret too, are in docs/infra/CLOUDFLARE.md § Gate relay. Each
+# needs `--env-file=/dev/null`, or wrangler takes Terraform's token from `.env`.
+name = "ryyvex-relay"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
 account_id = "29e12ddd6bf5e719b145d6b6a69c7063"
 workers_dev = false
-routes = [{ pattern = "relay.echoandaura.com", custom_domain = true }]
+routes = [{ pattern = "relay.ryyvex.org", custom_domain = true }]
 
 [vars]
-ALLOWED_ORIGINS = "https://echoandaura.com"
+ALLOWED_ORIGINS = "https://ryyvex.org"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

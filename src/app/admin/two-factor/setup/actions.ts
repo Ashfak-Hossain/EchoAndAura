@@ -49,7 +49,7 @@ const PER_IP = { limit: 10, windowSeconds: 60 };
 const TOO_MANY = 'Too many attempts. Please wait a minute and try again.';
 const UNAVAILABLE = 'Two-factor setup is not available just now. Please try again in a minute.';
 const SETUP_WRONG_CODE =
-  'That code is not right. Use the code for the QR on this page (delete any older echoandaura entry in the app), and check the time on your phone.';
+  'That code is not right. Use the code for the QR on this page (delete any older entry for this site in the app), and check the time on your phone.';
 
 async function setupAllowed(): Promise<boolean> {
   if (process.env.APP_ENV === 'test') return true;

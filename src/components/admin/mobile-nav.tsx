@@ -38,7 +38,7 @@ export function MobileNav({ email, counts, signOut }: Props) {
       >
         <SheetHeader className="px-2 pt-0 pb-4">
           <SheetTitle className="font-heading text-[17px] font-semibold tracking-tight text-sidebar-accent-foreground">
-            echoandaura
+            ryyvex
           </SheetTitle>
           <SheetDescription className="sr-only">Admin navigation</SheetDescription>
         </SheetHeader>

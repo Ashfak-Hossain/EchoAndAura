@@ -61,7 +61,7 @@ describe('drift workflow', () => {
   it('signs in to AWS by OIDC into the profile the .tf files name', () => {
     const signIn = plan.steps.find((s) => s.uses?.startsWith('aws-actions/'));
     expect(signIn?.with).toMatchObject({
-      'aws-profile': 'echoandaura',
+      'aws-profile': 'ryyvex',
       'role-duration-seconds': 900,
       'mask-aws-account-id': true,
     });
@@ -76,7 +76,7 @@ describe('drift_check.tf', () => {
     );
     // The immutable subject GitHub issues for this repository: names alone
     // never match, so a role trusting them refuses every run.
-    expect(tf).toContain('github_repo  = "Ashfak-Hossain@73357589/EchoAndAura@1371305158"');
+    expect(tf).toContain('github_repo  = "Ashfak-Hossain@73357589/ryyvex@1371305158"');
     expect(tf).toContain('"token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"');
     expect(tf).not.toMatch(/StringLike/);
   });

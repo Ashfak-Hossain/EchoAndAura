@@ -5,6 +5,6 @@ export const dynamic = 'force-static';
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: '*', allow: '/', disallow: '/api/' },
-    sitemap: 'https://docs.echoandaura.com/sitemap.xml',
+    sitemap: 'https://docs.ryyvex.org/sitemap.xml',
   };
 }

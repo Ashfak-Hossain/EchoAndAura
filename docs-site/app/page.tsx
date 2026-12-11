@@ -36,7 +36,7 @@ export default function Home() {
     <HomeLayout {...baseOptions()}>
       <div className="home">
         <section className="home-hero">
-          <p className="eyebrow">ECHO & AURA · DEVELOPER DOCUMENTATION</p>
+          <p className="eyebrow">RYYVEX · DEVELOPER DOCUMENTATION</p>
           <h1>
             A real system.
             <br />

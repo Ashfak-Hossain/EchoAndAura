@@ -1,6 +1,8 @@
 # Ansible
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-10-06
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
+
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 built the new server with it (2026-12-10).
 
 Ansible keeps the **production server's own settings** as code in
 `ops/ansible/`. [SERVER.md](SERVER.md) records 21 steps that were typed
@@ -72,7 +74,7 @@ only through a pull request.
 | **Playbook**    | The list of what the server should look like (`site.yml`).                                                           |
 | **Role**        | One topic of the playbook, e.g. `ssh` or `swap`. One role per SERVER.md section; each role's tasks name its section. |
 | **Task**        | One step in a role: "this file has this content", "this package is installed".                                       |
-| **Inventory**   | Which machines to run on: `production` (the VPS, through your `ssh echoandaura` alias) or `lab` (a VM on your Mac).  |
+| **Inventory**   | Which machines to run on: `production` (the VPS, through your `ssh ryyvex` alias) or `lab` (a VM on your Mac).       |
 | **Check mode**  | A preview. Ansible logs in, compares, and reports what it _would_ change. Changes nothing. Like `terraform plan`.    |
 | **`changed=0`** | The best answer from check mode: the server already matches the code exactly.                                        |
 | **Idempotent**  | Running it twice is safe: the second run changes nothing. Every role here must be.                                   |
@@ -134,20 +136,20 @@ needs a password that must never reach the repository.
 In the order the playbook runs them. Each role's tasks name their
 SERVER.md section.
 
-| Role              | §        | What it does                                                                         |
-| ----------------- | -------- | ------------------------------------------------------------------------------------ |
-| `base`            | 4, 5     | hostname and `/etc/hosts`, UTC, automatic security updates                           |
-| `ssh`             | 2        | your public key for root; keys only, checked by `sshd -t` before saving              |
-| `swap`            | 3        | a 2 GB `/swapfile` (created only if missing), swappiness 10                          |
-| `firewall`        | 6, 9, 20 | ufw: SSH allowed **first**, then deny incoming; 80, 443, 3000 kept closed            |
-| `docker_config`   | 7        | container logs capped at 3 × 10 MB. **Never restarts Docker**: it prints a reminder  |
-| `origin_lockdown` | 9, 20    | only Cloudflare reaches 80 and 443; **nobody reaches 3000**. Armed before Docker     |
-| `docker_engine`   | 8        | Docker 28.5.0 from Docker's signed apt repo, key kept in the repo; held              |
-| `dokploy`         | 8        | installs Dokploy **once**, from its reviewed script; never upgrades; checks health   |
-| `sysctl`          | 10       | `vm.overcommit_memory = 1`, so Redis can save its snapshots                          |
-| `apt_clean`       | 17       | apt's cache cleaned every 7 days                                                     |
-| `disk_alert`      | 18       | an hourly disk check that messages Telegram above 80 %                               |
-| `traefik`         | 13, 21   | owns the in-flight cap file; **only checks** Dokploy's `traefik.yml`, never edits it |
+| Role              | §        | What it does                                                                                                                                             |
+| ----------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base`            | 4, 5     | hostname and `/etc/hosts`, UTC, automatic security updates                                                                                               |
+| `ssh`             | 2        | your public key for root; keys only, checked by `sshd -t` before saving                                                                                  |
+| `swap`            | 3        | a 2 GB `/swapfile` (created if missing; **stops** on one of another size), swappiness 10                                                                 |
+| `firewall`        | 6, 9, 20 | ufw: SSH allowed **first**, then deny incoming; 80, 443, 3000 kept closed                                                                                |
+| `docker_config`   | 7        | container logs capped at 3 × 10 MB. **Never restarts Docker**: it prints a reminder                                                                      |
+| `origin_lockdown` | 9, 20    | only Cloudflare reaches 80 and 443; **nobody reaches 3000**. Armed before Docker                                                                         |
+| `docker_engine`   | 8        | Docker 28.5.0 from Docker's signed apt repo, key kept in the repo; held                                                                                  |
+| `dokploy`         | 8        | installs Dokploy **once**, from its reviewed script; never upgrades; checks health; the service that starts Traefik and the app after a reboot (ADR-094) |
+| `sysctl`          | 10       | `vm.overcommit_memory = 1`, so Redis can save its snapshots                                                                                              |
+| `apt_clean`       | 17       | apt's cache cleaned every 7 days                                                                                                                         |
+| `disk_alert`      | 18       | an hourly disk check that messages Telegram above 80 %                                                                                                   |
+| `traefik`         | 13, 21   | owns the in-flight cap file; **only checks** Dokploy's `traefik.yml`, never edits it                                                                     |
 
 Details worth knowing:
 
@@ -173,11 +175,12 @@ Details worth knowing:
   `dokploy` and `dokploy-postgres` are running (1/1) and Traefik is up,
   and stops with the fix on an install that ended half way.
 - **`traefik.yml` belongs to Dokploy**, which rewrites it when its web
-  server settings change. If a check fails with "traefik.yml lost a hand
+  server settings change. The role reads it as YAML, so a list on one
+  line or over many is the same to it. If a check fails with "traefik.yml lost a hand
   edit", put back what the message names (SERVER.md § 13 / § 21), restart
   Traefik, and check again.
-- **The disk alert needs two values in `.env`** (Bitwarden: Telegram
-  alert bot): `ALERTS_TELEGRAM_BOT_TOKEN` and `ALERTS_TELEGRAM_CHAT_ID`.
+- **The disk alert needs two values in `.env`** (Bitwarden:
+  `Alerts: Telegram bot`): `ALERTS_TELEGRAM_BOT_TOKEN` and `ALERTS_TELEGRAM_CHAT_ID`.
   Without them, a production run stops at `disk_alert` rather than write
   empty values; `--skip-tags alerts_secret` skips just that file. The lab
   gets placeholders.
@@ -185,8 +188,8 @@ Details worth knowing:
 ## Before you start (once per laptop)
 
 1. `uv` (already on this Mac: `uv --version`).
-2. Your SSH alias `echoandaura` works: `ssh echoandaura hostname`.
-3. Your public key at `~/.ssh/echoandaura_vps.pub`, or set
+2. Your SSH alias `ryyvex` works: `ssh ryyvex hostname`.
+3. Your public key at `~/.ssh/ryyvex_vps.pub`, or set
    `ANSIBLE_SSH_PUBLIC_KEY=/path/to/key.pub` in `.env`.
 4. For the lab: Multipass, `brew install --cask multipass`.
 
@@ -204,7 +207,7 @@ Ubuntu 24.04, root logs in with your key). `pnpm ansible:lab create` makes
 it once and saves a snapshot called `fresh`; `pnpm ansible:lab reset`
 goes back to it in seconds, so you never wait for a rebuild. Save your
 own snapshots with `pnpm ansible:lab snapshot <name>`. **`with-dokploy`**
-(saved 2026-10-06) is the lab after a full rebuild: Dokploy installed,
+(saved 2026-12-11) is the lab after a full rebuild: Dokploy installed,
 Traefik's hand edits in; `pnpm ansible:lab reset with-dokploy` skips the
 ~7-minute install. It runs ARM (Apple silicon) while production is x86:
 the roles don't care, and production check mode is the final word.
@@ -260,7 +263,7 @@ Step by step:
    exactly what would change on the server, line by line.
 5. Open the PR with that output's summary; CI runs `ansible` (lint).
 6. After merge: `pnpm ansible apply production`. It asks you to type
-   `echoandaura` first. Keep a second SSH window open when the change
+   `ryyvex` first. Keep a second SSH window open when the change
    touches SSH or the firewall.
 7. `pnpm ansible check production` again: **`changed=0`**.
 8. A row in SERVER.md's History and this page's.
@@ -278,7 +281,7 @@ Rehearsed on the lab VM on 2026-10-06.
 
 ## When something goes wrong
 
-- **`UNREACHABLE`**: `ssh echoandaura` doesn't work either → fix SSH first
+- **`UNREACHABLE`**: `ssh ryyvex` doesn't work either → fix SSH first
   (SERVER.md § Getting in). Lab: `pnpm ansible:lab reset` rewrites its
   address.
 - **Check mode says `changed=1` or more on production, and nobody changed
@@ -299,3 +302,6 @@ Rehearsed on the lab VM on 2026-10-06.
 | 2026-10-06 | Slice D: role `dokploy` (installs once with the reviewed script kept in the repo, hash-pinned, `dokploy_version` v0.30.8; checks dokploy/postgres 1/1 + Traefik on every run; stops on a half install). `origin_lockdown` runs before it, drops 3000 for everyone, and reads its interface from `/etc/default/origin-lockdown`. **Rebuild rehearsal** on the lab from `fresh`: full run 7 min 23 s, stopped at the `traefik` guard as expected; 3000/80/443 closed from the Mac, open with the lockdown removed (control); tunnel to 3000 works; hand edits → `lab test` changed=0; snapshot `with-dokploy`. A cut-short install (Traefik missing) fails with its fix. Production check: **changed=4**, all the lockdown (script, `/etc/default`, unit, re-apply); `dokploy` all ok |
 | 2026-10-06 | Slice D applied to production: changed=4 (the lockdown), then check changed=0. Slice E: ADR-063; this page restructured (where Ansible fits, what is code and what stays by hand, the change and rebuild diagrams). **9.2 done**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | 2026-10-26 | Role `docker_engine` (ADR-085): Docker 28.5.0 from Docker's signed apt repository (key kept in the repo, hash-checked), held, before `dokploy`; Dokploy's script no longer pipes `get.docker.com` into a shell and stops if Docker is missing. Lab from `fresh`: Docker from apt, lockdown applied at Docker's first start, Dokploy 1/1, stopped at the `traefik` guard as expected. Lab from `with-dokploy`: second run **ok=50 changed=0**. On `fresh`, `--tags dokploy` alone fails (Docker is missing). Production check: **ok=50 changed=0**                                                                                                                                                                                                                                   |
+| 2026-12-10 | Built the new production server (R4): first run stopped at the `traefik` guard as expected; after the hand edits **ok=48 changed=0**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| 2026-12-11 | What that build showed, fixed: handlers now run even when a later role fails (`force_handlers`), so a first run no longer leaves password login on; `swap` stops on a `/swapfile` of the wrong size (the image brings 128 MB); `traefik` reads `traefik.yml` as YAML. `dokploy_version` v0.31.9. Tested in check mode on throwaway files, not on the lab VM. Production check (`--skip-tags alerts_secret`): **ok=49 changed=0**                                                                                                                                                                                                                                                                                                                                                    |
+| 2026-12-11 | The `dokploy` role starts what Docker could not after a reboot (ADR-094), keeps `/etc/dokploy` at 755, and has Dokploy's newer install script. Lab from `fresh`: full run, stopped at the `traefik` guard as expected; after the hand edits **ok=56 changed=0** twice. With the Swarm network out of reach, the service started the containers whose start had failed (Traefik among them), and left those stopped by hand, never started, or with policy `no`. Three reboots and a power cut: all came back. Applied to production: check **changed=0**, also after two reboots. `dokploy_version` v0.31.11                                                                                                                                                                        |

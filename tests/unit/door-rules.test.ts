@@ -33,8 +33,8 @@ describe('parseScanToken', () => {
     ['TKT 4H8Z P2XQ', 'TKT-4H8ZP2XQ'],
     ['4H8ZP2XQ', 'TKT-4H8ZP2XQ'],
     ['TKT4H8ZP2XQ', 'TKT-4H8ZP2XQ'],
-    ['https://echoandaura.com/tickets/TKT-4H8ZP2XQ', 'TKT-4H8ZP2XQ'],
-    ['https://echoandaura.com/tickets/tkt-4h8zp2xq?x=1', 'TKT-4H8ZP2XQ'],
+    ['https://ryyvex.org/tickets/TKT-4H8ZP2XQ', 'TKT-4H8ZP2XQ'],
+    ['https://ryyvex.org/tickets/tkt-4h8zp2xq?x=1', 'TKT-4H8ZP2XQ'],
   ])('reads %j as a ticket code', (raw, code) => {
     expect(parseScanToken(raw)).toBe(code);
   });

@@ -10,7 +10,7 @@ export interface SignInEmailInput extends EmailSender {
   ttlMinutes: number;
 }
 
-export const subject = 'Sign in to echoandaura';
+export const subject = 'Sign in to ryyvex';
 
 export function SignInEmail({ v }: { v: SignInEmailInput }) {
   return (
@@ -19,7 +19,7 @@ export function SignInEmail({ v }: { v: SignInEmailInput }) {
       sender={v}
       footerNote="If you did not ask for this, ignore it — nobody can sign in without this email."
     >
-      <Text style={styles.h1}>Sign in to echoandaura</Text>
+      <Text style={styles.h1}>Sign in to ryyvex</Text>
       <Text style={styles.p}>
         Tap the button to see your orders and tickets. The link works once and expires in{' '}
         {v.ttlMinutes} minutes.

@@ -2,13 +2,16 @@
 id: ADR-087
 title: 'Open source under AGPL-3.0; the name, the logo and event content left out'
 date: 2026-10-26
-status: accepted
+status: superseded
 area: Code structure and tooling
 supersedes: [ADR-041, ADR-064]
 extends: [ADR-067, ADR-082]
 ---
 
 # ADR-087 — Open source under AGPL-3.0; the name, the logo and event content left out
+
+Superseded by [ADR-091](091-rights-reserved.md) on 2026-12-09: the code is
+all rights reserved again, and TRADEMARKS.md is folded into LICENSE.
 
 **Context:** ADR-041 made the repository public but all rights reserved:
 anyone could read the code, but nobody could reuse it. The next steps in
@@ -28,7 +31,7 @@ logo, the event content and the photos stay Raj's.
   [package.json](../../package.json) says `AGPL-3.0-only`. It is the
   version 3 licence only, so a later version can't change the terms
   without the holder.
-- **The brand is not licensed.** [TRADEMARKS.md](../../TRADEMARKS.md) sits
+- **The brand is not licensed.** `TRADEMARKS.md` (deleted by ADR-091) sits
   beside LICENSE, not inside it. It names what the licence leaves out:
   - the name: no trademark rights, as AGPL section 7(e) allows;
   - the mark and wordmark in `src/lib/brand/marks.ts`, the files rendered

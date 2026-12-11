@@ -9,12 +9,12 @@ import {
 } from '@/lib/structured-data';
 import { toDhakaIso } from '@/lib/time';
 
-const site = 'https://echoandaura.com';
+const site = 'https://ryyvex.org';
 const NOW = new Date('2026-09-29T06:00:00Z'); // 12:00 Dhaka
 
 const event: StructuredEvent = {
-  slug: 'echo-aura-live',
-  title: 'Echo & Aura Live — Dhaka',
+  slug: 'ryyvex-live',
+  title: 'Ryyvex Live — Dhaka',
   description: '<p>Four acts, one room.</p><h2>The night</h2><p>Doors at 7.</p>',
   venue: 'ICCB Hall 4, Bashundhara, Dhaka',
   venueHidden: false,
@@ -40,7 +40,7 @@ const build = (over: Partial<Parameters<typeof buildEventJsonLd>[0]> = {}) =>
   buildEventJsonLd({
     event,
     ticketTypes: [type()],
-    coverUrl: 'https://media.echoandaura.com/events/x/cover.jpg',
+    coverUrl: 'https://media.ryyvex.org/events/x/cover.jpg',
     siteUrl: site,
     now: NOW,
     ...over,
@@ -61,10 +61,10 @@ describe('Event JSON-LD (ADR-042)', () => {
     expect(ld).toMatchObject({
       '@context': 'https://schema.org',
       '@type': 'Event',
-      name: 'Echo & Aura Live — Dhaka',
-      url: `${site}/events/echo-aura-live`,
+      name: 'Ryyvex Live — Dhaka',
+      url: `${site}/events/ryyvex-live`,
       description: 'Four acts, one room. The night Doors at 7.',
-      image: ['https://media.echoandaura.com/events/x/cover.jpg'],
+      image: ['https://media.ryyvex.org/events/x/cover.jpg'],
       startDate: '2026-10-10T19:00:00+06:00',
       endDate: '2026-10-10T23:00:00+06:00',
       eventStatus: 'https://schema.org/EventScheduled',
@@ -163,19 +163,18 @@ describe('Organization + WebSite JSON-LD', () => {
     const ld = buildHomeJsonLd({
       siteUrl: site,
       logoUrl: `${site}/icon`,
-      facebookPageUrl: 'https://facebook.com/echoandaura',
-      supportEmail: 'hello@echoandaura.com',
+      facebookPageUrl: 'https://facebook.com/ryyvex',
+      supportEmail: 'support@ryyvex.org',
       supportPhone: '01712 345678',
     });
     const [org, web] = ld['@graph'] as Record<string, unknown>[];
     expect(org).toMatchObject({
       '@type': 'Organization',
       '@id': `${site}/#organization`,
-      name: 'echoandaura',
-      alternateName: 'Echo & Aura',
+      name: 'ryyvex',
       logo: `${site}/icon`,
-      sameAs: ['https://facebook.com/echoandaura'],
-      contactPoint: { email: 'hello@echoandaura.com', telephone: '01712 345678' },
+      sameAs: ['https://facebook.com/ryyvex'],
+      contactPoint: { email: 'support@ryyvex.org', telephone: '01712 345678' },
     });
     expect(web).toMatchObject({
       '@type': 'WebSite',

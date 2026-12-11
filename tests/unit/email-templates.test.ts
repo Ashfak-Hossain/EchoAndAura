@@ -11,7 +11,7 @@ const T0 = new Date('2026-09-17T05:20:00Z');
 const joined = (html: string) => html.replace(/<!-- -->/g, '');
 
 function view(over: Partial<EmailView> = {}): EmailView {
-  const ev = event({ title: 'Echo & Aura Live — Dhaka', venue: 'ICCB Hall 4, Dhaka' });
+  const ev = event({ title: 'Ryyvex Live — Dhaka', venue: 'ICCB Hall 4, Dhaka' });
   const tickets: TicketRecord[] = [
     {
       id: 't1',
@@ -75,9 +75,9 @@ function view(over: Partial<EmailView> = {}): EmailView {
     ticketType: ticketType({ name: 'General' }),
     tickets,
     promoCode: null,
-    siteUrl: 'https://echoandaura.com',
+    siteUrl: 'https://ryyvex.org',
     bkashNumber: '01712 345678',
-    contactEmail: 'hello@echoandaura.com',
+    contactEmail: 'support@ryyvex.org',
     contactPhone: '01712 345678',
     bkashAccountName: null,
     bkashAccountType: 'personal',
@@ -107,13 +107,13 @@ describe('email templates', () => {
       'payment-instructions',
       view({ order: { ...view().order, status: 'pending_payment' } }),
     );
-    expect(r.subject).toBe('Finish your payment for Echo & Aura Live — Dhaka — EA-7K3M9Q');
+    expect(r.subject).toBe('Finish your payment for Ryyvex Live — Dhaka — EA-7K3M9Q');
     for (const s of [
       '৳2,400.00',
       '01712 345678',
       'EA-7K3M9Q',
       '18 Sep 2026, 7:08 AM (Dhaka)',
-      'https://echoandaura.com/orders/o1',
+      'https://ryyvex.org/orders/o1',
     ]) {
       expect(joined(r.html)).toContain(s);
       expect(r.text).toContain(s);
@@ -151,13 +151,13 @@ describe('email templates', () => {
 
   it('C2 lists every ticket with its code, name (Bengali intact), position and link', async () => {
     const r = await renderEmail('tickets-issued', view());
-    expect(r.subject).toBe('Your 2 tickets for Echo & Aura Live — Dhaka');
+    expect(r.subject).toBe('Your 2 tickets for Ryyvex Live — Dhaka');
     for (const s of [
       'TKT-4H8ZP2XQ',
       'TKT-9WQ2LM5D',
       'তানভীর আলম',
       'Ticket 2 of 2',
-      'https://echoandaura.com/tickets/TKT-9WQ2LM5D',
+      'https://ryyvex.org/tickets/TKT-9WQ2LM5D',
       'tickets-EA-7K3M9Q.pdf',
       '26 Sep 2026',
     ]) {
@@ -172,7 +172,7 @@ describe('email templates', () => {
     const v = view();
     v.tickets[0]!.status = 'cancelled';
     const r = await renderEmail('tickets-issued', v);
-    expect(r.subject).toBe('Your ticket for Echo & Aura Live — Dhaka');
+    expect(r.subject).toBe('Your ticket for Ryyvex Live — Dhaka');
     expect(joined(r.html)).not.toContain('TKT-4H8ZP2XQ');
     expect(joined(r.html)).toContain('TKT-9WQ2LM5D');
     expect(joined(r.html)).toContain('Ticket 2 of 2');
@@ -323,14 +323,14 @@ describe('C3/C4 when the event hides how many tickets are left', () => {
 
 describe('admin account emails (ADR-038)', () => {
   const sender = {
-    siteUrl: 'https://echoandaura.com',
-    contactEmail: 'hello@echoandaura.com',
+    siteUrl: 'https://ryyvex.org',
+    contactEmail: 'support@ryyvex.org',
     contactPhone: null,
     organizerName: 'Raj',
     organizerAddress: null,
   };
   const url =
-    'https://echoandaura.com/api/auth/reset-password/tok-123?callbackURL=%2Fadmin%2Freset-password';
+    'https://ryyvex.org/api/auth/reset-password/tok-123?callbackURL=%2Fadmin%2Freset-password';
 
   it('the reset email carries the link, its lifetime and what to do if it was not you', async () => {
     const r = await renderAccountEmail({
@@ -340,7 +340,7 @@ describe('admin account emails (ADR-038)', () => {
       ...sender,
       ttlMinutes: 60,
     });
-    expect(r.subject).toBe('Reset your echoandaura admin password');
+    expect(r.subject).toBe('Reset your ryyvex admin password');
     expect(r.html).toContain(url.replace(/&/g, '&amp;'));
     expect(r.text).toContain(url);
     expect(joined(r.html)).toContain('expires in 60 minutes');
@@ -355,7 +355,7 @@ describe('admin account emails (ADR-038)', () => {
       ...sender,
       ttlMinutes: 60,
     });
-    expect(confirm.subject).toBe('Confirm your new echoandaura admin email');
+    expect(confirm.subject).toBe('Confirm your new ryyvex admin email');
     expect(confirm.text).toContain(url);
 
     const notice = await renderAccountEmail({
@@ -365,7 +365,7 @@ describe('admin account emails (ADR-038)', () => {
       ...sender,
       ttlMinutes: 60,
     });
-    expect(notice.subject).toBe('Your echoandaura admin email is being changed');
+    expect(notice.subject).toBe('Your ryyvex admin email is being changed');
     expect(notice.text).toContain('new@example.com');
     expect(notice.text).toMatch(/if this was not you/i);
     expect(notice.html).not.toContain('/api/auth/');

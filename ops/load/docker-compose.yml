@@ -7,10 +7,10 @@
 # NODE_ENV=production it insists on SES and would try to email every test
 # order; registrations only queue their emails in Redis, as on the server.
 #
-#   docker build --target web --build-arg R2_PUBLIC_URL=https://media.echoandaura.com -t echoandaura-web:load .
+#   docker build --target web --build-arg R2_PUBLIC_URL=https://media.ryyvex.org -t ryyvex-web:load .
 #   docker compose -f ops/load/docker-compose.yml up -d
 #   docker compose -f ops/load/docker-compose.yml down -v     # afterwards
-name: echoandaura-load
+name: ryyvex-load
 
 x-cpus: &cpus
   cpuset: '0,1'
@@ -22,11 +22,11 @@ services:
     environment:
       POSTGRES_USER: load
       POSTGRES_PASSWORD: load
-      POSTGRES_DB: echoandaura_load
+      POSTGRES_DB: ryyvex_load
     ports: ['127.0.0.1:55432:5432']
     mem_limit: 1g
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U load -d echoandaura_load']
+      test: ['CMD-SHELL', 'pg_isready -U load -d ryyvex_load']
       interval: 2s
       retries: 30
 
@@ -38,7 +38,7 @@ services:
 
   web:
     <<: *cpus
-    image: echoandaura-web:load
+    image: ryyvex-web:load
     depends_on:
       postgres: { condition: service_healthy }
       redis: { condition: service_started }
@@ -53,7 +53,7 @@ services:
       # runs NODE_ENV=production.
       APP_ENV: local
       LOG_LEVEL: warn
-      DATABASE_URL: postgresql://load:load@postgres:5432/echoandaura_load
+      DATABASE_URL: postgresql://load:load@postgres:5432/ryyvex_load
       REDIS_URL: redis://redis:6379
       SITE_URL: http://localhost:3200
       BETTER_AUTH_URL: http://localhost:3200
@@ -63,14 +63,14 @@ services:
       R2_ACCESS_KEY_ID: load
       R2_SECRET_ACCESS_KEY: load
       R2_BUCKET: load
-      R2_PUBLIC_URL: https://media.echoandaura.com
+      R2_PUBLIC_URL: https://media.ryyvex.org
 
   # Load shedding (Phase 7.6): Traefik in front, as on the server, with the
   # inFlightReq cap. Same two cores: on the server Traefik shares them too.
   # k6 reaches it as BASE_URL=http://traefik.
   traefik:
     <<: *cpus
-    image: traefik:v3.6
+    image: traefik:v3.8.0
     profiles: [shed]
     depends_on: [web]
     command:

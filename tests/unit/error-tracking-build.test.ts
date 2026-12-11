@@ -18,7 +18,7 @@ import {
 } from '../../scripts/error-tracking-build.mjs';
 const env = {
   SENTRY_BUILD_SOURCEMAPS: '1',
-  SENTRY_ORG: 'echo-aura',
+  SENTRY_ORG: 'ryyvex',
   SENTRY_PROJECT: 'app',
   SENTRY_AUTH_TOKEN: 'synthetic-upload-credential',
 };
@@ -39,7 +39,7 @@ afterEach(() => {
 describe('private source-map build', () => {
   it('requires explicit opt-in and complete settings, with safe errors', () => {
     expect(sourceMapSettings({})).toBeNull();
-    expect(sourceMapSettings(env)).toEqual({ org: 'echo-aura', project: 'app' });
+    expect(sourceMapSettings(env)).toEqual({ org: 'ryyvex', project: 'app' });
     expect(() => sourceMapSettings({ ...env, SENTRY_AUTH_TOKEN: '' })).toThrow(
       'BuildKit upload credential',
     );
@@ -160,10 +160,10 @@ describe('private source-map build', () => {
       );
     }
     const leaky = api(
-      'sentry reported an error: token sntrys_secretvalue for buyer@example.com at https://us.sentry.io/api/0/organizations/echoandaura/ (http status: 401)',
+      'sentry reported an error: token sntrys_secretvalue for buyer@example.com at https://us.sentry.io/api/0/organizations/ryyvex/ (http status: 401)',
     );
     const reported = failureReason(leaky);
-    for (const fragment of ['sntrys_', 'secretvalue', 'buyer@', 'https://', 'echoandaura'])
+    for (const fragment of ['sntrys_', 'secretvalue', 'buyer@', 'https://', 'ryyvex'])
       expect(reported).not.toContain(fragment);
     expect(failureReason(Object.assign(new Error('x'), { stage: 'Bad Stage\nhttps://x' }))).toBe(
       'step unknown: unrecognised error',

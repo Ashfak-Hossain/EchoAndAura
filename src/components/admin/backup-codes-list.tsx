@@ -24,7 +24,7 @@ export function BackupCodesList({ codes }: { codes: string[] }) {
 
   function download() {
     const text = [
-      'echoandaura organizer console: two-factor backup codes',
+      'ryyvex organizer console: two-factor backup codes',
       'Each code works once. Keep them somewhere safe, away from your phone.',
       '',
       ...codes,
@@ -33,7 +33,7 @@ export function BackupCodesList({ codes }: { codes: string[] }) {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'echoandaura-backup-codes.txt';
+    a.download = 'ryyvex-backup-codes.txt';
     a.click();
     URL.revokeObjectURL(url);
   }

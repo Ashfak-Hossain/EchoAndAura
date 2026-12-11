@@ -1,6 +1,6 @@
 # Environment Variables
 
-Status: ACTIVE · Owner: unassigned · Last updated: 2026-10-02
+Status: ACTIVE · Owner: unassigned · Last updated: 2026-12-11
 
 Every variable the app reads — what it's for, whether it's required, and how to
 obtain it. Configuration is loaded from `.env` (git-ignored). Copy the committed
@@ -32,7 +32,7 @@ the runtime environment.
 | Variable                                                                                    | Required                 | First needed | Purpose                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------- | ------------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB`                                       | Yes                      | Phase 0      | Credentials for the local Postgres container                                                                                                                                                                                                                                                                                                                             |
-| `DATABASE_URL`                                                                              | Yes                      | Phase 0      | App's Postgres connection string. In production: the least-privilege `echoandaura_app` role (ADR-044), never the owner                                                                                                                                                                                                                                                   |
+| `DATABASE_URL`                                                                              | Yes                      | Phase 0      | App's Postgres connection string. In production: the least-privilege `ryyvex_app` role (ADR-044), never the owner                                                                                                                                                                                                                                                        |
 | `MIGRATE_DATABASE_URL`                                                                      | Production only          | Phase 7      | The `migrate` service's connection string: the database owner, which runs migrations (ADR-044). Not given to web or worker                                                                                                                                                                                                                                               |
 | `TEST_DATABASE_URL`                                                                         | No                       | Phase 0      | Isolated DB for the integration suite (falls back to `DATABASE_URL`)                                                                                                                                                                                                                                                                                                     |
 | `REDIS_URL`                                                                                 | Yes                      | Phase 3      | BullMQ: the worker consumes; the app enqueues email jobs after each commit (fails fast and logs if Redis is down — the order stands)                                                                                                                                                                                                                                     |
@@ -42,9 +42,9 @@ the runtime environment.
 | `MAILER`                                                                                    | No                       | Phase 4      | `cloudflare`, `ses` or `log` (default: `ses` in production, `log` elsewhere — writes emails to `tmp/emails/`). The worker refuses to start in production with `log`. `cloudflare` is the sender (ADR-057); `ses` is the rollback                                                                                                                                         |
 | `CLOUDFLARE_ACCOUNT_ID` / `CLOUDFLARE_EMAIL_API_TOKEN`                                      | With `MAILER=cloudflare` | ADR-057      | The account id (32 hex) and an API token with **Email Sending: Edit** only. Worker only                                                                                                                                                                                                                                                                                  |
 | `AWS_SES_REGION` / `AWS_SES_ACCESS_KEY_ID` / `AWS_SES_SECRET_ACCESS_KEY`                    | With `MAILER=ses`        | Phase 4      | Amazon SES credentials for the worker (IAM user with `ses:SendEmail` only; region `ap-south-1`)                                                                                                                                                                                                                                                                          |
-| `EMAIL_FROM`                                                                                | With a real mailer       | Phase 4      | From address on the sending domain, e.g. `echoandaura <tickets@echoandaura.com>`. Keep the display name ASCII (SESv2 envelope; Cloudflare gets it as `{ address, name }`)                                                                                                                                                                                                |
-| `EMAIL_REPLY_TO`                                                                            | No                       | Phase 4      | Where buyer replies land, e.g. `hello@echoandaura.com` (Cloudflare Email Routing → the organizer)                                                                                                                                                                                                                                                                        |
-| `RELAY_URL` / `RELAY_SECRET`                                                                | No (both or neither)     | ADR-058      | The gate relay: `https://relay.echoandaura.com` and the secret the Worker holds too (48 characters, at least 32). Web (signs passes, queues announcements) and worker (delivers them). Unset: gates share check-ins by the status ping alone                                                                                                                             |
+| `EMAIL_FROM`                                                                                | With a real mailer       | Phase 4      | From address on the sending domain, e.g. `ryyvex <tickets@ryyvex.org>`. Keep the display name ASCII (SESv2 envelope; Cloudflare gets it as `{ address, name }`)                                                                                                                                                                                                          |
+| `EMAIL_REPLY_TO`                                                                            | No                       | Phase 4      | Where buyer replies land, e.g. `support@ryyvex.org` (Cloudflare Email Routing → the organizer)                                                                                                                                                                                                                                                                           |
+| `RELAY_URL` / `RELAY_SECRET`                                                                | No (both or neither)     | ADR-058      | The gate relay: `https://relay.ryyvex.org` and the secret the Worker holds too (48 characters, at least 32). Web (signs passes, queues announcements) and worker (delivers them). Unset: gates share check-ins by the status ping alone                                                                                                                                  |
 | `PUBLIC_LOCALES`                                                                            | No (default `en`)        | ADR-061      | Public languages: `en`, or `en,bn` to switch on Bangla at `/bn` (and the language switch). Web only. Leave `en` until every public page is translated and reviewed (L5)                                                                                                                                                                                                  |
 | `CF_WEB_ANALYTICS_TOKEN`                                                                    | No                       | ADR-077      | Cloudflare Web Analytics site token (32 hex characters; public, it is in the page source), from `pnpm tf:cloudflare output -raw web_analytics_token`. Web only. Set: the measured public pages carry the beacon. Unset or invalid: no beacon and no CSP entry                                                                                                            |
 | `ORGANIZER_PHONE`                                                                           | No                       | Phase 4      | Fallback for the support phone (emails, /contact, contact cards, check-in sheet); live value at /admin/settings (B14)                                                                                                                                                                                                                                                    |
@@ -54,7 +54,7 @@ the runtime environment.
 | `R2_ENDPOINT` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PUBLIC_URL` | Yes                      | Phase 1      | S3-compatible object storage for event images: MinIO locally, Cloudflare R2 in production                                                                                                                                                                                                                                                                                |
 | `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`                                                   | Local only               | Phase 1      | Credentials for the MinIO container in `docker-compose.yml`; the same values go in `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` locally                                                                                                                                                                                                                                   |
 | `APP_ENV`                                                                                   | No                       | Phase 1      | `local` \| `test` \| `staging` \| `production` — the environment chip in the admin header; falls back to `NODE_ENV`. `test` (set by the Playwright web server) also enables the magic-link seam and turns off better-auth's HTTP rate limit, the admin-login limiter and the per-network order limit. `staging` / `production` require real Turnstile keys (§ Bot check) |
-| `SITE_URL`                                                                                  | Yes (prod)               | Phase 2      | Absolute public origin for canonical + Open Graph URLs (`https://echoandaura.com`); falls back to `BETTER_AUTH_URL` locally                                                                                                                                                                                                                                              |
+| `SITE_URL`                                                                                  | Yes (prod)               | Phase 2      | Absolute public origin for canonical + Open Graph URLs (`https://ryyvex.org`); falls back to `BETTER_AUTH_URL` locally                                                                                                                                                                                                                                                   |
 | `FACEBOOK_PAGE_URL`                                                                         | No                       | Phase 2      | Fallback for the Facebook page link; the live value is set at /admin/settings (B14); hidden when unset                                                                                                                                                                                                                                                                   |
 | `BKASH_RECEIVE_NUMBER`                                                                      | No                       | Phase 3      | Fallback for the bKash number buyers send money to; the live value is set at /admin/settings (B14)                                                                                                                                                                                                                                                                       |
 | `ORGANIZER_CONTACT_EMAIL`                                                                   | No                       | Phase 3      | Fallback for the support email (order pages, /contact, contact cards, email footers); live value at /admin/settings (B14)                                                                                                                                                                                                                                                |
@@ -71,10 +71,10 @@ the runtime environment.
 - `DATABASE_URL` must point at those values:
   `postgresql://<user>:<password>@localhost:5432/<db>`.
 - **Production** (ADR-044): two connection strings to the same database.
-  `DATABASE_URL` (web and worker) uses the `echoandaura_app` role, which
+  `DATABASE_URL` (web and worker) uses the `ryyvex_app` role, which
   can read and write rows but not change the schema or rewrite the audit
   trails. `MIGRATE_DATABASE_URL` (only the `migrate` service) uses the
-  owner, `echoandaura`. Local dev and CI use one owner URL for both.
+  owner, `ryyvex`. Local dev and CI use one owner URL for both.
 
 ### Redis
 
@@ -108,7 +108,9 @@ existed, run `pnpm admin:promote <email>` once.
 ### Email — Cloudflare Email Service (ADR-057); SES is the rollback
 
 Since ADR-057 the worker sends through **Cloudflare Email Service**'s REST
-API (Workers Paid: 3,000 emails/month included, then $0.35 per 1,000).
+API. Sending to buyers needs the **Workers Paid** plan (3,000 emails/month
+included, then $0.35 per 1,000): see
+[infra/CLOUDFLARE.md](infra/CLOUDFLARE.md#email-sending-limit).
 SES below stays configured as a rollback (`MAILER=ses`) until it is
 retired. Rolling back also means changing the
 privacy policy's "Emails are sent through Cloudflare"
@@ -118,8 +120,8 @@ Services: it names who sends the email.
 **Cloudflare side (once):**
 
 1. Compute → Email Service → Email Sending → **Onboard Domain** →
-   `echoandaura.com`. Cloudflare adds the bounce `MX`, SPF and DKIM records
-   on `cf-bounce.echoandaura.com` itself. Keep **one** `_dmarc` record
+   `ryyvex.org`. Cloudflare adds the bounce `MX`, SPF and DKIM records
+   on `cf-bounce.ryyvex.org` itself. Keep **one** `_dmarc` record
    (infra/CLOUDFLARE.md).
 2. My Profile → API Tokens → Create Token → Custom: permission **Account →
    Email Sending → Edit**, this account only. Store it in Bitwarden.
@@ -156,8 +158,8 @@ instead of sending. Cost at this volume (~1,500/month) is cents; the first
    was denied with nothing published there (infra/AWS.md has the reopen
    checklist).
 2. SES (region **`ap-south-1`**, Mumbai) → _Identities_ → _Create identity_ →
-   Domain `echoandaura.com`, Easy DKIM. SES shows **3 CNAME records**.
-3. IAM → _Users_ → create `echoandaura-worker`, access key only, with this
+   Domain `ryyvex.org`, Easy DKIM. SES shows **3 CNAME records**.
+3. IAM → _Users_ → create `ryyvex-worker`, access key only, with this
    inline policy (replace the account id; the ARN comes from the identity page):
    ```json
    {
@@ -188,32 +190,30 @@ instead of sending. Cost at this volume (~1,500/month) is cents; the first
    retries throttling, so nothing is lost either way). Suggested text:
    _"Transactional emails only — payment instructions, ticket delivery
    (PDF attached), rejection and expiry notices — for a single-organizer
-   event ticketing site (echoandaura.com), ~1,500 messages/month, sent to
+   event ticketing site (ryyvex.org), ~1,500 messages/month, sent to
    buyers who registered on the site. Bounces and complaints are handled
    by stopping sends to that address."_ Usually approved within 24 hours.
 
-**Cloudflare DNS (grey cloud / DNS-only for all of these):**
-
-| Type  | Name                  | Value                                                |
-| ----- | --------------------- | ---------------------------------------------------- |
-| CNAME | `<token1>._domainkey` | `<token1>.dkim.amazonses.com` (×3 from SES)          |
-| TXT   | `@`                   | `v=spf1 include:amazonses.com ~all`                  |
-| TXT   | `_dmarc`              | `v=DMARC1; p=none; rua=mailto:hello@echoandaura.com` |
+**DNS:** don't add these records by hand. Terraform makes the DKIM, MAIL FROM
+and DMARC records
+([ryyvex.tf](../ops/terraform/cloudflare/ryyvex.tf)). Email Routing owns the
+SPF record on `@`; a second one would make both invalid. The full list is in
+[CLOUDFLARE.md → DNS](infra/CLOUDFLARE.md#dns--the-authoritative-record-list).
 
 The identity shows **Verified** a few minutes after the CNAMEs resolve.
 Tighten DMARC to `p=quarantine` after a week of clean reports.
 
-**Receiving `hello@` (free):** Cloudflare → _Email_ → _Email Routing_ →
-create `hello@echoandaura.com` → forward to the organizer's Gmail.
+**Receiving `support@` (free):** Cloudflare → _Email_ → _Email Routing_ →
+create `support@ryyvex.org` → forward to the organizer's Gmail.
 Cloudflare adds the root `MX` records itself; they do not conflict with SES
-(SES only sends). Set `EMAIL_REPLY_TO=hello@echoandaura.com`.
+(SES only sends). Set `EMAIL_REPLY_TO=support@ryyvex.org`.
 
 **Deploying the worker:** `pnpm worker:build` produces `dist/worker.mjs`,
 but it is not self-contained — run it from the repository root with `src/`
 present (the ticket PDF loads its fonts from `src/server/pdf/fonts`).
 
 **Then in `.env` (worker host):** `MAILER=ses`, `AWS_SES_REGION=ap-south-1`,
-the two keys, `EMAIL_FROM="echoandaura <tickets@echoandaura.com>"`,
+the two keys, `EMAIL_FROM="ryyvex <tickets@ryyvex.org>"`,
 `EMAIL_REPLY_TO`, `ORGANIZER_PHONE`. Smoke test:
 `MAILER=ses pnpm email:test you@example.com`.
 
@@ -231,8 +231,8 @@ MINIO_ROOT_PASSWORD=local_password
 R2_ENDPOINT=http://localhost:9000
 R2_ACCESS_KEY_ID=minio
 R2_SECRET_ACCESS_KEY=local_password
-R2_BUCKET=echoandaura
-R2_PUBLIC_URL=http://localhost:9000/echoandaura
+R2_BUCKET=ryyvex
+R2_PUBLIC_URL=http://localhost:9000/ryyvex
 ```
 
 `docker compose up -d --wait` starts MinIO and a one-shot `minio-init` that
@@ -326,7 +326,7 @@ anything (ADR-048).
   and a change needs a redeploy, not a rebuild.
 - `TURNSTILE_SECRET_KEY`: the server's key for siteverify. Web only.
 - **Staging and production:** both are required, from the
-  `echoandaura forms` widget ([infra/CLOUDFLARE.md § Turnstile](infra/CLOUDFLARE.md#turnstile)).
+  `ryyvex forms` widget ([infra/CLOUDFLARE.md § Turnstile](infra/CLOUDFLARE.md#turnstile)).
   Missing, `docker-compose.prod.yml` refuses to start; a Cloudflare test
   key (`1x…`, `2x…`, `3x…`) makes the five form pages throw, because a
   test secret accepts a dummy token anyone can send.

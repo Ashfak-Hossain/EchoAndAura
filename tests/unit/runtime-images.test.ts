@@ -14,9 +14,7 @@ function stage(name: string): string {
 // Phase 9.9: what the runtime images carry is what the image scan judges.
 describe('runtime image contents', () => {
   it("installs only the app's production dependencies for the worker, not the docs site's", () => {
-    expect(stage('prod-deps')).toMatch(
-      /pnpm install --frozen-lockfile --prod --filter echoandaura/,
-    );
+    expect(stage('prod-deps')).toMatch(/pnpm install --frozen-lockfile --prod --filter ryyvex/);
   });
 
   it('keeps package managers out of the shared runtime base', () => {

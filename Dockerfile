@@ -7,8 +7,8 @@
 # Built by GitHub Actions (.github/workflows/deploy.yml), never on the VPS:
 # a Next build needs more RAM and disk than the server should give it.
 #
-#   docker build --target web    --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t echoandaura-web .
-#   docker build --target worker --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t echoandaura-worker .
+#   docker build --target web    --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t ryyvex-web .
+#   docker build --target worker --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" --build-arg R2_PUBLIC_URL=https://… -t ryyvex-worker .
 #
 # Both targets need SOURCE_REVISION (the full Git commit) and the URL: they share the build stage, which runs
 # `next build`, and the same value lets the second build reuse the first's.
@@ -19,7 +19,7 @@
 
 # ADR-081: literal FROM references let Dependabot update both Dockerfiles
 # together. Keep both production stages and the dev image on this digest.
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS base
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
 # Node 25+ ships without corepack. pnpm has no dependencies, so its registry
 # tarball is the whole tool: ADD checks its sha256 before anything runs it
 # (ADR-084); a global npm install cannot be pinned by hash. Keep this block the
@@ -54,7 +54,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY docs-site/package.json ./docs-site/package.json
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
   pnpm config set store-dir /pnpm/store && \
-  pnpm install --frozen-lockfile --prod --filter echoandaura
+  pnpm install --frozen-lockfile --prod --filter ryyvex
 
 # ---- build ---------------------------------------------------------------
 FROM deps AS build
@@ -114,7 +114,7 @@ RUN for entry in $(ls -A .next-build/standalone); do \
 
 # ---- plain Node runtime, without build tooling ----------------------------
 # Start fresh, not from base: pnpm belongs only in the build stages.
-FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS runtime-base
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime-base
 # The runtimes run node only. npm ships dependencies the app never uses,
 # which otherwise become findings in both runtime image scans (9.9).
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
@@ -124,13 +124,13 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack 
 FROM runtime-base AS web
 ARG SOURCE_REVISION
 # Links the GHCR package to the repo, so it inherits the repo's access.
-LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/EchoAndAura
+LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/ryyvex
 LABEL org.opencontainers.image.revision=${SOURCE_REVISION}
-LABEL org.opencontainers.image.licenses=AGPL-3.0-only
+LABEL org.opencontainers.image.licenses=LicenseRef-Proprietary
 WORKDIR /app
-# A published image is the program conveyed: its licence goes with it, and
-# the source label above says where the source is (ADR-087).
-COPY LICENSE TRADEMARKS.md ./
+# The image is public, but the code is not licensed (ADR-091): LICENSE goes
+# in with it, so a pulled copy says so.
+COPY LICENSE ./
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 # distDir is .next-build (next.config.ts), so the standalone server looks
 # for its static files and cache there.
@@ -153,11 +153,11 @@ CMD ["node", "server.js"]
 # ---- worker (and ops scripts) --------------------------------------------
 FROM runtime-base AS worker
 ARG SOURCE_REVISION
-LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/EchoAndAura
+LABEL org.opencontainers.image.source=https://github.com/Ashfak-Hossain/ryyvex
 LABEL org.opencontainers.image.revision=${SOURCE_REVISION}
-LABEL org.opencontainers.image.licenses=AGPL-3.0-only
+LABEL org.opencontainers.image.licenses=LicenseRef-Proprietary
 WORKDIR /app
-COPY LICENSE TRADEMARKS.md ./
+COPY LICENSE ./
 ENV NODE_ENV=production
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/package.json ./

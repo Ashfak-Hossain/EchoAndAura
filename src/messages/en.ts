@@ -12,7 +12,7 @@ const en = {
     bn: 'বাংলা',
   },
   shell: {
-    home: 'echoandaura, home',
+    home: 'ryyvex, home',
     site: 'Site',
     getTickets: 'Get tickets',
     myOrders: 'My orders',
@@ -37,7 +37,7 @@ const en = {
   },
   footer: {
     blurb:
-      'Small rooms, real sound. A handful of live shows a year in Dhaka and Chattogram, run by one person who is also at the door.',
+      'Small rooms, real sound. A handful of live shows a year in Dhaka, run by one person who is also at the door.',
     trust: 'Payments by bKash · verified by a person · no refunds through the app',
     tickets: 'Tickets',
     upcoming: 'Upcoming events',
@@ -50,7 +50,7 @@ const en = {
     help: 'Help',
     faq: 'FAQ',
     refund: 'Refund policy',
-    copyright: '© {year} echoandaura · Dhaka, Bangladesh',
+    copyright: '© {year} ryyvex · Dhaka, Bangladesh',
     legal: 'Legal',
     terms: 'Terms of sale',
     privacy: 'Privacy policy',
@@ -104,14 +104,14 @@ const en = {
     dormantEyebrow: 'Between shows',
     dormantTitle: 'No shows on sale right now.',
     dormantBody:
-      'echoandaura puts on a handful of small live-music nights a year in Dhaka and Chattogram. New shows are posted on Facebook.',
+      'ryyvex puts on a handful of small live-music nights a year in Dhaka. New shows are posted on Facebook.',
     followFacebook: 'Follow on Facebook',
     newTab: ' (opens in a new tab)',
     seePastArrow: 'See past events →',
     lastShow: 'Last show · {when}',
     followTitle: 'Follow for new shows',
     followBody:
-      'New nights are posted on the echoandaura Facebook page. There is no mailing list to join.',
+      'New nights are posted on the ryyvex Facebook page. There is no mailing list to join.',
     pastTitle: 'Past events',
     seeAllPast: 'See all past events →',
     upcomingTitle: 'Also upcoming',
@@ -142,7 +142,7 @@ const en = {
   },
   events: {
     metaTitle: 'Upcoming events',
-    metaDescription: 'Every echoandaura show on sale or coming up, soonest first.',
+    metaDescription: 'Every ryyvex show on sale or coming up, soonest first.',
     eyebrow: 'Upcoming',
     title: 'Upcoming events',
     lead: 'Every show on sale or coming up, soonest first.',
@@ -153,7 +153,7 @@ const en = {
   },
   archive: {
     metaTitle: 'Past events',
-    metaDescription: 'Every echoandaura show so far.',
+    metaDescription: 'Every ryyvex show so far.',
     eyebrow: 'Archive',
     title: 'Past events',
     /** `n` is `count` formatted for the language; `since` is a year. */
@@ -263,8 +263,8 @@ const en = {
     messageOrganizer: 'Message the organizer',
   },
   seo: {
-    homeTitle: 'echoandaura · Live events and tickets in Dhaka',
-    tagline: 'Live events in Dhaka — named tickets, paid by bKash, checked by a person.',
+    homeTitle: 'ryyvex · Live events and tickets in Dhaka',
+    tagline: 'Small live-music shows in Dhaka, a few times a year.',
     next: 'Next: {title} — {when}{venue}. {tagline}',
     ticketsFrom: 'tickets from {price}',
     coverAlt: 'Cover image for {title}',

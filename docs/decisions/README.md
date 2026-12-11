@@ -47,7 +47,7 @@ grouped by the story they tell. Time runs left to right: each arrow points
 from an older ADR to the later one.
 
 - **Solid arrow:** the later ADR replaced part of the older one. Only
-  ADR-002 was replaced in full.
+  ADR-002 and ADR-087 were replaced in full.
 - **Dotted arrow:** the later ADR builds on the older one, which still
   stands.
 
@@ -103,6 +103,8 @@ flowchart LR
         Releases carry provenance`"]
         a089["`**ADR-089**
         Weekly drift check`"]
+        a094["`**ADR-094**
+        Start after a reboot`"]
         a036 -.-> a066
         a040 -.-> a066
         a054 -.-> a066
@@ -126,6 +128,8 @@ flowchart LR
         a082 -.-> a086
         a062 -.-> a089
         a082 -.-> a089
+        a036 -.-> a094
+        a063 -.-> a094
     end
     %% Mermaid draws the last group on top, so the groups are declared bottom first.
     subgraph analytics ["Visit counts"]
@@ -170,10 +174,31 @@ flowchart LR
         direction LR
         a087["`**ADR-087**
         Open source, AGPL-3.0`"]
+        a091["`**ADR-091**
+        All rights reserved again`"]
         a041 --> a087
         a064 --> a087
         a067 -.-> a087
         a082 -.-> a087
+        a087 --> a091
+        a041 -.-> a091
+    end
+
+    subgraph rename ["The name"]
+        direction LR
+        a092["`**ADR-092**
+        The rename to Ryyvex`"]
+        a089 -.-> a092
+        a091 -.-> a092
+    end
+
+    subgraph access ["The dashboard's gate"]
+        direction LR
+        a050["`**ADR-050**
+        Cloudflare Access`"]
+        a093["`**ADR-093**
+        Certificate check`"]
+        a050 -.-> a093
     end
 
     subgraph mergemethod ["The merge method"]
@@ -343,18 +368,19 @@ flowchart LR
 
 ### Security and auth
 
-| ADR | Decision                                                                                                       | Status                                                     | Date       |
-| --- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- |
-| 037 | [The visitor's IP behind Cloudflare: read X-Forwarded-For from the right](037-visitor-ip-behind-cloudflare.md) | Accepted                                                   | 2026-09-28 |
-| 038 | [Admin accounts: change password, forgot password, change email](038-admin-accounts.md)                        | Partly superseded by [ADR-048](048-bot-check-turnstile.md) | 2026-09-28 |
-| 043 | [Security headers and a nonce Content-Security-Policy](043-security-headers-csp.md)                            | Accepted                                                   | 2026-09-29 |
-| 044 | [A least-privilege database role for the app](044-least-privilege-db-role.md)                                  | Accepted                                                   | 2026-09-29 |
-| 045 | [Only Cloudflare reaches the origin](045-only-cloudflare-reaches-origin.md)                                    | Accepted                                                   | 2026-09-29 |
-| 046 | [Limits on placing orders: two open per phone, twenty per network](046-order-limits.md)                        | Accepted                                                   | 2026-09-30 |
-| 048 | [Bot check: Cloudflare Turnstile on the public forms](048-bot-check-turnstile.md)                              | Accepted                                                   | 2026-10-02 |
-| 049 | [Admin two-factor sign-in: authenticator app, backup codes, no shortcuts](049-admin-two-factor.md)             | Accepted                                                   | 2026-10-02 |
-| 050 | [Cloudflare Access in front of the admin area and Dokploy](050-cloudflare-access.md)                           | Accepted                                                   | 2026-10-03 |
-| 070 | [better-auth's rate limiter counts in Redis, shared by every web instance](070-shared-auth-rate-limit.md)      | Accepted                                                   | 2026-10-12 |
+| ADR | Decision                                                                                                             | Status                                                     | Date       |
+| --- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------- |
+| 037 | [The visitor's IP behind Cloudflare: read X-Forwarded-For from the right](037-visitor-ip-behind-cloudflare.md)       | Accepted                                                   | 2026-09-28 |
+| 038 | [Admin accounts: change password, forgot password, change email](038-admin-accounts.md)                              | Partly superseded by [ADR-048](048-bot-check-turnstile.md) | 2026-09-28 |
+| 043 | [Security headers and a nonce Content-Security-Policy](043-security-headers-csp.md)                                  | Accepted                                                   | 2026-09-29 |
+| 044 | [A least-privilege database role for the app](044-least-privilege-db-role.md)                                        | Accepted                                                   | 2026-09-29 |
+| 045 | [Only Cloudflare reaches the origin](045-only-cloudflare-reaches-origin.md)                                          | Accepted                                                   | 2026-09-29 |
+| 046 | [Limits on placing orders: two open per phone, twenty per network](046-order-limits.md)                              | Accepted                                                   | 2026-09-30 |
+| 048 | [Bot check: Cloudflare Turnstile on the public forms](048-bot-check-turnstile.md)                                    | Accepted                                                   | 2026-10-02 |
+| 049 | [Admin two-factor sign-in: authenticator app, backup codes, no shortcuts](049-admin-two-factor.md)                   | Accepted                                                   | 2026-10-02 |
+| 050 | [Cloudflare Access in front of the admin area and Dokploy](050-cloudflare-access.md)                                 | Accepted                                                   | 2026-10-03 |
+| 070 | [better-auth's rate limiter counts in Redis, shared by every web instance](070-shared-auth-rate-limit.md)            | Accepted                                                   | 2026-10-12 |
+| 093 | [The certificate check passes Cloudflare Access on the dashboard's address](093-certificate-check-through-access.md) | Accepted                                                   | 2026-12-10 |
 
 ### Performance
 
@@ -388,6 +414,7 @@ flowchart LR
 | 086 | [Each GitHub Release carries its images' signed provenance](086-releases-carry-provenance.md)                                | Accepted                                                                   | 2026-10-26 |
 | 088 | [Restore drill: the newest off-site backup, restored on the server in a throwaway, compared with live](088-restore-drill.md) | Accepted                                                                   | 2026-10-27 |
 | 089 | [Weekly drift check: a read-only plan in GitHub Actions, results without details](089-drift-check.md)                        | Accepted                                                                   | 2026-10-28 |
+| 094 | [A boot service starts the containers Docker could not](094-start-after-reboot.md)                                           | Accepted                                                                   | 2026-12-11 |
 
 ### Code structure and tooling
 
@@ -404,8 +431,10 @@ flowchart LR
 | 078 | [Local object storage from Pigsty's MinIO fork, pinned by digest](078-local-storage-minio-fork.md)               | Accepted                                                                                 | 2026-10-15 |
 | 080 | [A dev container: the services share its network, its image and features pinned](080-dev-container.md)           | Partly superseded by [ADR-081](081-node-images-updated-together.md)                      | 2026-10-17 |
 | 081 | [Node images pinned by digest and updated together](081-node-images-updated-together.md)                         | Accepted                                                                                 | 2026-10-25 |
-| 087 | [Open source under AGPL-3.0; the name, the logo and event content left out](087-open-source-agpl.md)             | Accepted                                                                                 | 2026-10-26 |
+| 087 | [Open source under AGPL-3.0; the name, the logo and event content left out](087-open-source-agpl.md)             | Superseded by [ADR-091](091-rights-reserved.md)                                          | 2026-10-26 |
 | 090 | [Squash merges only: one pull request, one commit on main](090-squash-merges.md)                                 | Accepted                                                                                 | 2026-11-08 |
+| 091 | [All rights reserved again: the repository stays public to be read, not reused](091-rights-reserved.md)          | Accepted                                                                                 | 2026-12-09 |
+| 092 | [The rename to Ryyvex: code and docs first, live resources slice by slice](092-ryyvex-rename.md)                 | Accepted                                                                                 | 2026-12-09 |
 
 ## Adding an ADR
 

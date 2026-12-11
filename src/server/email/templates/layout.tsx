@@ -111,14 +111,14 @@ export function EmailLayout({ preview, sender, children, footerNote }: LayoutPro
               src={`${siteUrl}${EMAIL_LOGO.path}`}
               width={EMAIL_LOGO.width}
               height={EMAIL_LOGO.height}
-              alt="echoandaura"
+              alt="ryyvex"
               style={styles.brand}
             />
             {children}
           </Section>
           <Text style={styles.footer}>
             <Link href={siteUrl} style={{ color: '#6b6558' }}>
-              echoandaura
+              ryyvex
             </Link>
             {contact ? ` · ${contact}` : ''}
             {footerNote ? ` · ${footerNote}` : ''}

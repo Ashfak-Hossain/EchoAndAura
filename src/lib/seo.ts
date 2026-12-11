@@ -8,7 +8,7 @@ import { formatBDT } from '@/server/lib/money';
 import { publicVenue } from '@/server/lib/venue';
 import { formatDhakaLong } from '@/lib/time';
 
-export const SITE_NAME = 'echoandaura';
+export const SITE_NAME = 'ryyvex';
 
 // Lives in env.public.ts (next-free) so the worker can build email links
 // without importing this module's `next` types; re-exported for callers.
@@ -89,7 +89,7 @@ export function buildEventMetadata({
 
 /**
  * The home page's <title> (ADR-042): the brand plus what the site is, which
- * is what people search for. Other pages keep the "Page · echoandaura" template.
+ * is what people search for. Other pages keep the "Page · ryyvex" template.
  */
 export const HOME_TITLE = en.seo.homeTitle;
 

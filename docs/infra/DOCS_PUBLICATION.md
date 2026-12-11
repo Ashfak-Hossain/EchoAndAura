@@ -1,8 +1,10 @@
 # Publishing the developer docs
 
-Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-10-08
+Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-12-11
 
-D3A production hosting is active at `docs.echoandaura.com`. The owner applied
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** `docs.ryyvex.org` has been live on the Pages project `ryyvex-docs` since 2026-12-11. A Pages project can't be renamed, so the old one and its hostname stay in `old_zone.tf` until R6; that hostname redirects here. The stages below are how that first one went live in October.
+
+D3A production hosting went live on the old domain in October. The owner applied
 both reviewed Terraform stages and confirmed `No changes` afterwards. The
 protected production upload and live HTTPS/browser checks passed, including the
 first owner-approved same-repository PR preview and the post-merge main upload.
@@ -43,9 +45,9 @@ plan, not just lines containing `docs`.
 ### 1. Declare the hosting container: `pages.tf`
 
 ```hcl
-resource "cloudflare_pages_project" "docs" {
+resource "cloudflare_pages_project" "ryyvex_docs" {
   account_id        = var.cloudflare_account_id
-  name              = "echoandaura-docs"
+  name              = "ryyvex-docs"
   production_branch = "main"
 
   lifecycle {
@@ -55,8 +57,8 @@ resource "cloudflare_pages_project" "docs" {
 ```
 
 - `cloudflare_pages_project` is the provider's resource type.
-- `docs` is Terraform's local label. Its state address is
-  `cloudflare_pages_project.docs`; it is not the website's hostname.
+- `ryyvex_docs` is Terraform's local label. Its state address is
+  `cloudflare_pages_project.ryyvex_docs`; it is not the website's hostname.
 - `name` is the actual Cloudflare project name. The uploader must name the same
   project. Renaming the local label without a `moved` block can look like a
   deletion and creation; renaming the real project can also require replacement.
@@ -72,15 +74,15 @@ resource "cloudflare_pages_project" "docs" {
 We are creating a new resource, **not importing an existing one**. If a project
 already exists under this name, stop and review ownership before importing it.
 
-### 2. Attach the hostname: `pages.tf` and `dns.tf`
+### 2. Attach the hostname: `pages.tf` and `ryyvex.tf`
 
-`cloudflare_pages_domain.docs[0]` tells Pages that this project owns the custom
-hostname. `cloudflare_dns_record.cname_docs[0]` sends traffic there. These are
+`cloudflare_pages_domain.ryyvex_docs` tells Pages that this project owns the custom
+hostname. `cloudflare_dns_record.ryyvex_cname_docs` sends traffic there. These are
 different resources: the pinned provider's domain API does **not** create DNS.
 
-The DNS `content` references `cloudflare_pages_project.docs.subdomain`. This is
+The DNS `content` references `cloudflare_pages_project.ryyvex_docs.subdomain`. This is
 a computed provider value, rather than a duplicated hostname string. Terraform
-learns it after project creation. `depends_on = [cloudflare_pages_domain.docs]`
+learns it after project creation. `depends_on = [cloudflare_pages_domain.ryyvex_docs]`
 also tells Terraform to associate the hostname before creating its CNAME. A
 CNAME alone, without the Pages association, can return HTTP 522.
 
@@ -88,7 +90,7 @@ CNAME alone, without the Pages association, can return HTTP 522.
 Only the new docs record is added. Existing app, deploy, media and mail records
 are not edited or adopted by this slice.
 
-### 3. Stage the connection: `variables.tf`
+### 3. Stage the connection: `variables.tf` (the old host only)
 
 `docs_custom_domain_enabled` defaults to `false`. The domain and DNS resources
 use `count = var.docs_custom_domain_enabled ? 1 : 0`: zero before attachment,
@@ -102,7 +104,7 @@ Rollback uses Pages deployments, not deleting DNS or Terraform state.
 ### 4. Keep the VPS rate limit focused: `rules.tf`
 
 The existing rate limit is zone-wide. Add only
-`http.host ne "docs.echoandaura.com"` to its expression. Static docs live on
+`http.host ne "docs.ryyvex.org"` to its expression. Static docs live on
 Pages, not the VPS whose capacity this rule protects. All other hosts retain
 the same rule, stable `ref`, 150-request/10-second budget and block duration.
 
@@ -242,15 +244,16 @@ verify the non-secret result before the next round.
    Re-running main CI can also trigger the unchanged application Deploy workflow.
    The source CI attempt must still match and its checked artifact must exist
    and be unexpired; otherwise stop and review a new CI run separately.
-   First test the default `echoandaura-docs.pages.dev` production deployment:
+   First test the default `ryyvex-docs.pages.dev` production deployment:
    HTTPS, pages, search,
    links, themes, mobile layout, headers, missing-page HTTP 404 and noindex.
 5. Only after that works, set local `TF_VAR_docs_custom_domain_enabled=true`
-   yourself. Review Stage B's plan separately, then apply after approval.
+   yourself. (It controls the old host only; `docs.ryyvex.org` was
+   attached without it, in one apply.) Review Stage B's plan separately, then apply after approval.
    Wait for domain/certificate activation; do not point DNS at a different host
    or turn off validation to hurry it. If an existing record conflicts, stop
    and resolve ownership instead of deleting it.
-6. Verify HTTPS at `docs.echoandaura.com`, its Pages association, DNS target,
+6. Verify HTTPS at `docs.ryyvex.org`, its Pages association, DNS target,
    search, direct routes, sitemap, headers and a real 404. Run another Terraform
    plan and require `No changes`. Check a same-repository PR preview separately;
    it must not replace the custom production hostname or receive app credentials.
@@ -377,3 +380,13 @@ checks successful.
 D3B rollout validation is complete. These checks required no Terraform apply,
 Cloudflare resource change, new credential or application deployment request.
 New Bitwarden entries and exact token expiries remain unconfirmed.
+
+### Moved to docs.ryyvex.org on 2026-12-11
+
+R5 of the Ryyvex move created the Pages project `ryyvex-docs` and its hostname
+`docs.ryyvex.org` in one Terraform apply; the plan afterwards said
+`No changes`. The owner approved `docs-production`, and
+[Publish docs run 48823573582](https://github.com/Ashfak-Hossain/ryyvex/actions/runs/48823573582)
+uploaded `6563eee`. Public checks: the home page answers 200, a missing page
+404, the custom hostname has no `noindex` header, and the old docs address
+redirects (301) to the same path here.

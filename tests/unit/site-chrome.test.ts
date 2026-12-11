@@ -17,7 +17,7 @@ const { featuredCta } = await import('@/lib/home');
 const { accountLink } = await import('@/lib/public-nav');
 
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
-const cta = { slug: 'echo-aura-live', title: 'Echo & Aura Live', dateLabel: 'Sat 17 Oct 2026' };
+const cta = { slug: 'ryyvex-live', title: 'Ryyvex Live', dateLabel: 'Sat 17 Oct 2026' };
 const header = (over: Partial<Parameters<typeof SiteHeader>[0]> = {}) =>
   html(
     createElement(SiteHeader, {
@@ -63,7 +63,7 @@ describe('SiteHeader (N1–N3)', () => {
     expect(out).toMatch(
       /<a aria-current="page" [^>]*href="\/faq"|<a [^>]*href="\/faq"[^>]*aria-current="page"/,
     );
-    pathname = '/events/echo-aura-live/register';
+    pathname = '/events/ryyvex-live/register';
     expect(header()).toMatch(
       /href="\/events"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/events"/,
     );
@@ -80,7 +80,7 @@ describe('SiteHeader (N1–N3)', () => {
   it('shows "Get tickets" at both widths only while the featured event is buyable', () => {
     expect(header()).not.toContain('Get tickets');
     const out = header({ cta });
-    expect(out.match(/href="\/events\/echo-aura-live\/register"/g)).toHaveLength(2);
+    expect(out.match(/href="\/events\/ryyvex-live\/register"/g)).toHaveLength(2);
     expect(out.match(/>Get tickets</g)).toHaveLength(2);
   });
 
@@ -128,12 +128,10 @@ describe('SiteFooter (N12)', () => {
   it('adds Facebook and the support email only when they are set', () => {
     const out = footer({
       account: accountLink(true),
-      settings: { facebookPageUrl: 'https://facebook.com/echoandaura', supportEmail: 'hi@x.test' },
+      settings: { facebookPageUrl: 'https://facebook.com/ryyvex', supportEmail: 'hi@x.test' },
     });
     const about = footerNav(out, 'footer-about');
-    expect(about).toMatch(
-      /href="https:\/\/facebook.com\/echoandaura" target="_blank" rel="noreferrer"/,
-    );
+    expect(about).toMatch(/href="https:\/\/facebook.com\/ryyvex" target="_blank" rel="noreferrer"/);
     expect(about).toContain('(opens in a new tab)');
     expect(hrefs(footerNav(out, 'footer-help'))).toContain('mailto:hi@x.test');
     expect(hrefs(footerNav(out, 'footer-tickets'))).toContain('/account');
@@ -143,7 +141,7 @@ describe('SiteFooter (N12)', () => {
   it('carries the trust line, the Dhaka line, and the sponsor row when given', () => {
     const out = footer({ sponsorRow: createElement('div', { 'data-testid': 'sponsor-row' }) });
     expect(out).toContain('Payments by bKash · verified by a person · no refunds through the app');
-    expect(out).toMatch(/© \d{4} echoandaura · Dhaka, Bangladesh/);
+    expect(out).toMatch(/© \d{4} ryyvex · Dhaka, Bangladesh/);
     expect(out).toMatch(/class="site-chrome [^"]*print:hidden/);
     // Between the columns and the legal line.
     expect(out.indexOf('data-testid="sponsor-row"')).toBeGreaterThan(out.indexOf('footer-help'));
@@ -164,8 +162,8 @@ describe('featuredCta', () => {
   };
   const featured = (phase: HomeEvent['phase']): HomeEvent => ({
     event: event({
-      slug: 'echo-aura-live',
-      title: 'Echo & Aura Live',
+      slug: 'ryyvex-live',
+      title: 'Ryyvex Live',
       // Sat 17 Oct 2026, 01:00 in Dhaka — still Friday in UTC.
       startsAt: new Date('2026-10-16T19:00:00Z'),
     }),

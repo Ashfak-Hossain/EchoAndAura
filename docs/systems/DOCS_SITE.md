@@ -1,8 +1,8 @@
 # Developer documentation site
 
-Status: Live at docs.echoandaura.com · Owner: Evan · Last updated: 2026-10-13
+Status: Live at docs.ryyvex.org · Owner: Evan · Last updated: 2026-12-11
 
-The design for `docs.echoandaura.com`: a place to understand how Echo & Aura
+The design for `docs.ryyvex.org`: a place to understand how Ryyvex
 works, follow the implementation, and find a precise answer when returning
 to the project. The foundation is clear reference documentation. Selected
 concepts add diagrams and interactive explanations.
@@ -26,9 +26,9 @@ concepts before naming their implementation. Define terms such as reservation,
 transaction, idempotence, and after-commit work at their first meaningful use.
 Link deeper explanations so experienced readers can continue without a detour.
 
-The repository is open source under the AGPL-3.0, and the site's content
-with it. The Echo & Aura name and logo are not licensed
-([TRADEMARKS.md](../../TRADEMARKS.md), ADR-087).
+The repository is public but all rights reserved, and the site's content
+with it: readers may learn from it, not reuse it ([LICENSE](../../LICENSE),
+ADR-091).
 
 ## Reading paths
 
@@ -100,7 +100,7 @@ Borrow the application's warm accent for navigation without copying its
 ticket-buying layout. Both light and dark themes are first-class.
 
 The shell carries the application's brand ([BRAND.md](../BRAND.md)): the
-echo&aura lockup in the nav and on the share images, the favicon tile,
+ryyvex lockup in the nav and on the share images, the favicon tile,
 Archivo for headings and Geist Mono for code. Body text stays on the system
 font stack, as in the application.
 
@@ -172,7 +172,7 @@ public repository private.
 
 Use Fumadocs UI and MDX with Next.js static export. Build the HTML, assets,
 and search index in CI. Cloudflare Pages serves the resulting `out/` files
-at `docs.echoandaura.com`. Interactive teaching components run locally in the
+at `docs.ryyvex.org`. Interactive teaching components run locally in the
 reader's browser and need no application database or production credentials.
 
 Search uses Fumadocs' static client and exported index. Load it on demand and

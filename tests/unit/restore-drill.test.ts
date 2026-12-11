@@ -36,7 +36,7 @@ import {
 const script = 'ops/db/restore-drill.sh';
 const now = new Date('2026-10-27T04:00:00Z');
 const backup: Backup = {
-  key: `${OFFSITE_PREFIX}2026-10-26T21-30-00-123Z.sql.gz`,
+  key: `${OFFSITE_PREFIX}backup-calm-blue-fox-a1b2c3-2026-10-26T21-30-00-123Z.sql.gz`,
   lastModified: new Date('2026-10-26T21:30:05Z'),
   size: 4096,
 };
@@ -116,7 +116,18 @@ describe('newestBackup', () => {
   });
 
   it('accepts the names Dokploy writes', () => {
+    // Dokploy 0.31: the prefix, the App Name, then `<backup name>-<UTC time>`.
+    // Spelled out, so the prefix and the pattern can't drift together.
+    expect(
+      BACKUP_KEY.test(
+        'postgres/ryyvex-db-iczwiw/backup-calm-blue-fox-a1b2c3-2026-12-10T17-51-48-603Z.sql.gz',
+      ),
+    ).toBe(true);
     expect(BACKUP_KEY.test(backup.key)).toBe(true);
+    // The order before 0.31, App Name first.
+    expect(BACKUP_KEY.test('ryyvex-db-iczwiw/postgres/2026-10-26T21-30-00-123Z.sql.gz')).toBe(
+      false,
+    );
     expect(BACKUP_KEY.test(`${OFFSITE_PREFIX}../x.sql.gz`)).toBe(false);
     expect(BACKUP_KEY.test(`other/${backup.key}`)).toBe(false);
   });
@@ -348,7 +359,7 @@ describe('logRow', () => {
   it('dates the row in Dhaka, lists failed checks by name, and counts nothing', () => {
     const late = new Date('2026-10-26T21:45:00Z'); // 03:45 on the 27th in Dhaka
     expect(row(withValues({ rows_tickets_live: '1' }), late)).toBe(
-      '| 2026-10-27 | S3 `2026-10-26T21-30-00-123Z.sql.gz` | 2 s | ✗ Rows: tickets |',
+      '| 2026-10-27 | S3 `backup-calm-blue-fox-a1b2c3-2026-10-26T21-30-00-123Z.sql.gz` | 2 s | ✗ Rows: tickets |',
     );
   });
 
@@ -430,7 +441,7 @@ describe('ops/db/restore-drill.sh', () => {
   });
 
   it('checks the revoked audit rights by privilege, not by error text', () => {
-    expect(sh).toContain("has_table_privilege('echoandaura_app', t, p)");
+    expect(sh).toContain("has_table_privilege('ryyvex_app', t, p)");
     for (const table of ['order_events', 'door_scans', 'door_decisions']) {
       expect(sh).toContain(`'${table}'`);
     }
@@ -457,7 +468,7 @@ describe('the live container match', () => {
           '-c',
           `docker() { printf '%s\\n' ${names.map((n) => `'${n}'`).join(' ')}; }\n${fn}\nlive_name=$1\nnamed "${pattern}"`,
           '_',
-          'echoandaura-db-ljctqy',
+          'ryyvex-db-iczwiw',
         ],
         { encoding: 'utf8' },
       ).trim();
@@ -468,8 +479,8 @@ describe('the live container match', () => {
   it('finds the Swarm task and nothing that only starts the same', () => {
     expect(
       named(live, [
-        'a1 echoandaura-db-ljctqy.1.aaaaaaaaaaaaaaaaaaaaaaaaa',
-        'b2 echoandaura-db-ljctqy-old.1.x',
+        'a1 ryyvex-db-iczwiw.1.aaaaaaaaaaaaaaaaaaaaaaaaa',
+        'b2 ryyvex-db-iczwiw-old.1.x',
         'c3 dokploy-postgres.1.bbbbbbbbbbbbbbbbbbbbbbbbb',
       ]),
     ).toBe('a1');
@@ -504,7 +515,7 @@ answer() {
 case "$1" in
   ps)
     if [[ " $* " == *" -a "* && -n ${'$'}{STALE:-} ]]; then printf '%b\n' "$STALE"; fi
-    echo 'abc123 echoandaura-postgres' ;;
+    echo 'abc123 ryyvex-postgres' ;;
   inspect) [[ "$*" == *OOMKilled* ]] && echo false || echo sha256:img ;;
   image) echo '/var/lib/postgresql/data ' ;;
   run) echo cid ;;
@@ -526,7 +537,7 @@ esac
   chmodSync(join(dir, 'docker'), 0o755);
 
   const dump = gzipSync(Buffer.alloc(64 * 1024, 'x'));
-  const args = [script, 'echoandaura-postgres', 'echoandaura', 'echoandaura', '1793050000'];
+  const args = [script, 'ryyvex-postgres', 'ryyvex', 'ryyvex', '1793050000'];
   let runs = 0;
   const setup = (fake: Record<string, string>) => {
     const log = join(dir, `log-${++runs}`);
@@ -539,7 +550,7 @@ esac
     const result = spawnSync('bash', args, { input, env, encoding: 'utf8' });
     return { ...result, calls: calls() };
   };
-  const removed = (calls: string) => /^rm -fv echoandaura-restore-drill-\d+$/m.test(calls);
+  const removed = (calls: string) => /^rm -fv ryyvex-restore-drill-\d+$/m.test(calls);
 
   it('passes on a good restore, and removes the throwaway', () => {
     const r = drill();
@@ -620,7 +631,7 @@ esac
 
   it('sweeps a throwaway whose drill is gone, and leaves a running one alone', () => {
     const r = drill({
-      STALE: `dead1 echoandaura-restore-drill-2147483646\\nlive1 echoandaura-restore-drill-${process.pid}`,
+      STALE: `dead1 ryyvex-restore-drill-2147483646\\nlive1 ryyvex-restore-drill-${process.pid}`,
     });
     expect(r.calls).toMatch(/^rm -fv dead1$/m);
     expect(r.calls).not.toMatch(/^rm -fv live1$/m);

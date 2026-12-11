@@ -134,8 +134,7 @@ function codeFile(value: string | undefined, debugId?: string): string | undefin
   } catch {
     return;
   }
-  if (/^\/(?:app|[^?#]*echoandaura)\/dist\/worker\.mjs$/.test(path))
-    return 'app:///dist/worker.mjs';
+  if (/^\/(?:[^?#]*\/)?dist\/worker\.mjs$/.test(path)) return 'app:///dist/worker.mjs';
   if (!/\/(?:_next\/static|\.next-build\/server)\//.test(path)) return;
   if (!/\.m?js$/.test(path)) return;
   // Next 16's chunk names are not necessarily hexadecimal. Debug IDs link

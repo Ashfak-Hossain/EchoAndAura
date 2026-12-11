@@ -10,10 +10,10 @@ const archivo = Archivo({ subsets: ['latin'], variable: '--font-archivo', displa
 const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://docs.echoandaura.com'),
-  title: { default: 'Echo & Aura developer docs', template: '%s | Echo & Aura' },
-  description: 'Learn how Echo & Aura handles ticket reservations, manual payments, and delivery.',
-  openGraph: { siteName: 'Echo & Aura developer docs', images: '/og/site.png' },
+  metadataBase: new URL('https://docs.ryyvex.org'),
+  title: { default: 'Ryyvex developer docs', template: '%s | Ryyvex' },
+  description: 'Learn how Ryyvex handles ticket reservations, manual payments, and delivery.',
+  openGraph: { siteName: 'Ryyvex developer docs', images: '/og/site.png' },
   twitter: { card: 'summary_large_image' },
 };
 

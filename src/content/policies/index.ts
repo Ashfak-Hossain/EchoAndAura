@@ -28,7 +28,7 @@ export const HELP_PAGES = {
     path: '/faq',
     tab: 'FAQ',
     title: 'FAQ',
-    description: 'How tickets, bKash payment and verification work at echoandaura.',
+    description: 'How tickets, bKash payment and verification work at ryyvex.',
   },
 } as const;
 

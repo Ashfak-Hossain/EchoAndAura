@@ -23,7 +23,7 @@ async function freshProxy() {
 function req(path: string, init: { headers?: Record<string, string>; cookie?: string } = {}) {
   const headers = new Headers(init.headers);
   if (init.cookie) headers.set('cookie', init.cookie);
-  return new NextRequest(new URL(path, 'https://echoandaura.com'), { headers });
+  return new NextRequest(new URL(path, 'https://ryyvex.org'), { headers });
 }
 
 beforeEach(() => {
@@ -70,7 +70,7 @@ describe('proxy — Cloudflare Access on /admin', () => {
     it('lets a valid token through to the usual session redirect', async () => {
       verify.mockResolvedValue(true);
       const res = await (await freshProxy())(req('/admin/orders'));
-      expect(res.headers.get('location')).toBe('https://echoandaura.com/admin/login');
+      expect(res.headers.get('location')).toBe('https://ryyvex.org/admin/login');
     });
 
     it.each(['/', '/events/live-dhaka', '/door', '/administrator', '/orders/find'])(
@@ -103,7 +103,7 @@ describe('proxy — Cloudflare Access on /admin', () => {
       '/api/health',
       '/door/api/scans',
       '/_next/static/x.js',
-      '/brand/email-logo.png',
+      '/brand/email-logo-ryyvex.png',
     ]) {
       expect([path, matches(path)]).toEqual([path, false]);
     }

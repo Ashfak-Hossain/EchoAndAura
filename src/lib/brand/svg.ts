@@ -1,10 +1,18 @@
-import { BRAND_COLORS, LOCKUP, MARK, MARK_SMALL, WORDMARK, type Mark } from './marks';
+import {
+  BRAND_COLORS,
+  LOCKUP,
+  MARK,
+  MARK_SMALL,
+  tileTransform,
+  WORDMARK,
+  type Mark,
+} from './marks';
 
 /**
- * Every brand file `pnpm brand:assets` writes as text says it is not under
- * the AGPL, so a copy taken without TRADEMARKS.md still says so (ADR-087).
+ * Every brand file `pnpm brand:assets` writes as text says whose it is, so a
+ * copy taken without LICENSE still says so (ADR-091).
  */
-export const BRAND_NOTICE = 'Echo & Aura brand artwork, not under the AGPL: see TRADEMARKS.md.';
+export const BRAND_NOTICE = 'Ryyvex brand artwork. All rights reserved: see LICENSE.';
 
 /** The notice as the SVG root's first child; sharp and browsers ignore it. */
 function withNotice(svg: string): string {
@@ -14,31 +22,36 @@ function withNotice(svg: string): string {
 
 /** A mark's shapes as SVG markup, in one ink with the given dot colour. */
 export function markShapes(mark: Mark, ink: string, dot: string): string {
-  const stroke = (s: { d: string; width: number }) =>
-    `<path d="${s.d}" fill="none" stroke="${ink}" stroke-width="${s.width}" stroke-linecap="round" stroke-linejoin="round"/>`;
   return (
-    stroke(mark.curl) +
-    (mark.arc ? stroke(mark.arc) : '') +
+    mark.strokes
+      .map(
+        (s) =>
+          `<path d="${s.d}" fill="none" stroke="${ink}" stroke-width="${s.width}" stroke-linecap="round" stroke-linejoin="round"/>`,
+      )
+      .join('') +
     `<circle cx="${mark.dot.cx}" cy="${mark.dot.cy}" r="${mark.dot.r}" fill="${dot}"/>`
   );
 }
 
+/** How much of the favicon tile the small cut fills: big, for 16 px. */
+export const FAVICON_FILL = 74;
+
 /**
- * The favicon tile (docs/BRAND.md): the small cut, all marigold, on a rounded
- * charcoal square. `pnpm brand:assets` renders it into favicon.ico and copies
- * it to the docs site as its icon.
+ * The favicon tile (docs/BRAND.md): the small cut, all marigold, centred on a
+ * rounded charcoal square. `pnpm brand:assets` renders it into favicon.ico
+ * and copies it to the docs site as its icon.
  */
 export function faviconSvg(): string {
   return withNotice(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
       `<rect width="100" height="100" rx="22" fill="${BRAND_COLORS.ink}"/>` +
-      `<g transform="translate(15 17) scale(0.7)">${markShapes(MARK_SMALL, BRAND_COLORS.marigold, BRAND_COLORS.marigold)}</g>` +
+      `<g transform="${tileTransform(MARK_SMALL, FAVICON_FILL)}">${markShapes(MARK_SMALL, BRAND_COLORS.marigold, BRAND_COLORS.marigold)}</g>` +
       '</svg>',
   );
 }
 
 /**
- * The lockup as a standalone SVG: charcoal ink, marigold dot and ampersand,
+ * The lockup as a standalone SVG: charcoal ink and the marigold dot,
  * on `background` when given (the emailed PNG sits on the white email card).
  * `ink` swaps the charcoal for a dark background (the README's dark logo).
  */
@@ -54,17 +67,13 @@ export function lockupSvg({
   ink?: string;
 }): string {
   const [x, y, w, h] = LOCKUP.viewBox.split(' ');
-  const { marigold } = BRAND_COLORS;
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${LOCKUP.viewBox}" preserveAspectRatio="xMidYMid meet">` +
     (background
       ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${background}"/>`
       : '') +
-    `<g transform="${LOCKUP.markTransform}">${markShapes(MARK, ink, marigold)}</g>` +
-    `<g transform="${LOCKUP.wordmarkTransform}">` +
-    WORDMARK.parts
-      .map((part) => `<path d="${part.d}" fill="${part.role === 'accent' ? marigold : ink}"/>`)
-      .join('') +
+    `<g transform="${LOCKUP.markTransform}">${markShapes(MARK, ink, BRAND_COLORS.marigold)}</g>` +
+    `<g transform="${LOCKUP.wordmarkTransform}"><path d="${WORDMARK.d}" fill="${ink}"/>` +
     '</g></svg>'
   );
 }

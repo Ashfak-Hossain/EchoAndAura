@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MailerPermanentError, MailerThrottledError, readMailerEnv } from '@/server/email/mailer';
 import { buildRawMime, createSesMailer, readSesEnv } from '@/server/email/ses-mailer';
 
-const env = { from: 'echoandaura <tickets@echoandaura.com>', replyTo: 'hello@echoandaura.com' };
+const env = { from: 'ryyvex <tickets@ryyvex.org>', replyTo: 'support@ryyvex.org' };
 const ses = { region: 'ap-south-1', accessKeyId: 'AKIA', secretAccessKey: 'secret' };
 const message = {
   to: 'nusrat@example.com',
@@ -31,7 +31,7 @@ describe('ses mailer', () => {
     expect(cmd).toBeInstanceOf(SendEmailCommand);
     expect(cmd.input.FromEmailAddress).toBe(env.from);
     expect(cmd.input.Destination?.ToAddresses).toEqual(['nusrat@example.com']);
-    expect(cmd.input.ReplyToAddresses).toEqual(['hello@echoandaura.com']);
+    expect(cmd.input.ReplyToAddresses).toEqual(['support@ryyvex.org']);
     const raw = Buffer.from(cmd.input.Content!.Raw!.Data!).toString();
     expect(raw).toContain('Subject: Your 2 tickets');
     expect(raw).toContain('Content-Type: text/plain');

@@ -10,7 +10,7 @@
  * never written to a file on the laptop or the server. Prints one ✓/✗ row
  * per check and the line for the RUNBOOK's drill log. Exits 1 on any ✗.
  *
- *   pnpm backup:drill                  production (aws login --profile echoandaura)
+ *   pnpm backup:drill                  production (aws login --profile ryyvex)
  *   pnpm backup:drill-lab              lab: a fresh dump of the compose Postgres
  *   pnpm backup:drill-lab --file x.gz  lab: that dump instead
  */
@@ -24,18 +24,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createGzip } from 'node:zlib';
 
 /** Off-site backup copy (AWS.md § S3 off-site backups, ADR-051). */
-export const OFFSITE_BUCKET = 'echoandaura-offsite-backups';
-export const OFFSITE_PREFIX = 'echoandaura-db-ljctqy/postgres/';
-/** Dokploy's object names, a UTC timestamp. The name reaches the terminal
- * and the public log, and whoever holds the Dokploy key chooses it. */
-export const BACKUP_KEY = /^echoandaura-db-ljctqy\/postgres\/[0-9A-Za-z._-]+\.sql\.gz$/;
+export const OFFSITE_BUCKET = 'ryyvex-offsite-backups';
+export const OFFSITE_PREFIX = 'postgres/ryyvex-db-iczwiw/';
+/** Dokploy's object names: the backup's own name, then a UTC timestamp. The
+ * name reaches the terminal and the public log, and whoever holds the
+ * Dokploy key chooses it. */
+export const BACKUP_KEY = /^postgres\/ryyvex-db-iczwiw\/[0-9A-Za-z._-]+\.sql\.gz$/;
 /** The 03:30 Dhaka schedule plus slack: older means the schedule stopped. */
 export const MAX_AGE_HOURS = 26;
-const SERVER = 'echoandaura';
+const SERVER = 'ryyvex';
 /** Keepalives: the laptop gives up on a dead connection within a minute.
  * The server's side is the script's `timeout 600`. */
 const SSH = ['-o', 'BatchMode=yes', '-o', 'ServerAliveInterval=15', '-o', 'ServerAliveCountMax=4'];
-const PROD = { container: 'echoandaura-db-ljctqy', owner: 'echoandaura', db: 'echoandaura' };
+/** Production's live names. A rebuilt server gets a new database App Name
+ * (SERVER.md § 10): change PROD, OFFSITE_PREFIX and BACKUP_KEY together. */
+const PROD = { container: 'ryyvex-db-iczwiw', owner: 'ryyvex', db: 'ryyvex' };
 /** The repository, wherever the command is run from. */
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** What the server half needs beside it, copied to a temp folder there. */
@@ -422,7 +425,7 @@ function hasher(): Transform & { digest: () => string; bytes: () => number } {
 
 const serverFile = (file: string) => join(ROOT, 'ops/db', file);
 const sha256 = (path: string) => createHash('sha256').update(readFileSync(path)).digest('hex');
-const awsEnv = () => ({ ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'echoandaura' });
+const awsEnv = () => ({ ...process.env, AWS_PROFILE: process.env.AWS_PROFILE ?? 'ryyvex' });
 
 type Outcome = { report: Report; sha: string; bytes: number };
 
@@ -437,6 +440,19 @@ async function production(): Promise<Outcome & { backup: Backup }> {
     throw new Error(`production runs committed code only; commit or discard:\n${status.stdout}`);
   }
 
+  const identity = await run(
+    'aws',
+    ['sts', 'get-caller-identity', '--query', 'Account', '--output', 'text'],
+    undefined,
+    awsEnv(),
+  );
+  const account = identity.stdout.trim();
+  if (identity.code !== 0 || !/^\d{12}$/.test(account))
+    throw new Error('not signed in to aws: aws login --profile ryyvex');
+
+  // Bucket names are global and this one is public: if it is ever not ours,
+  // anyone can claim it and plant a dump. S3 refuses a bucket whose owner is
+  // not this account.
   const listed = await run(
     'aws',
     [
@@ -444,6 +460,8 @@ async function production(): Promise<Outcome & { backup: Backup }> {
       'list-objects-v2',
       '--bucket',
       OFFSITE_BUCKET,
+      '--expected-bucket-owner',
+      account,
       '--prefix',
       OFFSITE_PREFIX,
       '--output',
@@ -453,7 +471,7 @@ async function production(): Promise<Outcome & { backup: Backup }> {
     awsEnv(),
   );
   if (listed.code !== 0)
-    throw new Error('aws could not list the bucket: aws login --profile echoandaura');
+    throw new Error('aws could not list the bucket: it is missing, or another account owns it');
   const backup = newestBackup(listed.stdout.trim() ? JSON.parse(listed.stdout) : null);
   if (!backup) throw new Error(`no backups under s3://${OFFSITE_BUCKET}/${OFFSITE_PREFIX}`);
   console.error(`newest backup: ${backup.key} (${backup.lastModified.toISOString()})`);
@@ -516,7 +534,7 @@ async function local(file: string | undefined): Promise<Outcome> {
   const db = process.env.POSTGRES_DB;
   if (!owner || !db) throw new Error('POSTGRES_USER and POSTGRES_DB must be set in .env');
   const hash = hasher();
-  const script = [serverFile('restore-drill.sh'), 'echoandaura-postgres', owner, db];
+  const script = [serverFile('restore-drill.sh'), 'ryyvex-postgres', owner, db];
   // The lab has no upload time; now stands in for it, so an older --file
   // fails Up to date, as an old file uploaded again would.
   const now = String(Math.floor(Date.now() / 1000));
@@ -530,7 +548,7 @@ async function local(file: string | undefined): Promise<Outcome> {
   // Dokploy's own command (SERVER.md § 16), against the compose Postgres.
   const pgDump = source('docker', [
     'exec',
-    'echoandaura-postgres',
+    'ryyvex-postgres',
     'pg_dump',
     '-Fc',
     '--no-acl',

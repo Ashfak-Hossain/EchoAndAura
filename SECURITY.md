@@ -1,6 +1,6 @@
 # Security policy
 
-echoandaura is the ticketing site at https://echoandaura.com. It holds
+Ryyvex is the ticketing site at https://ryyvex.org. It holds
 buyers' names, emails and phone numbers, and it is where payments are
 verified, so we take reports seriously.
 
@@ -10,7 +10,7 @@ verified, so we take reports seriously.
 
 - **GitHub:** the repository's **Security** tab → **Report a vulnerability**,
   which opens a private advisory only the maintainers can see; or
-- **Email:** hello@echoandaura.com, with "Security" in the subject.
+- **Email:** support@ryyvex.org, with "Security" in the subject.
 
 Please include what you found, how to reproduce it, and what an attacker
 could do with it. Test only against your own account and your own orders:
@@ -23,7 +23,7 @@ bounty, but we are glad to credit you when the fix ships if you would like.
 
 ## Scope
 
-In scope: https://echoandaura.com and this repository's code.
+In scope: https://ryyvex.org and this repository's code.
 
 Out of scope: missing security headers without a demonstrated impact,
 volumetric denial of service, rate-limit findings without an account

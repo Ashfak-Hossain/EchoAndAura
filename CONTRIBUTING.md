@@ -1,10 +1,9 @@
 # Contributing
 
-echoandaura is open source, under the [AGPL-3.0](LICENSE): you may read,
-learn from, change and run it on that licence's terms. The Echo & Aura name,
-logo and event content are not licensed ([TRADEMARKS.md](TRADEMARKS.md)).
-This page says what outside help we can take, and how every change here is
-made.
+Ryyvex is public so it can be read, but all rights are reserved
+([LICENSE](LICENSE)): reading the code grants no licence to copy, change or
+run it. This page says what outside help we can take, and how every change
+here is made.
 
 ## What we accept
 
@@ -15,9 +14,9 @@ made.
 - **Pull requests from outside the maintainers: no.** They are closed
   without review. That isn't about the quality of the work: one maintainer
   reviews everything, and the copyright stays with one holder. If you found
-  a fix, describe it in an issue instead. You are free to keep it in a fork.
+  a fix, describe it in an issue instead.
 - **A problem with a ticket or an order?** Contact the organizer at
-  [echoandaura.com/contact](https://echoandaura.com/contact). This
+  [ryyvex.org/contact](https://ryyvex.org/contact). This
   repository is for the code. [SUPPORT.md](SUPPORT.md) says where each kind
   of question goes.
 

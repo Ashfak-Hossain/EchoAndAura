@@ -1,6 +1,6 @@
 # Amazon SES in ap-south-1: the rollback mailer since ADR-057 (Cloudflare
 # Email Service sends). AWS.md → SES. Its DNS records are in
-# ../cloudflare/dns.tf.
+# ../cloudflare/ryyvex.tf.
 #
 # Not here, on purpose:
 # - Account-level settings: suppression list, VDM, Auto Validation. The
@@ -11,10 +11,10 @@
 #   account is in the sandbox.
 # - Production access: a support case, not a setting.
 
-# Easy DKIM, RSA 2048: SES signs as echoandaura.com with the keys the three
+# Easy DKIM, RSA 2048: SES signs as ryyvex.org with the keys the three
 # _domainkey CNAMEs publish. No configuration set: a dangling default
 # breaks every send (ADR-039).
-resource "aws_sesv2_email_identity" "domain" {
+resource "aws_sesv2_email_identity" "site" {
   email_identity = local.domain
 
   lifecycle {
@@ -22,10 +22,17 @@ resource "aws_sesv2_email_identity" "domain" {
   }
 }
 
-# Custom MAIL FROM (mail.echoandaura.com): bounces return to SES and SPF
-# aligns with the From domain. Its MX and TXT are in dns.tf.
-resource "aws_sesv2_email_identity_mail_from_attributes" "domain" {
-  email_identity         = aws_sesv2_email_identity.domain.email_identity
+# The three Easy DKIM tokens, for the _domainkey CNAMEs in
+# ../cloudflare/ryyvex.tf. Not secret: they are public DNS records.
+output "ses_dkim_tokens" {
+  description = "CNAME <token>._domainkey.<domain> → <token>.dkim.amazonses.com"
+  value       = aws_sesv2_email_identity.site.dkim_signing_attributes[0].tokens
+}
+
+# Custom MAIL FROM (mail.ryyvex.org): bounces return to SES and SPF
+# aligns with the From domain. Its MX and TXT are in ryyvex.tf.
+resource "aws_sesv2_email_identity_mail_from_attributes" "site" {
+  email_identity         = aws_sesv2_email_identity.site.email_identity
   mail_from_domain       = "mail.${local.domain}"
   behavior_on_mx_failure = "USE_DEFAULT_VALUE"
 }
@@ -33,27 +40,40 @@ resource "aws_sesv2_email_identity_mail_from_attributes" "domain" {
 # Off: SNS carries bounces and complaints. SES turns this back on by
 # itself if a publish fails (topic deleted, policy broken); then a plan
 # shows it.
-resource "aws_sesv2_email_identity_feedback_attributes" "domain" {
-  email_identity           = aws_sesv2_email_identity.domain.email_identity
+resource "aws_sesv2_email_identity_feedback_attributes" "site" {
+  email_identity           = aws_sesv2_email_identity.site.email_identity
   email_forwarding_enabled = false
+
+  # SES wants both topics set before forwarding goes off, so that bounces
+  # always have somewhere to go.
+  depends_on = [
+    aws_ses_identity_notification_topic.site_bounce,
+    aws_ses_identity_notification_topic.site_complaint,
+  ]
 }
 
 # --- Bounce and complaint notifications (ADR-039) ----------------------
 # On the identity, not a configuration set. Delivery: none (one email per
 # ticket would bury the rest).
 
-resource "aws_ses_identity_notification_topic" "bounce" {
-  identity                 = aws_sesv2_email_identity.domain.email_identity
+resource "aws_ses_identity_notification_topic" "site_bounce" {
+  identity                 = aws_sesv2_email_identity.site.email_identity
   notification_type        = "Bounce"
   topic_arn                = aws_sns_topic.ses_feedback.arn
   include_original_headers = true
+
+  # SES refuses a topic it may not publish to yet.
+  depends_on = [aws_sns_topic_policy.ses_feedback]
 }
 
-resource "aws_ses_identity_notification_topic" "complaint" {
-  identity                 = aws_sesv2_email_identity.domain.email_identity
+resource "aws_ses_identity_notification_topic" "site_complaint" {
+  identity                 = aws_sesv2_email_identity.site.email_identity
   notification_type        = "Complaint"
   topic_arn                = aws_sns_topic.ses_feedback.arn
   include_original_headers = true
+
+  # SES refuses a topic it may not publish to yet.
+  depends_on = [aws_sns_topic_policy.ses_feedback]
 }
 
 # Standard (SES can't publish to FIFO), no encryption: the AWS-managed
@@ -70,7 +90,7 @@ resource "aws_sns_topic_policy" "ses_feedback" {
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Sid       = "AllowSesPublishForEchoandauraDomain"
+      Sid       = "AllowSesPublishForRyyvexDomain"
       Effect    = "Allow"
       Principal = { Service = "ses.amazonaws.com" }
       Action    = "sns:Publish"
@@ -78,7 +98,7 @@ resource "aws_sns_topic_policy" "ses_feedback" {
       Condition = {
         StringEquals = {
           "AWS:SourceAccount" = local.account_id
-          "AWS:SourceArn"     = aws_sesv2_email_identity.domain.arn
+          "AWS:SourceArn"     = aws_sesv2_email_identity.site.arn
         }
       }
     }]

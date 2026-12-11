@@ -125,7 +125,7 @@ describe('Bangla public pages (ADR-061)', () => {
     );
     expect(html).toContain('সামনের ইভেন্ট');
     expect(html).toContain('সাইন ইন');
-    expect(html).toMatch(/© [০-৯]{4} echoandaura · ঢাকা, বাংলাদেশ/);
+    expect(html).toMatch(/© [০-৯]{4} ryyvex · ঢাকা, বাংলাদেশ/);
     expect(html).toContain('id="footer-tickets"');
   });
 });

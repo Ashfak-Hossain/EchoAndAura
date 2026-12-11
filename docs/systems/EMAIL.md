@@ -14,7 +14,7 @@ ADR-057 (provider) and ADR-016 (the port and the queue), with ADR-014 for
 the hooks and ADR-017 for the sign-in link.
 
 **Tracing one email:** every send carries our own id in the
-`X-Echoandaura-Id` header. The same id is in the worker log (`email sent`)
+`X-Ryyvex-Id` header. The same id is in the worker log (`email sent`)
 and in the order's audit note (`tickets-issued → buyer@… · <id>`). In
 Gmail: ⋮ → Show original, search for the id.
 
@@ -58,7 +58,7 @@ flowchart LR
     mailer -->|"REST POST …/email/sending/send, JSON"| ses["Cloudflare Email Service"]
     mailer --> auditsent["order_events: email.sent\n(never fails the job)"]
   end
-  ses -->|"DKIM-signed, bounces to cf-bounce.echoandaura.com"| inbox["buyer's inbox"]
+  ses -->|"DKIM-signed, bounces to cf-bounce.ryyvex.org"| inbox["buyer's inbox"]
   w -. "final attempt failed" .-> auditfail["order_events: email.failed"]
 ```
 
@@ -92,7 +92,7 @@ Step by step:
    C2, and hands an `OutgoingEmail` to the mailer.
 5. **The Mailer port** (`src/server/email/mailer.ts`) has three adapters,
    chosen by `MAILER` (`select.ts`): `cloudflare` POSTs JSON (the PDF in
-   base64, From as `{ address, name }`, our id in `X-Echoandaura-Id`, 20 s
+   base64, From as `{ address, name }`, our id in `X-Ryyvex-Id`, 20 s
    timeout); `ses` (the rollback) builds raw MIME with nodemailer's
    MailComposer and calls SESv2 `SendEmail`; `log` writes
    `.html`/`.txt`/attachments to `tmp/emails/`. Production **refuses**
@@ -103,7 +103,7 @@ Step by step:
    That insert is wrapped so a DB hiccup after the send cannot fail the
    job — a retry would send twice.
 7. **Cloudflare → inbox.** Cloudflare signs with DKIM for
-   `echoandaura.com`, uses `cf-bounce.echoandaura.com` as the envelope
+   `ryyvex.org`, uses `cf-bounce.ryyvex.org` as the envelope
    sender, and the receiving side checks DKIM/SPF/DMARC against the DNS
    records in CLOUDFLARE.md.
 
@@ -128,16 +128,16 @@ per outcome, not one per retry.
 
 ## Configuration
 
-| Variable                                                               | Where        | Notes                                                                                   |
-| ---------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------------------------- |
-| `MAILER`                                                               | worker       | `cloudflare` in production (`ses` = rollback; `log` refused); `log` locally and in e2e  |
-| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`                  | worker       | the account id and a token with Email Sending: Edit only                                |
-| `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | worker       | rollback only — [AWS.md](../infra/AWS.md#principals)                                    |
-| `EMAIL_FROM`                                                           | worker       | `echoandaura <tickets@echoandaura.com>` — display name must stay ASCII (SESv2 envelope) |
-| `EMAIL_REPLY_TO`                                                       | worker       | `hello@echoandaura.com` → Cloudflare Email Routing → organizer's Gmail                  |
-| `SITE_URL`                                                             | worker       | every link in every email                                                               |
-| `BKASH_RECEIVE_NUMBER`, `ORGANIZER_CONTACT_EMAIL`, `ORGANIZER_PHONE`   | worker       | copy inside the emails                                                                  |
-| `REDIS_URL`                                                            | app + worker | the queue                                                                               |
+| Variable                                                               | Where        | Notes                                                                                  |
+| ---------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------- |
+| `MAILER`                                                               | worker       | `cloudflare` in production (`ses` = rollback; `log` refused); `log` locally and in e2e |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`                  | worker       | the account id and a token with Email Sending: Edit only                               |
+| `AWS_SES_REGION`, `AWS_SES_ACCESS_KEY_ID`, `AWS_SES_SECRET_ACCESS_KEY` | worker       | rollback only — [AWS.md](../infra/AWS.md#principals)                                   |
+| `EMAIL_FROM`                                                           | worker       | `ryyvex <tickets@ryyvex.org>` — display name must stay ASCII (SESv2 envelope)          |
+| `EMAIL_REPLY_TO`                                                       | worker       | `support@ryyvex.org` → Cloudflare Email Routing → organizer's Gmail                    |
+| `SITE_URL`                                                             | worker       | every link in every email                                                              |
+| `BKASH_RECEIVE_NUMBER`, `ORGANIZER_CONTACT_EMAIL`, `ORGANIZER_PHONE`   | worker       | copy inside the emails                                                                 |
+| `REDIS_URL`                                                            | app + worker | the queue                                                                              |
 
 The worker reads its own `.env`; the app and the worker may run on
 different hosts as long as both see the same Redis and Postgres.
@@ -183,7 +183,7 @@ Work down; stop at the first hit.
 5. **Accepted but nothing in the inbox:** Compute → Email Service → the
    activity and analytics views show delivered, bounced and queued counts
    (search by recipient). Then have the buyer check
-   spam and search for `tickets@echoandaura.com`. If mail to Gmail lands
+   spam and search for `tickets@ryyvex.org`. If mail to Gmail lands
    in spam, verify DKIM/SPF/DMARC with `pnpm infra:check` and, in Gmail,
    _Show original_ on a test message.
 6. **Running on the SES rollback?** SES is still in its sandbox: only
@@ -212,4 +212,4 @@ pnpm infra:check                              # DNS rows green
 ```
 
 and in Gmail, ⋮ → _Show original_ on the test message: `SPF: PASS`,
-`DKIM: PASS` (`echoandaura.com`), `DMARC: PASS`.
+`DKIM: PASS` (`ryyvex.org`), `DMARC: PASS`.

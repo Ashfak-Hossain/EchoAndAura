@@ -69,5 +69,5 @@ export function AdminNav({ size = 'default', onNavigate, counts }: Props) {
 export function ActiveSectionTitle() {
   const pathname = usePathname();
   const item = ADMIN_NAV.find((i) => isNavItemActive(i, pathname));
-  return <>{item?.label ?? 'echoandaura'}</>;
+  return <>{item?.label ?? 'ryyvex'}</>;
 }

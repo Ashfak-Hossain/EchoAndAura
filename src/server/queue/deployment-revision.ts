@@ -4,8 +4,8 @@ import { gitRevision } from '@/server/lib/image-revision';
 import { WORKER_HEARTBEAT_MAX_AGE_MS } from './heartbeat';
 
 export const WORKER_REVISION_KEYS = {
-  holds: 'echoandaura:worker:revision:holds',
-  orders: 'echoandaura:worker:revision:orders',
+  holds: 'ryyvex:worker:revision:holds',
+  orders: 'ryyvex:worker:revision:orders',
 } as const;
 type QueueRole = keyof typeof WORKER_REVISION_KEYS;
 const evidence = z

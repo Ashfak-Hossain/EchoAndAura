@@ -86,7 +86,8 @@ function Steps({ onRestart }: { onRestart: () => void }) {
           earlier pass shows codes that never work here, and at sign-in
           its wrong codes count towards the 15-minute lock. */}
       <FieldHint>
-        Scanned an echoandaura code before? Delete that entry in the app first: only this one works.
+        Scanned a code for this site before? Delete its entry (ryyvex, or the older echoandaura) in
+        the app first: only this one works.
       </FieldHint>
       {/* A data: URL rendered on the server; next/image adds nothing here. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

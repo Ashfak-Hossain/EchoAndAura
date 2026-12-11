@@ -1,11 +1,11 @@
 // The dev container (ADR-080). Node, pnpm and the compose services in one
 // box, for VS Code and Codespaces. docs/DEVELOPMENT.md → "Dev container".
 {
-  "name": "echoandaura",
+  "name": "ryyvex",
   "dockerComposeFile": ["../docker-compose.yml", "compose.yaml"],
   "service": "dev",
   "runServices": ["dev", "postgres", "redis", "minio", "minio-init"],
-  "workspaceFolder": "/workspaces/echoandaura",
+  "workspaceFolder": "/workspaces/ryyvex",
   "remoteUser": "node",
 
   // Runs on the host before Compose starts: Compose reads its variables from

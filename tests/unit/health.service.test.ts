@@ -3,7 +3,7 @@ import { createHealthService } from '@/server/services/health.service';
 
 const up = async () => undefined;
 const down = async () => {
-  throw new Error('connect ECONNREFUSED 10.0.0.5:5432 as user echoandaura');
+  throw new Error('connect ECONNREFUSED 10.0.0.5:5432 as user ryyvex');
 };
 const hangs = () => new Promise<void>(() => undefined);
 
@@ -42,6 +42,6 @@ describe('health service (ADR-036)', () => {
 
   it('never passes an error message on (it could name a host or a user)', async () => {
     const health = createHealthService({ database: down, queue: down, worker: down });
-    expect(JSON.stringify(await health.check())).not.toMatch(/ECONNREFUSED|echoandaura|10\.0/);
+    expect(JSON.stringify(await health.check())).not.toMatch(/ECONNREFUSED|ryyvex|10\.0/);
   });
 });

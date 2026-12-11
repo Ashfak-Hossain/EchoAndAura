@@ -15,7 +15,7 @@ const NOW = new Date('2026-09-21T06:00:00Z'); // Mon 21 Sep 12:00 Dhaka
 const event: EventRecord = {
   id: 'ev-1',
   slug: 'live',
-  title: 'Echo & Aura Live',
+  title: 'Ryyvex Live',
   description: null,
   venue: null,
   venueHidden: false,

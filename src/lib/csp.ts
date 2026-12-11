@@ -24,7 +24,7 @@ export interface CspOptions {
   door: boolean;
   /**
    * The gate relay's WebSocket origin (ADR-058), e.g.
-   * `wss://relay.echoandaura.com`. Door pages only.
+   * `wss://relay.ryyvex.org`. Door pages only.
    */
   relayOrigin?: string | null;
   /** Exact, validated hosted Sentry ingest origin; no wildcard or script exception. */

@@ -6,14 +6,14 @@ variable "cloudflare_account_id" {
 }
 
 variable "cloudflare_zone_id" {
-  description = "Zone id of echoandaura.com (dashboard → the domain → Overview, right column)."
+  description = "Zone id of the old domain, echoandaura.com, until R6 (dashboard → the domain → Overview, right column)."
   type        = string
 }
 
-# Two-stage publication, not a routine on/off switch. Once enabled, keep it
-# true: prevent_destroy deliberately refuses to remove the live hostname.
+# The old docs host only, until R6 removes it. Keep it true: prevent_destroy
+# refuses to remove the hostname.
 variable "docs_custom_domain_enabled" {
-  description = "Attach the docs hostname after verifying the first Pages production upload."
+  description = "Keep the old docs hostname attached (old_zone.tf)."
   type        = bool
   default     = false
 }
@@ -23,13 +23,13 @@ variable "docs_custom_domain_enabled" {
 #   TF_VAR_access_admin_emails='["dev@example.com","raj@example.com"]'
 # Order matters only to keep the plan quiet: Cloudflare stores the list as given.
 variable "access_admin_emails" {
-  description = "May pass the Admin gate (echoandaura.com/admin): the developer and Raj."
+  description = "May pass the Admin gate (ryyvex.org/admin): the developer and Raj."
   type        = list(string)
   sensitive   = true
 }
 
 variable "access_developer_emails" {
-  description = "May pass the Dokploy gate (deploy.echoandaura.com): the developer only."
+  description = "May pass the Dokploy gate (deploy.ryyvex.org): the developer and Raj."
   type        = list(string)
   sensitive   = true
 }
