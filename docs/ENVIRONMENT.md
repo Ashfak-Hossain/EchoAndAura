@@ -1,6 +1,6 @@
 # Environment Variables
 
-Status: ACTIVE · Owner: unassigned · Last updated: 2026-10-02
+Status: ACTIVE · Owner: unassigned · Last updated: 2026-12-11
 
 Every variable the app reads — what it's for, whether it's required, and how to
 obtain it. Configuration is loaded from `.env` (git-ignored). Copy the committed
@@ -108,7 +108,9 @@ existed, run `pnpm admin:promote <email>` once.
 ### Email — Cloudflare Email Service (ADR-057); SES is the rollback
 
 Since ADR-057 the worker sends through **Cloudflare Email Service**'s REST
-API (Workers Paid: 3,000 emails/month included, then $0.35 per 1,000).
+API. Sending to buyers needs the **Workers Paid** plan (3,000 emails/month
+included, then $0.35 per 1,000): see
+[infra/CLOUDFLARE.md](infra/CLOUDFLARE.md#email-sending-limit).
 SES below stays configured as a rollback (`MAILER=ses`) until it is
 retired. Rolling back also means changing the
 privacy policy's "Emails are sent through Cloudflare"

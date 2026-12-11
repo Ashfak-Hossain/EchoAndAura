@@ -2,7 +2,7 @@
 
 Status: PRODUCTION AND PR PREVIEW VERIFIED · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, `docs.ryyvex.org` and the Pages project `ryyvex-docs`. R5 creates both in one apply, then publishes to them. A Pages project can't be renamed, so the old one and its hostname stay in `old_zone.tf` until R6. The stages below are how that first one went live in October.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** `docs.ryyvex.org` has been live on the Pages project `ryyvex-docs` since 2026-12-11. A Pages project can't be renamed, so the old one and its hostname stay in `old_zone.tf` until R6; that hostname redirects here. The stages below are how that first one went live in October.
 
 D3A production hosting went live on the old domain in October. The owner applied
 both reviewed Terraform stages and confirmed `No changes` afterwards. The
@@ -248,8 +248,8 @@ verify the non-secret result before the next round.
    HTTPS, pages, search,
    links, themes, mobile layout, headers, missing-page HTTP 404 and noindex.
 5. Only after that works, set local `TF_VAR_docs_custom_domain_enabled=true`
-   yourself. (It controls the old host only; R5's one apply attaches
-   `docs.ryyvex.org` without it.) Review Stage B's plan separately, then apply after approval.
+   yourself. (It controls the old host only; `docs.ryyvex.org` was
+   attached without it, in one apply.) Review Stage B's plan separately, then apply after approval.
    Wait for domain/certificate activation; do not point DNS at a different host
    or turn off validation to hurry it. If an existing record conflicts, stop
    and resolve ownership instead of deleting it.
@@ -380,3 +380,13 @@ checks successful.
 D3B rollout validation is complete. These checks required no Terraform apply,
 Cloudflare resource change, new credential or application deployment request.
 New Bitwarden entries and exact token expiries remain unconfirmed.
+
+### Moved to docs.ryyvex.org on 2026-12-11
+
+R5 of the Ryyvex move created the Pages project `ryyvex-docs` and its hostname
+`docs.ryyvex.org` in one Terraform apply; the plan afterwards said
+`No changes`. The owner approved `docs-production`, and
+[Publish docs run 48823573582](https://github.com/Ashfak-Hossain/ryyvex/actions/runs/48823573582)
+uploaded `6563eee`. Public checks: the home page answers 200, a missing page
+404, the custom hostname has no `noindex` header, and the old docs address
+redirects (301) to the same path here.

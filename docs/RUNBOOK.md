@@ -2,8 +2,6 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** R4 built the new server (2026-12-10 and 11), and the server names below are its own. Still to come: R5 puts the site live at ryyvex.org.
-
 What to do when something breaks, and the checklist for event night.
 Each section starts from what you see, gives the order to check things,
 and links the page that explains the details. Server commands run after

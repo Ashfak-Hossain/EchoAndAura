@@ -1,6 +1,6 @@
 # Developer documentation site
 
-Status: Live on the old docs host; moves to docs.ryyvex.org in R5 (ADR-092) · Owner: Evan · Last updated: 2026-10-13
+Status: Live at docs.ryyvex.org · Owner: Evan · Last updated: 2026-12-11
 
 The design for `docs.ryyvex.org`: a place to understand how Ryyvex
 works, follow the implementation, and find a precise answer when returning

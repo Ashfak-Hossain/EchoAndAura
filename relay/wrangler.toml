@@ -1,6 +1,6 @@
-# ADR-058: the gate relay (relay.ryyvex.org). Deployed by hand:
-# `pnpm relay:deploy` (docs/infra/CLOUDFLARE.md § Gate relay). The shared
-# secret is set once with `pnpm exec wrangler secret put RELAY_SECRET -c relay/wrangler.toml`.
+# ADR-058: the gate relay (relay.ryyvex.org). Deployed by hand; the commands,
+# for the shared secret too, are in docs/infra/CLOUDFLARE.md § Gate relay. Each
+# needs `--env-file=/dev/null`, or wrangler takes Terraform's token from `.env`.
 name = "ryyvex-relay"
 main = "src/index.ts"
 compatibility_date = "2026-10-01"
