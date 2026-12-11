@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 issued the new keys and tokens (2026-12-10 and 11). Still to come: R5 issues the gate relay's secret, and R6 renames what is left.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 and R5 issued the new keys, tokens and passwords (2026-12-10 and 11). Still to come: R6 renames what is left.
 
 Every credential the project depends on, **without a single value**. The
 values live in the Bitwarden organization `ryyvex`, collection
@@ -149,3 +149,4 @@ is the docker-compose defaults from `.env.example`.
 | 2026-10-08 | D3A credentials recorded by name/location only (ADR-065): local Terraform token gained account Pages Edit; owner created separate Pages-only upload tokens. Both protected docs environments have CLOUDFLARE_PAGES_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Production upload passed; first preview upload, new Bitwarden entries and exact expiry dates remain unverified. No values retrieved or stored here |
 | 2026-10-28 | `Cloudflare drift check token` row and the GitHub environment `drift` (ADR-089). Names only; the token, the environment and its secrets are made by the owner after the PR merges                                                                                                                                                                                                                          |
 | 2026-12-11 | R4 of the Ryyvex move: new keys, tokens and passwords for the new server, and the old ones deleted. The server, database, app and alert items in Bitwarden are renamed "Group: thing", and this page with them. Names only; the owner did both                                                                                                                                                             |
+| 2026-12-11 | R5 of the Ryyvex move: a new `Gate relay secret`, in the Worker `ryyvex-relay` and in Dokploy. Admin account for Raj                                                                                                                                                                                                                                                                                       |

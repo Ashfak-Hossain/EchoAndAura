@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 built the new server from this page (2026-12-10 and 11). Still to come: R5 puts the site live at ryyvex.org, with its DNS, the gate relay and Web Analytics.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** R4 built this server (2026-12-10 and 11) and R5 put ryyvex.org live on it (2026-12-11). Still to come: R6, the clean-up, with `SENTRY_DSN` (section 11).
 
 The one VPS that runs ryyvex.org: what it is, how to get in, every
 change made to it since the reinstall, and how to check or rebuild each
@@ -545,12 +545,13 @@ Dokploy project `ryyvex` → `production` → Compose app
 | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`                  | `Cloudflare Email token`                                                       |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`                           | `Cloudflare Turnstile`                                                         |
 | `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`                               | `Cloudflare Access` (not secret)                                               |
+| `RELAY_URL`, `RELAY_SECRET`                                            | `https://relay.ryyvex.org` (not secret), `Gate relay secret`                   |
+| `CF_WEB_ANALYTICS_TOKEN`                                               | `pnpm tf:cloudflare output -raw web_analytics_token` (not secret)              |
 
 Left out on purpose: the bKash number, phone and Facebook fallbacks (the
 live values are set at `/admin/settings`), and `IMAGE_TAG` (defaults to
 `main`; set only to roll back, see [../DEPLOY.md](../DEPLOY.md)). Left out
-until their step of the Ryyvex move: `RELAY_URL`, `RELAY_SECRET` and
-`CF_WEB_ANALYTICS_TOKEN` (R5), `SENTRY_DSN` (R6).
+until R6 of the Ryyvex move: `SENTRY_DSN`.
 `docker-compose.prod.yml` decides which service gets which variable; the
 SES keys reach the worker only.
 
@@ -584,10 +585,9 @@ The GHCR images must be **public**, so that the server needs no registry
 key. New packages start private: the owner's one-time step is in
 [../DEPLOY.md](../DEPLOY.md).
 
-The site is **not public yet**: no DNS for `ryyvex.org` and no
-domain on the web service. Until it is (R5), every Deploy run ends red at
-"Confirm the running web and worker revision", after deploying: check on
-the server instead.
+On a new server, until the site has its DNS and its domain in Dokploy
+(section 13), every Deploy run ends red at "Confirm the running web and worker
+revision", after deploying: check on the server instead.
 
 **Check** (on the server):
 
@@ -722,15 +722,19 @@ docker exec ryyvex-app-oypxeh-worker-1 \
 unset ADMIN_PW
 ```
 
-| Admin | Email                                | Bitwarden                 | Created                         |
-| ----- | ------------------------------------ | ------------------------- | ------------------------------- |
-| Evan  | the developer's Gmail (SES-verified) | `App: Admin login (Evan)` | 2026-09-28, on the first server |
+| Admin | Created    | Login                       |
+| ----- | ---------- | --------------------------- |
+| Raj   | 2026-12-11 | in [SECRETS.md](SECRETS.md) |
+
+The first server's accounts went with its database.
 
 Every admin also signs in with an authenticator-app code (ADR-049). An
 admin who lost both their phone and their backup codes is reset from the
 worker container: [RUNBOOK.md § An admin lost their phone](../RUNBOOK.md#an-admin-lost-their-phone).
 
-**First production email: a password reset to Evan, 2026-09-28.** The
+**First production email: a password reset to Evan, 2026-09-28**, on the
+first server. (This server's first, also a password reset, arrived on
+2026-12-11.) The
 first attempt failed: SES refused every send with
 `IncompleteSignatureException: Invalid key=value pair (missing
 equal-sign) in Authorization header`. Cause: the two SES lines in
@@ -1394,7 +1398,9 @@ Dashed: by hand. In order:
    run `app-role.sql` again (section 19, step 3), create the admin
    accounts (section 14) and fill in Admin → Settings. Then have the site
    send you a sign-in link, to see that email works.
-9. The steps after this point are added here as they are done.
+9. The gate relay, the docs site and Web Analytics don't run on this server,
+   so there is nothing to rebuild: the app finds them through its
+   Environment (section 11).
 
 ## History
 
@@ -1445,3 +1451,5 @@ Dashed: by hand. In order:
 | 2026-12-11 | Dokploy updated to v0.31.11, and Traefik by hand from v3.6.25, no longer maintained, to **v3.8.0** (§ 8). `traefik.yml` and the certificates unchanged, the in-flight cap still on `websecure`, no errors in the log                                                                                                                                                                                                                                                   |
 | 2026-12-11 | Reboot fix (§ 8, ADR-094) applied with Ansible: `dokploy-traefik.service` installed, `/etc/dokploy` 755. Production check afterwards: **changed=0**. **Rebooted twice**: everything up within a minute, `/api/health` all true, 80, 443 and 3000 closed from outside, the dashboard still behind Cloudflare Access. The service had nothing to start: the fault itself was seen only in the lab                                                                        |
 | 2026-12-11 | After the reboots, the old Traefik container and the copy of its settings deleted (§ 8)                                                                                                                                                                                                                                                                                                                                                                                |
+| 2026-12-11 | **ryyvex.org is live** (§ 13). In Dokploy: the domain `ryyvex.org` on `web`, and `RELAY_URL`, `RELAY_SECRET` and `CF_WEB_ANALYTICS_TOKEN` in the Environment. Let's Encrypt certificate until 2027-03-11. Deploy run 48827288048 at `6563eee` is this server's first green one. Checked: `/api/health` all true                                                                                                                                                        |
+| 2026-12-11 | Admin account for Raj, with two-factor sign-in (§ 14), and Admin → Settings saved, both reported by the owner. First real email from this server: a password reset, which arrived; the worker log says `account email sent`                                                                                                                                                                                                                                            |

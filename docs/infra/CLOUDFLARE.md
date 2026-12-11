@@ -2,7 +2,7 @@
 
 Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
-> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target. Mail, the dashboard, R2 and Turnstile are live on ryyvex.org. The rest is in code and goes live in R5: the site's records and rules, the docs site, the gate relay, Web Analytics and the Access app `Admin`.
+> **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** ryyvex.org has been live since 2026-12-11. Still to come: R6 removes what is left of the old domain (`old_zone.tf`) and gives ryyvex.org its own Search Console entry.
 
 Cloudflare holds the **domain** (registrar + authoritative DNS), receives
 mail for `support@` (**Email Routing**), holds event cover images
@@ -47,9 +47,8 @@ call goes ([SERVER.md § 20](SERVER.md)). Let's Encrypt's check reaches
 Traefik through Cloudflare, on a path Access leaves open
 ([ADR-093](../decisions/093-certificate-check-through-access.md)).
 
-**Not on ryyvex.org yet:** the rows `@` A, `www` and `docs` arrive with
-R5's apply, and `relay` with the Worker's first deploy. The
-`google-site-verification` row is the old domain's: Search Console gives ryyvex.org its own in R6.
+**Not on ryyvex.org yet:** the `google-site-verification` row. It is the
+old domain's; Search Console gives ryyvex.org its own in R6.
 
 | Type  | Name (relative)                               | Content                                                                | Proxy    | Owner / purpose                                                                                                                               |
 | ----- | --------------------------------------------- | ---------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -123,6 +122,13 @@ replying from Gmail goes out as Gmail, not as `support@` (fine for now — a
 | Daily limit | **2,000 emails a day**, raised from 200 on 2026-10-12 (requested that day) |
 | Counts      | every message the worker sends: order emails C1–C4 and sign-in links (C6)  |
 | Past it     | sends are throttled; BullMQ retries them, nothing is dropped (ADR-057)     |
+| Needs       | the **Workers Paid** plan ($5 a month, 3,000 emails included)              |
+
+**Check the plan before tickets go on sale**, at Account home → Billing →
+Subscriptions. Without Workers Paid, Cloudflare delivers only to addresses
+verified in the account, so buyers get no email. After buying it: check that
+the daily limit above still stands, then have the site email an address that
+is **not** verified in the account.
 
 What 2,000 buys: an order costs two emails (C1 + C2 when paid, C1 + C4 when
 abandoned), plus a sign-in link when a buyer opens their tickets. Plan on
@@ -237,7 +243,8 @@ does not build the site and has no app credentials or runtime bindings.
 
 On the old domain, production hosting and live HTTPS/browser checks were
 confirmed on 2026-10-08. The owner applied both reviewed hosting stages and
-explicitly confirmed `No changes` plans. Until R6 removes that host, keep
+explicitly confirmed `No changes` plans. ryyvex.org's own project and host
+followed on 2026-12-11. Until R6 removes the old host, keep
 `TF_VAR_docs_custom_domain_enabled=true` locally. PR #71's approved preview and post-merge production publication
 passed live checks; older history entries precede that preview evidence.
 D3B1's first production run confirmed merge `89f0ac2`. D3B2 uses that public,
@@ -420,20 +427,27 @@ pages go back to ~170 ms first byte.
 The Worker `ryyvex-relay` at `relay.ryyvex.org`: one Durable
 Object room per event that passes check-ins between door phones live, and
 keeps doing so when our server is down. Code and config in `relay/`
-(`wrangler.toml`). Needs Workers Paid (bought 2026-10-04). Deployed by
-hand, never by CI.
+(`wrangler.toml`). Deployed by hand, never by CI.
+
+**Every wrangler command below needs `--env-file=/dev/null`.** Without it, wrangler
+reads Terraform's `CLOUDFLARE_API_TOKEN` from `.env`, uses that instead of
+your own login, and refuses to log in.
 
 **Set up (once):**
 
-1. `pnpm exec wrangler login`: the browser opens; sign in as yourself and
+1. `pnpm exec wrangler login --env-file=/dev/null`: the browser opens; sign in as yourself and
    allow. (Only your laptop holds this login.)
-2. `pnpm relay:deploy`: uploads the Worker, creates the room class, and
+2. `pnpm relay:deploy --env-file=/dev/null`: uploads the Worker, creates the room class, and
    attaches the custom domain `relay.ryyvex.org` (Cloudflare adds its
    DNS record and certificate itself).
 3. Make the shared secret and keep it in Bitwarden as **`Gate relay
 secret`**: `openssl rand -base64 48 | tr -d '\n/+=' | cut -c1-48`.
-4. Give it to the Worker: `pnpm exec wrangler secret put RELAY_SECRET -c
-relay/wrangler.toml`, then paste it. It applies at once.
+4. Give it to the Worker, pasting it when asked. It applies at once:
+
+   ```sh
+   pnpm exec wrangler secret put RELAY_SECRET -c relay/wrangler.toml --env-file=/dev/null
+   ```
+
 5. Give the same secret to the app: Dokploy → the compose app →
    Environment: `RELAY_URL=https://relay.ryyvex.org` and
    `RELAY_SECRET=<the same>` → Deploy. (The compose file passes both to the
@@ -442,8 +456,8 @@ relay/wrangler.toml`, then paste it. It applies at once.
 **Check it:** `curl https://relay.ryyvex.org/health` says `ok`; a
 door phone shows **Live** next to the count within a few seconds.
 
-**Change the code:** merge, then `pnpm relay:deploy` again — never during
-an event: a change to the room's tables rebuilds every room empty. Phones
+**Change the code:** merge, then `pnpm relay:deploy --env-file=/dev/null`
+again — never during an event: a change to the room's tables rebuilds every room empty. Phones
 reconnect by themselves and re-send what they claimed.
 
 **Logs:** the relay's invocation logs are off (`wrangler.toml`): a door
@@ -472,14 +486,14 @@ on the measured pages only (`src/lib/web-analytics.ts`).
 
 **Set up (once):**
 
-1. The `terraform` token: add **Account Settings → Read**, and **Edit**
-   for this apply only (TERRAFORM.md → The Cloudflare token).
+1. The `terraform` token: tick **Account Settings → Read**, and **Edit**
+   as well for this apply only (TERRAFORM.md → The Cloudflare token).
 2. `pnpm tf:cloudflare plan`: expect `1 to add, 0 to change, 0 to destroy`
    (the site). If the apply later says the site already exists, the zone
    was enabled in the dashboard first: import it instead (TERRAFORM.md).
 3. `pnpm tf:cloudflare apply`, then
-   `pnpm tf:cloudflare output -raw web_analytics_token`. Take the token's
-   Account Settings back to Read; a new `plan` says no changes.
+   `pnpm tf:cloudflare output -raw web_analytics_token`. Untick the
+   token's Account Settings → Edit; a new `plan` says no changes.
 4. Dokploy → the compose app → Environment:
    `CF_WEB_ANALYTICS_TOKEN=<the token>` → Deploy. The token is public (it
    is in the page source), so it is not kept in Bitwarden.
@@ -625,11 +639,11 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
   Cloudflare adds its content-signals comments to ours. Check that
   `https://ryyvex.org/robots.txt` shows the app's `Disallow` lines
   and the `Sitemap:` line.
-- **Google Search Console** (done 2026-09-29): a Domain property for
-  `ryyvex.org`, verified by the `google-site-verification` TXT on
+- **Google Search Console** (done 2026-09-29 for the old domain; R6 does
+  it for this one): a Domain property for `ryyvex.org`, verified by the `google-site-verification` TXT on
   `@` (record table above). The sitemap `https://ryyvex.org/sitemap.xml`
   was submitted, with status Success.
-- **Bing Webmaster Tools** (done 2026-09-29): imported from Search
+- **Bing Webmaster Tools** (the same): imported from Search
   Console, verification and sitemap included. Bing's index also feeds
   Copilot and DuckDuckGo.
 - **When an event is published:** it joins the sitemap on its own. For
@@ -678,3 +692,5 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-12-11 | Turnstile widget `ryyvex forms` (`ryyvex.org`, Managed, no pre-clearance) created, its keys in Bitwarden; the old widget `echoandaura forms` deleted. Reported by the owner; the live forms will prove the keys                                                                                                                                                                                                                                                                    |
 | 2026-12-11 | Email Sending: account API token `ryyvex-worker-email` (Email Sending Edit only, from `163.128.216.30` only: the containers have no IPv6; no expiry), saved in Bitwarden; the old token `echoandaura-worker-email` deleted. Reported by the owner; the first email will prove the token                                                                                                                                                                                            |
 | 2026-12-11 | R5 of the Ryyvex move (ADR-092), code: ryyvex.org gets its site, `www` and `docs` records, WAF, rate-limit, cache and redirect rules, the Pages project `ryyvex-docs` and a Web Analytics site; the Access app `Admin` moves to `ryyvex.org/admin`; the old domain redirects to the new one. The Worker becomes `ryyvex-relay`. The apply and the relay's deploy follow the merge                                                                                                  |
+| 2026-12-11 | R5 applied (9 to add, 3 to change); plan afterwards = No changes. **ryyvex.org is live.** Checked from outside: `/admin` asks for the Access sign-in, `/wp-login.php` 403, `/faq` a cache `HIT`, `www` and the old domain redirect with path and query kept, the beacon is on the home page and not on Find my order                                                                                                                                                               |
+| 2026-12-11 | Worker `ryyvex-relay` deployed at `relay.ryyvex.org` with a new `RELAY_SECRET`; `/health` ok. wrangler picked up Terraform's token from `.env` and refused to log in, hence `--env-file=/dev/null` (Gate relay)                                                                                                                                                                                                                                                                    |
