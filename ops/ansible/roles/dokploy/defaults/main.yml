@@ -2,7 +2,7 @@
 # itself from its own dashboard afterwards and this role never upgrades it,
 # so production can move ahead of this pin. When it does, the role prints
 # a reminder: bump this to match, so a rebuild comes out like production.
-dokploy_version: v0.30.8
+dokploy_version: v0.31.9
 
 # files/dokploy-install.sh is Dokploy's own install script (Apache-2.0),
 # kept here: what runs as root on a new server is what was read and

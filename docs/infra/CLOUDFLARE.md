@@ -1,6 +1,6 @@
 # Cloudflare
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
 > **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R3 set up the ryyvex.org zone for mail (`ops/terraform/cloudflare/ryyvex.tf`), applied 2026-12-10. The rest keeps the old names until R5 moves it: the site's records, rules, R2, Pages, the relay Worker and the Access app `Admin`.
 
@@ -48,7 +48,7 @@ call goes ([SERVER.md § 20](SERVER.md)). Let's Encrypt's check reaches
 Traefik through Cloudflare, on a path Access leaves open
 ([ADR-093](../decisions/093-certificate-check-through-access.md)).
 
-**Not on ryyvex.org yet:** the site's rows (`@` A, `www`, `media`,
+**Not on ryyvex.org yet:** the site's rows (`@` A, `www`,
 `relay`, `docs`) arrive in R5. The `google-site-verification` row is the
 old domain's: Search Console gives ryyvex.org its own in R6.
 
@@ -297,12 +297,12 @@ In this order, so nothing locks out:
    Client ID and Secret once → Bitwarden `Cloudflare Access` → GitHub repo
    → Settings → Secrets → Actions: `CF_ACCESS_CLIENT_ID`,
    `CF_ACCESS_CLIENT_SECRET`.
-4. Access → Applications → **Add** → Self-hosted → name `Dokploy`, domain
+4. Access controls → Applications → **Add** → Self-hosted → name `Dokploy`, domain
    `deploy.ryyvex.org`, session 1 week. Policies: `developer` (Allow,
    Emails = the developer's and Raj's) and `github deploy` (**Service Auth**, service
    token `github-deploy`). Save. Then run Actions → Deploy → **Run
    workflow** once: it must still deploy.
-5. Access → Applications → **Add** → Self-hosted → name `Admin`, domain
+5. Access controls → Applications → **Add** → Self-hosted → name `Admin`, domain
    `ryyvex.org`, path `admin`, session 1 week. Policy `admins`
    (Allow, Emails = the developer's and Raj's). Save. Open
    `https://ryyvex.org/admin` in a private window: Cloudflare's
@@ -344,7 +344,7 @@ lists, kept in Bitwarden `Cloudflare Access` too. A plan shows them as
 Access is broken or misconfigured and nobody gets into `/admin`: Dokploy
 → Environment → empty `CF_ACCESS_AUD` → **Deploy** (turns the server
 check off), then fix or delete the `Admin` app in Zero Trust. Locked out
-of Dokploy by its own Access app: Zero Trust → Access → Applications →
+of Dokploy by its own Access app: Zero Trust → Access controls → Applications →
 `Dokploy` → delete (or add your new email) — that page is behind the
 Cloudflare account login, not Access.
 
@@ -669,3 +669,9 @@ The app serves `robots.txt`, `sitemap.xml` and structured data itself
 | 2026-12-10 | R4 step 8 applied: 6 added, 1 changed; plan = No changes. Bot Fight Mode confirmed off on ryyvex.org. Checked live: the dashboard redirects to the Access sign-in; the certificate path answers 404 over HTTP (no redirect) and 403 over HTTPS; the certificate was issued. Then the email list of the Access policy `developer` changed (1 changed)                                                                                                                               |
 | 2026-12-10 | Zero Trust team renamed in the dashboard: `echoandaura.cloudflareaccess.com` → `ryyvex.cloudflareaccess.com`. The Access login page now carries the name Ryyvex, our own header and footer text, and this repo's icon through jsDelivr; R5 moves the icon to ryyvex.org. The owner decided that the developer **and Raj** may sign in to the Dokploy dashboard (ADR-050 said the developer only)                                                                                   |
 | 2026-12-10 | The old domain leaves the dead server's IP, code: `echoandaura.com` and `deploy.echoandaura.com` point at `192.0.2.1`, which nobody can own, so the IP's next owner can't serve a fake site on our old name. The apply follows the merge                                                                                                                                                                                                                                           |
+| 2026-12-10 | The old domain leaves the dead server's IP, applied: 2 changed. Checked live: `echoandaura.com` gives Cloudflare's error 523, `www` still redirects to it, and `deploy.echoandaura.com` still asks for the Access sign-in                                                                                                                                                                                                                                                          |
+| 2026-12-10 | R2 bucket `ryyvex-backups` (private) and its own key, for the new server's Postgres backups                                                                                                                                                                                                                                                                                                                                                                                        |
+| 2026-12-11 | R2 bucket `ryyvex-media` (R4, moved up from R5): public at `media.ryyvex.org`, CORS for presigned PUT from `https://ryyvex.org` only. Checked from outside: root and listing 404, unsigned PUT 401, another origin's preflight 403. The new domain gave error 1014 for its first minutes                                                                                                                                                                                           |
+| 2026-12-11 | R2 key for `ryyvex-media` created and saved in Bitwarden (`Cloudflare R2 token`). The old keys for `echoandaura-media` and `echoandaura-backups`, which were on the dead server, are deleted. Reported by the owner; the app's first upload will prove the new key                                                                                                                                                                                                                 |
+| 2026-12-11 | Turnstile widget `ryyvex forms` (`ryyvex.org`, Managed, no pre-clearance) created, its keys in Bitwarden; the old widget `echoandaura forms` deleted. Reported by the owner; the live forms will prove the keys                                                                                                                                                                                                                                                                    |
+| 2026-12-11 | Email Sending: account API token `ryyvex-worker-email` (Email Sending Edit only, from `163.128.216.30` only: the containers have no IPv6; no expiry), saved in Bitwarden; the old token `echoandaura-worker-email` deleted. Reported by the owner; the first email will prove the token                                                                                                                                                                                            |

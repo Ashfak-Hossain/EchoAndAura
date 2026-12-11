@@ -41,10 +41,10 @@ E='([^[:alnum:]_-]|$)' # the end of a word
 OWNER='Give the owner the exact command to type instead, then check the result read-only (CLAUDE.md, ADR-072).'
 
 # --- Production: read-only ------------------------------------------------
-# The ssh alias, plus the old alias and address until R4 rebuilds the
-# server on its new IP (ADR-092): the old alias may still sit in
-# ~/.ssh/config, and a guard that forgets a name is the wrong way to fail.
-SERVER='(ryyvex|echoandaura|160\.25\.226\.166)'
+# The ssh alias and the server's addresses, IPv4 and IPv6 (SERVER.md → The
+# machine). IPv6 is the whole range, with or without the brackets scp and
+# URLs need, which zsh wants escaped. A new server changes them here.
+SERVER='(ryyvex|163\.128\.216\.30|\\?\[?2001:0?df4:13c1:[0-9a-f:]+\\?\]?)'
 # The server as a host (`ryyvex`, `root@…`, `ryyvex:/root`), not a local
 # path like `~/Development/ryyvex/`, an image `ryyvex-web`, a repository
 # `Ashfak-Hossain/ryyvex.git` or the lab VM `ryyvex-lab`.

@@ -1,11 +1,11 @@
 # Deploying
 
-Status: ACTIVE · Last updated: 2026-10-08 · Decisions:
+Status: ACTIVE · Last updated: 2026-12-11 · Decisions:
 [ADR-036](decisions/036-deployment-dokploy.md),
 [ADR-066](decisions/066-confirmed-app-deployments.md),
 [ADR-067](decisions/067-confirmed-baseline-deploy-filtering.md)
 
-> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. Some live resources keep the old names until their slice: R4 rebuilds the server and R5 puts the site live.
+> **The Ryyvex move ([ADR-092](decisions/092-ryyvex-rename.md)).** R4 built the new server (2026-12-10 and 11). Until R5 gives ryyvex.org its DNS, every Deploy run ends red at "Confirm the running web and worker revision", after deploying: check on the server instead ([SERVER.md § 12](infra/SERVER.md)).
 
 **D3B rollout:** D3B1's first live run confirmed web and both worker queues at
 merge `89f0ac2`. D3B2's first automatic skip passed on 2026-10-08 after

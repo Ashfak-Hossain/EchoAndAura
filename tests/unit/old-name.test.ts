@@ -18,7 +18,7 @@ const OLD_JS = new RegExp(OLD.replaceAll('[:space:]', '\\s'), 'i');
 
 type Allowed = {
   /** The slice of the move that removes it (notes/PHASES.md), or why it stays. */
-  until: 'R4' | 'R5' | 'kept' | 'history';
+  until: 'R5' | 'kept' | 'history';
   why: string;
   path?: RegExp;
   line?: RegExp;
@@ -88,33 +88,6 @@ const ALLOWED: Allowed[] = [
   { until: 'R5', why: 'the gate relay Worker and its route', path: /^relay\/wrangler\.toml$/ },
   { until: 'R5', why: 'the gate relay Worker', line: /echoandaura-relay/ },
   { until: 'R5', why: 'the docs Pages project', line: /echoandaura-docs(?![\w-])/ },
-
-  // R4: the server.
-  { until: 'R4', why: "Dokploy's generated names", line: /echoandaura-(db|app|redis)-[a-z0-9]{6}/ },
-  {
-    until: 'R4',
-    why: 'the ssh alias the drill uses',
-    path: /^scripts\/restore-drill\.ts$/,
-    line: /^const SERVER = /,
-  },
-  {
-    until: 'R4',
-    why: "the server check lists Dokploy's containers",
-    path: /^\.claude\/commands\/prod-check\.md$/,
-    line: /grep -E "echoandaura\|ryyvex\|dokploy"/,
-  },
-  {
-    until: 'R4',
-    why: 'the old ssh alias stays guarded until the new server',
-    path: /^\.claude\/hooks\/guard-bash\.sh$/,
-    line: /^SERVER='\(ryyvex\|echoandaura\|/,
-  },
-  {
-    until: 'R4',
-    why: 'the old ssh alias stays guarded until the new server',
-    path: /^tests\/unit\/claude-hooks\.test\.ts$/,
-    line: /through the old alias/,
-  },
 ];
 
 type Hit = { path: string; line: string };

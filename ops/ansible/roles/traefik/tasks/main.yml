@@ -30,8 +30,8 @@
 
     - name: Check § 13 and § 21 survived Dokploy
       vars:
-        traefik_text: '{{ traefik_yml.content | b64decode }}'
-        traefik_lists: "{{ traefik_text | regex_findall('trustedIPs: \\[(.*?)\\]') }}"
+        # Read as YAML: Dokploy may save a list on one line or over many.
+        traefik_entry: '{{ (traefik_yml.content | b64decode | from_yaml).entryPoints }}'
         # The ranges, from the one list we keep (origin_lockdown's script).
         traefik_cloudflare: >-
           {{ lookup('ansible.builtin.file', role_path ~ '/../origin_lockdown/files/origin-lockdown')
@@ -39,9 +39,9 @@
              | regex_findall('[0-9a-f:.]+/[0-9]+') | sort }}
       ansible.builtin.assert:
         that:
-          - traefik_lists | length == 2
-          - traefik_lists | map('regex_findall', '[0-9a-f:.]+/[0-9]+') | map('sort') | unique | list == [traefik_cloudflare]
-          - traefik_text | regex_findall('inflight-cap@file') | length == 1
+          - traefik_entry.web.forwardedHeaders.trustedIPs | default([]) | sort == traefik_cloudflare
+          - traefik_entry.websecure.forwardedHeaders.trustedIPs | default([]) | sort == traefik_cloudflare
+          - "'inflight-cap@file' in (traefik_entry.websecure.http.middlewares | default([]))"
         fail_msg: >-
           /etc/dokploy/traefik/traefik.yml lost a hand edit (a Dokploy web
           server settings change rewrites it). Restore the trustedIPs on web

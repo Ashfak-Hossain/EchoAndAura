@@ -25,7 +25,7 @@ counts only. Run the steps in parallel where they are independent.
 3. **Server** (one ssh, reads only):
    ```bash
    ssh -o BatchMode=yes ryyvex '
-     docker ps --format "{{.Names}}: {{.Status}}" | grep -E "echoandaura|ryyvex|dokploy"
+     docker ps --format "{{.Names}}: {{.Status}}" | grep -E "ryyvex|dokploy"
      df -h / | tail -1; free -m | sed -n 2,3p; swapon --show --noheadings
      test -f /var/run/reboot-required && echo "restart-required: yes" || echo "restart-required: no"'
    ```
@@ -33,7 +33,7 @@ counts only. Run the steps in parallel where they are independent.
    80 %); swap in use is a warning on a 4 GB machine.
 4. **Queues** (through the worker, reads only):
    ```bash
-   ssh -o BatchMode=yes ryyvex 'W=$(docker ps -q -f name=echoandaura-app-5nuhfn-worker | head -1); docker exec -w /app $W node --input-type=module -e "
+   ssh -o BatchMode=yes ryyvex 'W=$(docker ps -q -f name=ryyvex-app-oypxeh-worker | head -1); docker exec -w /app $W node --input-type=module -e "
    import { Queue } from \"bullmq\";
    const connection = { url: process.env.REDIS_URL };
    for (const name of [\"orders\", \"holds\", \"relay\"]) {
@@ -49,7 +49,7 @@ counts only. Run the steps in parallel where they are independent.
    retry or remove them.
 5. **Settings** (booleans only):
    ```bash
-   ssh -o BatchMode=yes ryyvex 'D=$(docker ps -q -f name=echoandaura-db-ljctqy | head -1); docker exec $D psql -U echoandaura -d echoandaura -At -F " " -c "select count(*) = 1, bool_and(bkash_receive_number ~ '"'"'^01[3-9][0-9 ]{8,10}$'"'"'), bool_and(bkash_account_name is not null), bool_and(support_email like '"'"'%@%'"'"' and support_email not like '"'"'%example%'"'"'), bool_and(support_phone is not null) from settings"'
+   ssh -o BatchMode=yes ryyvex 'D=$(docker ps -q -f name=ryyvex-db-iczwiw | head -1); docker exec $D psql -U ryyvex -d ryyvex -At -F " " -c "select count(*) = 1, bool_and(bkash_receive_number ~ '"'"'^01[3-9][0-9 ]{8,10}$'"'"'), bool_and(bkash_account_name is not null), bool_and(support_email like '"'"'%@%'"'"' and support_email not like '"'"'%example%'"'"'), bool_and(support_phone is not null) from settings"'
    ```
    In order: the row is saved, the bKash number looks like a real mobile
    number, its account name, the support email and the support phone are set.

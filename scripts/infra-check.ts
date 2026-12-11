@@ -17,9 +17,10 @@ const exec = promisify(execFile);
 // The account id stays out of this public repo: `.env` → AWS_ACCOUNT_ID.
 const ACCOUNT = process.env.AWS_ACCOUNT_ID?.trim() ?? '';
 const REGION = 'ap-south-1';
-/** The domain our mail uses: its DNS zone and its SES identity. */
+/** ryyvex.org: our mail's DNS zone and SES identity, and the dashboard's
+ * address. */
 const MAIL_DOMAIN = 'ryyvex.org';
-// The site's rows; they move to ryyvex.org in R5 (ADR-092).
+// The site's own rows; they move to ryyvex.org in R5 (ADR-092).
 const DOMAIN = 'echoandaura.com';
 /** Bounce + complaint notifications for the domain identity (AWS.md § SES). */
 const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
@@ -27,7 +28,7 @@ const SES_FEEDBACK_TOPIC = `arn:aws:sns:${REGION}:${ACCOUNT}:ses-feedback`;
 const OFFSITE_BUCKET = 'ryyvex-offsite-backups';
 const OFFSITE_USER = 'ryyvex-offsite-backups-dokploy';
 /** The production VPS (docs/infra/SERVER.md). */
-const SERVER_IPV4 = '160.25.226.166';
+const SERVER_IPV4 = '163.128.216.30';
 const DKIM_TOKENS = [
   'qbpx5p6wazmzz56ccdbywlokfmmemw63',
   'lapedzlayhtf2suupvhyc75utgu3boee',
@@ -408,7 +409,7 @@ const checks: Check[] = [
   // ADR-045: proxied, like the site, since the server accepts web traffic
   // from Cloudflare only. A WAF skip rule keeps Cloudflare's bot checks off
   // /api/*, where GitHub's deploy call goes (CLOUDFLARE.md).
-  dnsCheck('deploy → proxied through Cloudflare', 'A', `deploy.${DOMAIN}`, (l) =>
+  dnsCheck('deploy → proxied through Cloudflare', 'A', `deploy.${MAIL_DOMAIN}`, (l) =>
     l.length > 0 && l.every(isCloudflare)
       ? null
       : `expected Cloudflare addresses, got ${l.join(' ')}`,

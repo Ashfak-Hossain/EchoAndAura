@@ -1,6 +1,6 @@
 # Terraform
 
-Status: ACTIVE · Owner: Evan · Last updated: 2026-12-10
+Status: ACTIVE · Owner: Evan · Last updated: 2026-12-11
 
 > **The Ryyvex move ([ADR-092](../decisions/092-ryyvex-rename.md)).** This page describes the target, ryyvex.org and the new names. R2 renamed the AWS side, applied 2026-12-10; R3 added ryyvex.org's mail DNS (`cloudflare/ryyvex.tf`), applied the same day; the other Cloudflare resources keep the old names until R5.
 
@@ -332,3 +332,5 @@ ryyvex`), the token, and the same `TF_VAR_*` values as the
 | 2026-12-10 | R4 of the Ryyvex move (ADR-092), code: the dashboard's address `deploy.ryyvex.org`, 6 to add and 1 to change (the Access app `Dokploy`). No new token permissions. The apply follows the merge                                                                                                                                                                                                     |
 | 2026-12-10 | R4 step 8 applied: 6 added, 1 changed; plan = No changes. Then `access_developer_emails` changed: 1 changed; plan = No changes; `TF_VAR_ACCESS_DEVELOPER_EMAILS` in the `drift` environment updated to match                                                                                                                                                                                       |
 | 2026-12-10 | The old domain leaves the dead server's IP, code: `a_root` and `a_deploy` in `cloudflare/dns.tf`, 2 to change. The apply follows the merge                                                                                                                                                                                                                                                         |
+| 2026-12-10 | The old domain leaves the dead server's IP, applied: 2 changed                                                                                                                                                                                                                                                                                                                                     |
+| 2026-12-11 | `aws/`: the 12 `removed` blocks deleted from the code, applied since 2026-12-10. Plan: No changes, nothing to apply                                                                                                                                                                                                                                                                                |
