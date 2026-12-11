@@ -1,0 +1,72 @@
+#!/bin/sh
+# Starts the containers Docker tried to start and could not (ADR-094).
+#
+# Docker starts Traefik, web and worker itself after a reboot. All three are
+# on dokploy-network, a Swarm network, which Swarm may not have made yet at
+# that moment. The start then fails once, and no restart policy retries it:
+# every domain stays down until someone logs in.
+#
+# Installed as /usr/local/sbin/start-stopped-containers and run by
+# dokploy-traefik.service whenever Docker starts. docs/infra/SERVER.md
+# section 8. Safe to run by hand.
+set -u
+TRIES=${TRIES:-90} # two seconds apart: three minutes for each of the two waits
+PAUSE=${PAUSE:-2}
+
+# Prints the containers to start, `<id> <name>` each. Fails when Docker doesn't
+# answer, or when a container went away in between; the caller tries again.
+#
+# A container has to be all three:
+# - `exited`, so it has run before. One that is only `created` never has: that
+#   is how a deploy leaves web and worker while migrate runs, and after it
+#   fails. Starting those would put new code on a database it doesn't match.
+# - `always` or `unless-stopped`. `no` is migrate, which runs once per deploy,
+#   and Swarm's own containers (Postgres, Redis, Dokploy), which Swarm starts.
+# - left with an error, which Docker sets when a start fails and clears when
+#   one works. Stopping a container by hand sets none, so web and worker stay
+#   down while a backup is being restored (docs/RUNBOOK.md).
+to_start() {
+  ids=$(docker ps -aq --filter status=exited) || return 1
+  [ -n "$ids" ] || return 0
+  # shellcheck disable=SC2086  # one id per word
+  found=$(docker inspect -f '{{.HostConfig.RestartPolicy.Name}} {{if .State.Error}}failed{{else}}ok{{end}} {{.Id}} {{.Name}}' $ids) || return 1
+  printf '%s\n' "$found" | sed -n -E 's#^(always|unless-stopped) failed ([^ ]+) /#\2 #p'
+}
+
+n=0
+until docker network inspect dokploy-network >/dev/null 2>&1; do
+  n=$((n + 1))
+  if [ "$n" -ge "$TRIES" ]; then
+    echo "dokploy-network did not appear" >&2
+    exit 1
+  fi
+  sleep "$PAUSE"
+done
+
+# Look first, then give up or start: the last try gets looked at too.
+n=0
+while :; do
+  if list=$(to_start); then
+    if [ -z "$list" ]; then
+      echo "nothing left to start"
+      exit 0
+    fi
+    problem="could not start: $(printf '%s\n' "$list" | cut -d ' ' -f 2 | xargs)"
+  else
+    problem="could not list the containers"
+  fi
+  if [ "$n" -ge "$TRIES" ]; then
+    echo "$problem" >&2
+    exit 1
+  fi
+  # By id: a deploy at this moment gives the name to a new container, which
+  # must wait for migrate.
+  while read -r id name; do
+    [ -n "$id" ] || continue
+    if docker start "$id" >/dev/null </dev/null; then echo "started $name"; fi
+  done <<LIST
+$list
+LIST
+  n=$((n + 1))
+  sleep "$PAUSE"
+done

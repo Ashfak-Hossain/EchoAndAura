@@ -300,13 +300,23 @@ running it, and expect a different hash.
 
 **Today: the Ansible role `dokploy`** ([ANSIBLE.md](ANSIBLE.md)). The
 reviewed script is kept in the repo
-(`ops/ansible/roles/dokploy/files/dokploy-install.sh`; upstream's has
-changed since, seen on 2026-12-11) and runs only where there is no Dokploy
-yet, pinned to `dokploy_version`. The role never upgrades;
+(`ops/ansible/roles/dokploy/files/dokploy-install.sh`, upstream's of
+2026-12-11) and runs only where there is no Dokploy yet, pinned to
+`dokploy_version`. The role never upgrades;
 when Dokploy has updated itself past the pin, a run says so. To take a
 newer script: download it, read the diff, make ADR-085's one change
 again, replace the file, update `dokploy_install_sha256` (a unit test
 keeps them equal).
+
+**After a reboot, since 2026-12-11
+([ADR-094](../decisions/094-start-after-reboot.md)):** Docker can try to
+start Traefik, `web` and `worker` before their network exists, and never
+tries again. So `dokploy-traefik.service` runs
+`/usr/local/sbin/start-stopped-containers` whenever Docker starts: it starts
+the containers whose own start failed. One stopped by hand stays stopped.
+The role also keeps `/etc/dokploy` writable by root only (755; Dokploy's
+older script left it 777). **Check:** `systemctl status dokploy-traefik` is
+active, and `journalctl -b -u dokploy-traefik` lists what it started.
 
 **Docker, since 2026-10-26 (ADR-085): the role `docker_engine`**, before
 `dokploy`. The script used to install Docker with `curl get.docker.com |
@@ -318,14 +328,71 @@ on 2026-09-27, so production did not change.
 
 What it installed:
 
-| Piece              | Version / detail                                     | Notes                                                                           |
-| ------------------ | ---------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Docker             | 28.5.0, **held** (`apt-mark hold docker-ce …`)       | Automatic updates never change Docker under a running site. Update it by hand.  |
-| Docker Swarm       | single node, advertised on the public IP             | Its ports (2377, 7946, 4789) are closed by ufw                                  |
-| `dokploy-network`  | overlay network                                      | What `docker-compose.prod.yml` joins                                            |
-| `dokploy`          | v0.31.9, a Swarm service, port 3000                  | The dashboard. Updates from its own UI                                          |
-| `dokploy-postgres` | Postgres 16, a Swarm service                         | **Dokploy's own settings**, not the app's database. Password is a Docker secret |
-| `dokploy-traefik`  | Traefik v3.6, a container, ports 80, 443 (TCP + UDP) | The front door: routes domains to containers, gets HTTPS certificates           |
+| Piece              | Version / detail                                       | Notes                                                                           |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Docker             | 28.5.0, **held** (`apt-mark hold docker-ce …`)         | Automatic updates never change Docker under a running site. Update it by hand.  |
+| Docker Swarm       | single node, advertised on the public IP               | Its ports (2377, 7946, 4789) are closed by ufw                                  |
+| `dokploy-network`  | overlay network                                        | What `docker-compose.prod.yml` joins                                            |
+| `dokploy`          | v0.31.11, a Swarm service, port 3000                   | The dashboard. Updates from its own UI                                          |
+| `dokploy-postgres` | Postgres 16, a Swarm service                           | **Dokploy's own settings**, not the app's database. Password is a Docker secret |
+| `dokploy-traefik`  | Traefik v3.8.0, a container, ports 80, 443 (TCP + UDP) | The front door: routes domains to containers, gets HTTPS certificates           |
+
+**Traefik is upgraded by hand.** Dokploy's own update doesn't touch it. The
+simplest version to take is the one in Dokploy's install script: if someone
+changes Traefik's ports or environment in the dashboard, Dokploy starts that
+one. A newer one should work too, with `TRAEFIK_VERSION` set on the `dokploy`
+service so that Dokploy uses it as well (not tried yet).
+
+First, on the server, with the new version in place of `v3.8.0` here and
+below:
+
+```sh
+docker pull traefik:v3.8.0
+ls -d /root/traefik-before-upgrade     # must say "No such file": else finish the last upgrade
+docker inspect dokploy-traefik --format '{{json .Config.Env}} {{json .HostConfig.PortBindings}} {{json .HostConfig.Binds}} {{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}'
+grep -rnE 'options:|clientAuth|caFiles|plugins' /etc/dokploy/traefik/traefik.yml /etc/dokploy/traefik/dynamic/
+```
+
+The pull must work. The `inspect` must show nothing beyond the command
+below: only `PATH`, the same ports and files, `dokploy-network`. Anything
+more has to be added to it. The `grep` prints nothing while we use none of
+those features; if it prints something, read the security fixes in the newer
+versions first.
+
+Then:
+
+```sh
+cp -a /etc/dokploy/traefik /root/traefik-before-upgrade
+docker stop dokploy-traefik
+docker rename dokploy-traefik traefik-old
+docker update --restart=no traefik-old
+docker run -d --name dokploy-traefik --restart always --network dokploy-network \
+  -v /etc/dokploy/traefik/traefik.yml:/etc/traefik/traefik.yml \
+  -v /etc/dokploy/traefik/dynamic:/etc/dokploy/traefik/dynamic \
+  -v /var/run/docker.sock:/var/run/docker.sock:ro \
+  -p 80:80/tcp -p 443:443/tcp -p 443:443/udp traefik:v3.8.0
+docker logs dokploy-traefik    # no errors
+```
+
+The site is down for a few seconds. **Check:** `pnpm infra:check` (laptop),
+the header test in section 13 and the middleware check in section 21.
+
+**Undo, the same day only:** the cleanup at 23:50 UTC (section 17) deletes
+`traefik-old` and its image.
+
+```sh
+docker inspect traefik-old >/dev/null && docker rm -f dokploy-traefik
+diff -rq /root/traefik-before-upgrade /etc/dokploy/traefik
+# Only if that names acme.json or traefik.yml, which the new version changed:
+#   cp -a /root/traefik-before-upgrade/. /etc/dokploy/traefik/
+docker rename traefik-old dokploy-traefik
+docker update --restart=always dokploy-traefik
+docker start dokploy-traefik
+```
+
+When it works: `docker rm traefik-old` and
+`rm -r /root/traefik-before-upgrade` (it holds the certificates' private
+keys).
 
 **The owner account is whoever signs up first.** Port 3000 was public as
 soon as the script finished, so the account had to be created right away.
@@ -1346,3 +1413,6 @@ Dashed: by hand. In order:
 | 2026-12-11 | Compose app `ryyvex-app` (App Name `ryyvex-app-oypxeh`) created in Dokploy project `ryyvex` (§ 11), its Environment filled in, and GitHub given a new deploy key for it. Reported by the owner. Nothing deployed yet                                                                                                                                                                                                                                                   |
 | 2026-12-11 | First deploy on the new server (§ 12): the Deploy workflow, run by hand on `main`, deployed `bbd9d98`. Checked: `migrate` Exited (0), 17 tables, web healthy, worker up, `/api/health` all true, `/api/deployment` says the same commit. The run ends red at its last step until `ryyvex.org` has DNS (R5). Autodeploy is off                                                                                                                                          |
 | 2026-12-11 | `app-role.sql` run again after the first deploy (§ 19). Checked with `\dp`: `ryyvex_app` can only read and insert in `order_events`, `door_scans` and `door_decisions`                                                                                                                                                                                                                                                                                                 |
+| 2026-12-11 | Dokploy updated to v0.31.11, and Traefik by hand from v3.6.25, no longer maintained, to **v3.8.0** (§ 8). `traefik.yml` and the certificates unchanged, the in-flight cap still on `websecure`, no errors in the log                                                                                                                                                                                                                                                   |
+| 2026-12-11 | Reboot fix (§ 8, ADR-094) applied with Ansible: `dokploy-traefik.service` installed, `/etc/dokploy` 755. Production check afterwards: **changed=0**. **Rebooted twice**: everything up within a minute, `/api/health` all true, 80, 443 and 3000 closed from outside, the dashboard still behind Cloudflare Access. The service had nothing to start: the fault itself was seen only in the lab                                                                        |
+| 2026-12-11 | After the reboots, the old Traefik container and the copy of its settings deleted (§ 8)                                                                                                                                                                                                                                                                                                                                                                                |

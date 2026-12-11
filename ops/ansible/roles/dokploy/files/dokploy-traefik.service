@@ -1,0 +1,22 @@
+[Unit]
+Description=Start the containers Docker could not start at boot (SERVER.md section 8)
+# The name is Dokploy's: its install script writes a unit called this, for
+# Traefik only, and Ansible puts this one in its place (ADR-094). After the
+# lockdown, so its rules normally go in first. That is order only: this runs
+# even if the lockdown failed, as Docker's own starts do.
+After=docker.service origin-lockdown.service
+# When Docker stops or restarts, so does this.
+PartOf=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/start-stopped-containers
+# Longer than the script's own six minutes.
+TimeoutStartSec=420
+
+[Install]
+# docker.service: whenever Docker starts, also where PartOf does nothing (a
+# stop and a start, or this unit in `failed`). multi-user.target: the link
+# Dokploy's own unit already has.
+WantedBy=multi-user.target docker.service
