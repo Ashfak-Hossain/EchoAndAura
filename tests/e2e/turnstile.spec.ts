@@ -9,7 +9,7 @@ import { expect, test, type Page } from './test';
 
 // The right shape (or the form refuses it before the bot check runs) but
 // no such order: "No order matches" means the check let the submit through.
-const REFERENCE = 'EA-7K3M9Q';
+const REFERENCE = 'RY-7K3M9Q';
 const PHONE = '1999999999';
 const NO_MATCH = /no order matches/i;
 // Spelled out, like every spec's copy: importing src/lib/human-check would

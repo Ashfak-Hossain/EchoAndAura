@@ -47,7 +47,7 @@ function view(over: Partial<EmailView> = {}): EmailView {
   return {
     order: {
       id: 'o1',
-      reference: 'EA-7K3M9Q',
+      reference: 'RY-7K3M9Q',
       eventId: ev.id,
       ticketTypeId: 'tt-1',
       quantity: 2,
@@ -96,9 +96,9 @@ describe('email templates', () => {
       const r = await renderEmail(kind, view());
       expect(r.subject.length).toBeGreaterThan(10);
       expect(r.html).toContain('<html');
-      expect(r.html).toContain('EA-7K3M9Q');
+      expect(r.html).toContain('RY-7K3M9Q');
       expect(r.text).not.toContain('<');
-      expect(r.text).toContain('EA-7K3M9Q');
+      expect(r.text).toContain('RY-7K3M9Q');
     }
   });
 
@@ -107,11 +107,11 @@ describe('email templates', () => {
       'payment-instructions',
       view({ order: { ...view().order, status: 'pending_payment' } }),
     );
-    expect(r.subject).toBe('Finish your payment for Ryyvex Live — Dhaka — EA-7K3M9Q');
+    expect(r.subject).toBe('Finish your payment for Ryyvex Live — Dhaka — RY-7K3M9Q');
     for (const s of [
       '৳2,400.00',
       '01712 345678',
-      'EA-7K3M9Q',
+      'RY-7K3M9Q',
       '18 Sep 2026, 7:08 AM (Dhaka)',
       'https://ryyvex.org/orders/o1',
     ]) {
@@ -158,7 +158,7 @@ describe('email templates', () => {
       'তানভীর আলম',
       'Ticket 2 of 2',
       'https://ryyvex.org/tickets/TKT-9WQ2LM5D',
-      'tickets-EA-7K3M9Q.pdf',
+      'tickets-RY-7K3M9Q.pdf',
       '26 Sep 2026',
     ]) {
       expect(joined(r.html)).toContain(s);
@@ -232,7 +232,7 @@ describe('email templates', () => {
       'rejected',
       view({ order: { ...view().order, status: 'rejected' } }),
     );
-    expect(r.subject).toContain('EA-7K3M9Q');
+    expect(r.subject).toContain('RY-7K3M9Q');
     expect(joined(r.html)).toContain('No matching credit in the bKash statement');
     expect(joined(r.html)).toContain('No credit of ৳2,400.00 appears for 9AB12CD34E.');
     expect(joined(r.html)).toContain('124 General tickets are still available');
@@ -241,7 +241,7 @@ describe('email templates', () => {
 
   it('C4 names the hold deadline, the unpaid amount and the stock left', async () => {
     const r = await renderEmail('expired', view({ order: { ...view().order, status: 'expired' } }));
-    expect(r.subject).toBe('Your ticket hold has expired — EA-7K3M9Q');
+    expect(r.subject).toBe('Your ticket hold has expired — RY-7K3M9Q');
     for (const s of [
       '18 Sep 2026, 7:08 AM (Dhaka)',
       '৳2,400.00 unpaid',

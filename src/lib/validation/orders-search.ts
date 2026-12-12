@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { orderStatus } from '@/db/schema';
-import { ORDER_REFERENCE_PATTERN } from '@/server/lib/order-reference';
+import { ORDER_REFERENCE_PATTERN, withOrderReferencePrefix } from '@/server/lib/order-reference';
 import { parseSort, type SortState } from '@/lib/table-sort';
 import { normaliseDigits } from '@/server/lib/digits';
 import { bdMobile } from './orders';
@@ -65,7 +65,7 @@ export type OrdersSearchInput = z.infer<typeof ordersSearchSchema>;
 export type MatchedField = 'reference' | 'trxId' | 'phone' | 'email';
 
 export interface SearchTerm {
-  /** `EA-XXXXXX` when the term looks like a reference (with or without `EA-`). */
+  /** `RY-XXXXXX` when the term looks like a reference (with or without `RY-`). */
   reference: string | null;
   /** Ten upper-case letters/digits when the term looks like a trxID. */
   trxId: string | null;
@@ -89,7 +89,7 @@ export function normaliseSearchTerm(raw: string): SearchTerm {
   if (!term) return { reference: null, trxId: null, phone: null, email: null };
 
   const upper = term.toUpperCase();
-  const asReference = `EA-${upper.replace(/^EA-?/, '')}`;
+  const asReference = withOrderReferencePrefix(upper);
   const reference = ORDER_REFERENCE_PATTERN.test(asReference) ? asReference : null;
   const trxId = TRX_ID.test(upper) ? upper : null;
   const phoneParse = bdMobile.safeParse(term);

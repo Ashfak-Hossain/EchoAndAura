@@ -1,5 +1,5 @@
 import type { SortState } from '@/lib/table-sort';
-import { ORDER_REFERENCE_PATTERN } from './order-reference';
+import { ORDER_REFERENCE_PATTERN, withOrderReferencePrefix } from './order-reference';
 import { TICKET_CODE_PATTERN } from './ticket-code';
 
 /**
@@ -27,7 +27,7 @@ export interface CheckInQuery {
   name: string | null;
   /** `TKT-XXXXXXXX` when the term looks like a ticket code (prefix optional). */
   code: string | null;
-  /** `EA-XXXXXX` when the term looks like an order reference (prefix optional). */
+  /** `RY-XXXXXX` when the term looks like an order reference (prefix optional). */
   reference: string | null;
 }
 
@@ -48,7 +48,7 @@ export function normaliseCheckInQuery(raw: string): CheckInQuery {
   // Codes are read aloud in groups ("TKT 6BN4 RT7K"): spaces are not part of them.
   const upper = term.toUpperCase().replace(/\s+/g, '');
   const asCode = `TKT-${upper.replace(/^TKT-?/, '')}`;
-  const asReference = `EA-${upper.replace(/^EA-?/, '')}`;
+  const asReference = withOrderReferencePrefix(upper);
   return {
     name: term.toLowerCase(),
     code: TICKET_CODE_PATTERN.test(asCode) ? asCode : null,

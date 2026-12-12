@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ORDER_REFERENCE_PATTERN } from '@/server/lib/order-reference';
+import { ORDER_REFERENCE_PATTERN, withOrderReferencePrefix } from '@/server/lib/order-reference';
 import { NAME_MAX, NAME_MIN } from '@/server/lib/attendee-name';
 import { MAX_TICKETS_PER_ORDER, MIN_TICKETS_PER_ORDER } from '@/server/lib/order-rules';
 import { normaliseDigits } from '@/server/lib/digits';
@@ -162,8 +162,8 @@ export const findOrderSchema = z.object({
   reference: z
     .string({ error: code('referenceRequired') })
     .transform((v) => normaliseDigits(v).trim().toUpperCase())
-    // Accept "EA-7K3M9Q", "EA7K3M9Q", "7K3M9Q" and any case; store form is EA-XXXXXX.
-    .transform((v) => `EA-${v.replace(/^EA-?/, '')}`)
+    // Accept "RY-7K3M9Q", "RY7K3M9Q", "7K3M9Q" and any case; store form is RY-XXXXXX.
+    .transform(withOrderReferencePrefix)
     .pipe(z.string().regex(ORDER_REFERENCE_PATTERN, { error: code('reference') })),
   phone: bdMobile,
 });

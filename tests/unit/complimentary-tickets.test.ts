@@ -143,18 +143,18 @@ describe('fulfilmentService.issueComplimentaryTickets', () => {
   });
 
   it('retries the whole transaction on a reference collision and on a code collision', async () => {
-    const refs = ['EA-TAKEN', 'EA-FRESH1'];
+    const refs = ['RY-TAKEN', 'RY-FRESH1'];
     const codes = ['TKT-DUP', 'TKT-DUP', 'TKT-A', 'TKT-B'];
     const { db, fulfilment } = setup({
-      orderReference: () => refs.shift() ?? 'EA-FRESH2',
+      orderReference: () => refs.shift() ?? 'RY-FRESH2',
       ticketCode: () => codes.shift() ?? 'TKT-Z',
     });
-    db.takenRefs.add('EA-TAKEN');
+    db.takenRefs.add('RY-TAKEN');
 
     const { order, tickets } = await fulfilment.issueComplimentaryTickets(INPUT);
 
     // Attempt 1: reference taken. Attempt 2: codes collide. Attempt 3 commits.
-    expect(order.reference).toBe('EA-FRESH2');
+    expect(order.reference).toBe('RY-FRESH2');
     expect(tickets.map((t) => t.code)).toEqual(['TKT-A', 'TKT-B']);
     expect(db.txCalls).toEqual({ started: 3, committed: 1, rolledBack: 2 });
     // Every rolled-back attempt gave its seats back.
