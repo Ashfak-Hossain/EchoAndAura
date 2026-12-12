@@ -111,6 +111,6 @@ describe('formErrorText', () => {
 
   it('keeps what people type elsewhere in Latin: +880 and the reference shape', () => {
     expect(formErrorText(t('bn'), { code: 'phone' }, 'bn')).toContain('+880');
-    expect(formErrorText(t('bn'), { code: 'reference' }, 'bn')).toContain('EA-7K3M9Q');
+    expect(formErrorText(t('bn'), { code: 'reference' }, 'bn')).toContain('RY-7K3M9Q');
   });
 });

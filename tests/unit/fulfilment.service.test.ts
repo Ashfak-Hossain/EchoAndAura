@@ -333,7 +333,7 @@ describe('fulfilmentService.cancelTicket', () => {
     await expect(
       fulfilment.cancelTicket(tickets[0]!.id, input('order-other')),
     ).rejects.toBeInstanceOf(OrderNotFoundError);
-    const other = { ...db.state.orders[0]!, id: 'order-other', reference: 'EA-OTHER1' };
+    const other = { ...db.state.orders[0]!, id: 'order-other', reference: 'RY-OTHER1' };
     db.state.orders.push(other);
     await expect(
       fulfilment.cancelTicket(tickets[0]!.id, input('order-other')),

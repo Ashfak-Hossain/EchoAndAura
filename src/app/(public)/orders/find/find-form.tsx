@@ -32,14 +32,14 @@ export function FindOrderForm({
         <Input
           id="reference"
           name="reference"
-          placeholder="EA-7K3M9Q"
+          placeholder="RY-7K3M9Q"
           autoCapitalize="characters"
           spellCheck={false}
           defaultValue={state.values?.reference ?? ''}
           className="h-11 bg-card font-mono text-[17px] tracking-wide tabular"
         />
         <FieldHint>
-          Starts with EA- — it is in the bKash reference field and in your emails.
+          Starts with RY- — it is in the bKash reference field and in your emails.
         </FieldHint>
       </div>
       <div className="flex flex-col gap-2">

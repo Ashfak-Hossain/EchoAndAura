@@ -167,6 +167,6 @@ test.describe('static pages (A7)', () => {
     ]);
     await page.goto('/contact');
     await expect(page.getByRole('heading', { name: 'Ways to reach us' })).toBeVisible();
-    await expect(page.getByText('EA-7K2Q9M')).toBeVisible();
+    await expect(page.getByText('RY-7K2Q9M')).toBeVisible();
   });
 });

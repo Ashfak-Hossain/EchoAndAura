@@ -148,7 +148,7 @@ describe('ordersService.createOrder (Postgres)', () => {
       runInTransaction: (fn) => db.transaction(fn),
       now: () => NOW,
       reference: () =>
-        `EA-${tt
+        `RY-${tt
           .slice(0, 6)
           .toUpperCase()
           .replace(/[^A-Z2-9]/g, 'X')}`,

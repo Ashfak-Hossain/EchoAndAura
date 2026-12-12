@@ -18,7 +18,7 @@ const seed = resolveSettings(null);
 const view: EmailView = {
   order: {
     id: '00000000-0000-4000-8000-000000000001',
-    reference: 'EA-7K3M9Q',
+    reference: 'RY-7K3M9Q',
     eventId: 'ev',
     ticketTypeId: 'tt',
     quantity: 3,

@@ -297,7 +297,7 @@ throw on every visit.
 
 **After that deploy**, and after any change to either key: open
 **Find my order**, enter a made-up reference in the right shape
-(`EA-7K3M9Q`) and any valid mobile number, and send it. It must say
+(`RY-7K3M9Q`) and any valid mobile number, and send it. It must say
 "No order matches that reference and phone number". The bot message ("We couldn't confirm
 you're not a bot") means the check failed: see
 [RUNBOOK.md](RUNBOOK.md#buyers-say-the-bot-check-fails).

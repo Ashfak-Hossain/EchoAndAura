@@ -35,21 +35,21 @@ describe('ordersSearchSchema — lenient URL state', () => {
       event: 'not-a-uuid',
       from: '2026-9-1',
       to: '2026-09-17',
-      q: '  EA-7K3M9Q  ',
+      q: '  RY-7K3M9Q  ',
     });
     expect(r.status).toBeNull();
     expect(r.event).toBeNull();
     expect(r.from).toBeNull();
     expect(r.to).toBe('2026-09-17');
-    expect(r.q).toBe('EA-7K3M9Q');
+    expect(r.q).toBe('RY-7K3M9Q');
     expect(ordersSearchSchema.parse({ status: 'issued' }).status).toBe('issued');
   });
 });
 
 describe('normaliseSearchTerm — the term is normalised like the stored data', () => {
-  it('reference: any case, with or without EA-', () => {
-    for (const raw of ['ea-7k3m9q', 'EA7K3M9Q', ' 7K3M9Q ']) {
-      expect(normaliseSearchTerm(raw).reference).toBe('EA-7K3M9Q');
+  it('reference: any case, with or without RY-', () => {
+    for (const raw of ['ry-7k3m9q', 'RY7K3M9Q', ' 7K3M9Q ']) {
+      expect(normaliseSearchTerm(raw).reference).toBe('RY-7K3M9Q');
     }
     expect(normaliseSearchTerm('7K3M9').reference).toBeNull();
   });
@@ -190,7 +190,7 @@ describe('matchedField', () => {
   it('prefers the most specific interpretation in order reference → trxID → phone → email', () => {
     const row = {
       order: {
-        reference: 'EA-7K3M9Q',
+        reference: 'RY-7K3M9Q',
         bkashTrxId: '9AB12CD34E',
         buyerPhone: '+8801712345678',
         buyerEmail: 'nusrat@example.com',
@@ -198,7 +198,7 @@ describe('matchedField', () => {
       eventTitle: '',
       ticketTypeName: '',
     } as Parameters<typeof matchedField>[0];
-    expect(matchedField(row, normaliseSearchTerm('EA-7K3M9Q'))).toBe('reference');
+    expect(matchedField(row, normaliseSearchTerm('RY-7K3M9Q'))).toBe('reference');
     expect(matchedField(row, normaliseSearchTerm('9AB12CD34E'))).toBe('trxId');
     expect(matchedField(row, normaliseSearchTerm('01712345678'))).toBe('phone');
     expect(matchedField(row, normaliseSearchTerm('nusrat'))).toBe('email');

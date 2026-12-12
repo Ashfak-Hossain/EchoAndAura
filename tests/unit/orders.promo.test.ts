@@ -45,7 +45,7 @@ function build(codes: PromoCodeRule[] = [DHAKA15, FLAT200, OFF]) {
     },
     runInTransaction: db.runInTransaction,
     now: () => NOW,
-    reference: () => 'EA-PROMO1',
+    reference: () => 'RY-PROMO1',
   });
   return { db, svc };
 }

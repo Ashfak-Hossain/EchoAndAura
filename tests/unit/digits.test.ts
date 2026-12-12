@@ -23,7 +23,7 @@ describe('Bangla digits are digits (ADR-060)', () => {
     expect(paymentFormSchema.parse({ trxId: '9AB12CD34E', senderPhone: phone }).senderPhone).toBe(
       '+8801712345678',
     );
-    expect(findOrderSchema.parse({ reference: 'EA-7K3M9Q', phone }).phone).toBe('+8801712345678');
+    expect(findOrderSchema.parse({ reference: 'RY-7K3M9Q', phone }).phone).toBe('+8801712345678');
   });
 
   it('a TrxID in Bangla digits is stored as the same value as its ASCII form (Invariant 3)', () => {
@@ -43,8 +43,8 @@ describe('Bangla digits are digits (ADR-060)', () => {
     });
     expect(form.success && form.data.quantity).toBe(2);
     expect(normalisePromoCode('eid২০')).toBe('EID20');
-    expect(findOrderSchema.parse({ reference: 'ea-৭k৩m৯q', phone: '01712345678' }).reference).toBe(
-      'EA-7K3M9Q',
+    expect(findOrderSchema.parse({ reference: 'ry-৭k৩m৯q', phone: '01712345678' }).reference).toBe(
+      'RY-7K3M9Q',
     );
     expect(parseScanToken('tkt-p৬৩dew২৬')).toBe('TKT-P63DEW26');
     expect(normaliseSearchTerm('০১৭১২৩৪৫৬৭৮').phone).toBe('+8801712345678');

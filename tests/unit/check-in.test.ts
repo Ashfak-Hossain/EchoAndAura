@@ -15,35 +15,35 @@ const rows: CheckInEntry[] = [
     attendeeName: 'Farhana Rahman',
     ticketTypeName: 'General',
     code: 'TKT-6BN4RT7K',
-    orderReference: 'EA-7K3M9Q',
+    orderReference: 'RY-7K3M9Q',
   },
   {
     id: '2',
     attendeeName: 'Imran Hossain',
     ticketTypeName: 'VIP',
     code: 'TKT-2XR7VC9M',
-    orderReference: 'EA-2P8M4T',
+    orderReference: 'RY-2P8M4T',
   },
   {
     id: '3',
     attendeeName: 'Nusrat Jahan',
     ticketTypeName: 'General',
     code: 'TKT-4H8ZP2XQ',
-    orderReference: 'EA-7K3M9Q',
+    orderReference: 'RY-7K3M9Q',
   },
   {
     id: '4',
     attendeeName: 'নুসরাত জাহান',
     ticketTypeName: 'Early Bird',
     code: 'TKT-8MD3WN6V',
-    orderReference: 'EA-3M7YD2',
+    orderReference: 'RY-3M7YD2',
   },
   {
     id: '5',
     attendeeName: 'imran hossain',
     ticketTypeName: 'General',
     code: 'TKT-5YT3QK7B',
-    orderReference: 'EA-4D2XN6',
+    orderReference: 'RY-4D2XN6',
   },
 ];
 
@@ -63,8 +63,8 @@ describe('normaliseCheckInQuery', () => {
   });
 
   it('reads an order reference with or without its prefix', () => {
-    expect(normaliseCheckInQuery('ea-7k3m9q').reference).toBe('EA-7K3M9Q');
-    expect(normaliseCheckInQuery('7K3M9Q').reference).toBe('EA-7K3M9Q');
+    expect(normaliseCheckInQuery('ry-7k3m9q').reference).toBe('RY-7K3M9Q');
+    expect(normaliseCheckInQuery('7K3M9Q').reference).toBe('RY-7K3M9Q');
     expect(normaliseCheckInQuery('7K3M9').reference).toBeNull();
   });
 
@@ -78,7 +78,7 @@ describe('normaliseCheckInQuery', () => {
     expect(normaliseCheckInQuery('Nusrat')).toEqual({
       name: 'nusrat',
       code: null,
-      reference: 'EA-NUSRAT',
+      reference: 'RY-NUSRAT',
     });
   });
 });
@@ -100,7 +100,7 @@ describe('filterCheckInRows', () => {
     expect(filterCheckInRows(rows, normaliseCheckInQuery('2xr7vc9m')).map((r) => r.id)).toEqual([
       '2',
     ]);
-    expect(filterCheckInRows(rows, normaliseCheckInQuery('EA-7K3M9Q')).map((r) => r.id)).toEqual([
+    expect(filterCheckInRows(rows, normaliseCheckInQuery('RY-7K3M9Q')).map((r) => r.id)).toEqual([
       '1',
       '3',
     ]);
@@ -133,7 +133,7 @@ describe('sortCheckInRows', () => {
     expect(ids('type', true)).toEqual(['2', '3', '5', '1', '4']);
     expect(ids('code', false)).toEqual(['2', '3', '5', '1', '4']);
     expect(ids('code', true)).toEqual(['4', '1', '5', '3', '2']);
-    // Rows 1 and 3 share EA-7K3M9Q → ordered by code within the tie.
+    // Rows 1 and 3 share RY-7K3M9Q → ordered by code within the tie.
     expect(ids('order', false)).toEqual(['2', '4', '5', '3', '1']);
     expect(ids('order', true)).toEqual(['3', '1', '5', '4', '2']);
   });

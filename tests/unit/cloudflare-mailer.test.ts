@@ -16,7 +16,7 @@ const message = {
   text: 'Hello',
   attachments: [
     {
-      filename: 'tickets-EA-1.pdf',
+      filename: 'tickets-RY-1.pdf',
       content: Buffer.from('%PDF-1.4 fake'),
       contentType: 'application/pdf',
     },
@@ -68,7 +68,7 @@ describe('cloudflare mailer', () => {
       attachments: [
         {
           content: Buffer.from('%PDF-1.4 fake').toString('base64'),
-          filename: 'tickets-EA-1.pdf',
+          filename: 'tickets-RY-1.pdf',
           type: 'application/pdf',
           disposition: 'attachment',
         },

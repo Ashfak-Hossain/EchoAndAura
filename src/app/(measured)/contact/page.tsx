@@ -96,7 +96,7 @@ export default async function ContactPage() {
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">
               <span className="text-base leading-normal">Your order reference</span>
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
-                e.g. <CodeRef>EA-7K2Q9M</CodeRef>
+                e.g. <CodeRef>RY-7K2Q9M</CodeRef>
               </span>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">

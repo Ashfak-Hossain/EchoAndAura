@@ -68,8 +68,11 @@ flowchart LR
         Static learning docs`"]
         a065["`**ADR-065**
         Checked Pages uploads`"]
+        a095["`**ADR-095**
+        Previews without approval`"]
         a064 -.-> a065
         a062 -.-> a065
+        a065 -.-> a095
     end
     subgraph deployment ["Confirmed application deployment"]
         direction LR
@@ -188,8 +191,14 @@ flowchart LR
         direction LR
         a092["`**ADR-092**
         The rename to Ryyvex`"]
+        a012["`**ADR-012**
+        Order creation`"]
+        a096["`**ADR-096**
+        RY- order references`"]
         a089 -.-> a092
         a091 -.-> a092
+        a092 -.-> a096
+        a012 -.-> a096
     end
 
     subgraph access ["The dashboard's gate"]
@@ -306,6 +315,7 @@ flowchart LR
 | 027 | [Promo codes (B10): per-ticket discount, priced only on the server, refused rather than dropped](027-promo-codes.md)                  | Accepted                                                  | 2026-09-23 |
 | 028 | [Complimentary tickets (B13): a ৳0 order born `issued`, inside fulfilment; seats, not sales](028-complimentary-tickets.md)            | Accepted                                                  | 2026-09-23 |
 | 054 | [Inventory hold: 20 minutes on a visible clock, a 2-minute grace](054-inventory-hold-20-minutes.md)                                   | Accepted                                                  | 2026-10-04 |
+| 096 | [Order references start with RY- instead of EA-](096-order-reference-prefix-ry.md)                                                    | Accepted                                                  | 2026-12-12 |
 
 ### Tickets and email
 
@@ -415,6 +425,7 @@ flowchart LR
 | 088 | [Restore drill: the newest off-site backup, restored on the server in a throwaway, compared with live](088-restore-drill.md) | Accepted                                                                   | 2026-10-27 |
 | 089 | [Weekly drift check: a read-only plan in GitHub Actions, results without details](089-drift-check.md)                        | Accepted                                                                   | 2026-10-28 |
 | 094 | [A boot service starts the containers Docker could not](094-start-after-reboot.md)                                           | Accepted                                                                   | 2026-12-11 |
+| 095 | [Docs previews publish without an approval](095-docs-previews-without-approval.md)                                           | Accepted                                                                   | 2026-12-12 |
 
 ### Code structure and tooling
 
